@@ -4,12 +4,12 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Jellyfin.Plugin.Newsletters.Scripts.SCRAPER;
+using Jellyfin.Plugin.JellyNews.Scripts.SCRAPER;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Globalization;
 using MediaBrowser.Model.Tasks;
 
-namespace Jellyfin.Plugin.Newsletters.ScheduledTasks
+namespace Jellyfin.Plugin.JellyNews.ScheduledTasks
 {
     /// <summary>
     /// Class RefreshMediaLibraryTask.
@@ -27,13 +27,14 @@ namespace Jellyfin.Plugin.Newsletters.ScheduledTasks
         public string Name => "Filesystem Scraper";
 
         /// <inheritdoc />
-        public string Description => "Gather info on recently added media and store it for Newsletters";
+        public string Description => "Gather a
+        public string Description => "Gather info on recently added media and store it for JellyNews";
 
         /// <inheritdoc />
-        public string Category => "Newsletters";
+        public string Category => "JellyNews";
 
         /// <inheritdoc />
-        public string Key => "EmailNewsletters";
+        public string Key => "EmailJellyNews";
 
         /// <summary>
         /// Creates the triggers that define when the task will run.

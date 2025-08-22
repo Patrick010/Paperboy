@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using Jellyfin.Plugin.Newsletters.Configuration;
-using Jellyfin.Plugin.Newsletters.LOGGER;
+using Jellyfin.Plugin.JellyNews.Configuration;
+using Jellyfin.Plugin.JellyNews.LOGGER;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
 
-namespace Jellyfin.Plugin.Newsletters;
+namespace Jellyfin.Plugin.JellyNews;
 
 /// <summary>
 /// The main plugin.
@@ -43,14 +43,14 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
             config.LogDirectoryPath = dataPaths.LogDirectoryPath;
 
             // Custom Paths
-            config.NewsletterDir = $"{config.TempDirectory}/Newsletters/";
+            config.NewsletterDir = $"{config.TempDirectory}/JellyNews/";
         }
 
         SetConfigPaths(applicationPaths);
     }
 
     /// <inheritdoc />
-    public override string Name => "Newsletters";
+    public override string Name => "JellyNews";
 
     /// <inheritdoc />
     public override Guid Id => Guid.Parse("60f478ab-2dd6-4ea0-af10-04d033f75979");

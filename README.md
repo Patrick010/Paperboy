@@ -1,6 +1,6 @@
-# Jellyfin Newsletter Plugin
+# Jellyfin JellyNews Plugin
 <p align='center'>
-    <img src='https://github.com/Cloud9Developer/Jellyfin-Newsletter-Plugin/blob/master/logo.png?raw=true'/><br>
+    <img src='https://github.com/Patrick010/JellyNews/blob/master/logo.png?raw=true'/><br>
 </p>
 This is my first end-to-end C# project, but I hope you enjoy!
 
@@ -8,11 +8,11 @@ This is my first end-to-end C# project, but I hope you enjoy!
 This plugin automacially scans a users library (default every 4 hours), populates a list of *recently added (not previously scanned)* media, converts that data into HTML format, and sends out emails to a provided list of recipients.
 
 <p align='center'>
-    <img src='https://github.com/Cloud9Developer/Jellyfin-Newsletter-Plugin/blob/master/NewsletterExample.png?raw=true'/><br>
+    <img src='https://github.com/Patrick010/JellyNews/blob/master/NewsletterExample.png?raw=true'/><br>
 </p>
 
 # Current Limitations
-1. Imgur's API is one available option to upload poster images for newsletter emails to fetch images. Imgur (according to their Documentation) limits uploads to 12,500/day. 
+1. Imgur's API is one available option to upload poster images for JellyNews emails to fetch images. Imgur (according to their Documentation) limits uploads to 12,500/day.
     - HOWEVER, according to some documentation I have just discovered, there is a limit of 500 requests/hour for each user _(IP address)_ hitting the API
     - **This plugin is configured to reference existing Images from previous scans (including current) as to not duplicate requests to Imgur and use up the daily upload limit**
     - Sign up to get an API key in order to use this plugin.
@@ -63,7 +63,7 @@ Movies
 Testing and Frequency can be managed through your Dashboard > Scheduled Tasks
 
 - There are 2 scheduled tasks:
-    - Email Newsletter: Which generates and sends out the newsletters via email from the data scanned from the task below
+    - Email JellyNews: Which generates and sends out the JellyNews via email from the data scanned from the task below
     - Filesystem Scraper:  Which scans your library, parses the data, and gets it ready for the email
 
 # Installation
@@ -72,10 +72,10 @@ Manifest is up an running! You can now import the manifest in Jellyfin and this 
 - Go to "Plugins" on your "Dashboard"
 - Go to the "Repositories" tab
 - Click the '+' to add a new Repository
-    - Give it a name (i.e. Newsletters)
-    - In "Repository URL," put "https://raw.githubusercontent.com/Cloud9Developer/Jellyfin-Newsletter-Plugin/master/manifest.json"
+    - Give it a name (i.e. JellyNews)
+    - In "Repository URL," put "https://raw.githubusercontent.com/Patrick010/JellyNews/master/manifest.json"
     - Click "Save"
-- You should now see Jellyfin Newsletters in Catalog under the Category "Newsletters"
+- You should now see Jellyfin JellyNews in Catalog under the Category "JellyNews"
 - Once installed, restart Jellyfin to activate the plugin and configure your settings for the plugin
 
 # Configuration
@@ -83,12 +83,12 @@ Manifest is up an running! You can now import the manifest in Jellyfin and this 
 ## General Config
 
 ### To Addresses:
-- Recipients of the newsletter. Add add as many emails as you'd like, separated by commas.
+- Recipients of the JellyNews. Add add as many emails as you'd like, separated by commas.
     - All emails will be sent out via BCC
 
 ### From Address
 - The address recipients will see on emails as the sender
-    - Defaults to JellyfinNewsletter@donotreply.com
+    - Defaults to JellyfinJellyNews@donotreply.com
 
 ### Subject
 - The subject of the email
@@ -97,10 +97,10 @@ Manifest is up an running! You can now import the manifest in Jellyfin and this 
 - Select the item types you want to scan
     - NOTE: this is Item types, not libraries
 
-## Newsletter HTML Format
+## JellyNews HTML Format
 Allows for use of custom HTML formatting for emails! Defaults to original formatting, but can be modified now!
 
-For defaults, see `Jellyfin.Plugin.Newsletters/Templates/`
+For defaults, see `Jellyfin.Plugin.JellyNews/Templates/`
 
 ### Body HTML
 - The main body of your email
@@ -117,7 +117,7 @@ For defaults, see `Jellyfin.Plugin.Newsletters/Templates/`
         - Local Hosting from Jellyfin's API  
 
 ### Imgur API Key
-- Your Imgur API key (Client ID) to upload images to be available in the newsletter
+- Your Imgur API key (Client ID) to upload images to be available in the JellyNews
 
 ### Hostname
 - Your servername/hostname/DNS entry (and Port if applicable) to allow users to access images hosted locally on your server.
@@ -148,7 +148,7 @@ Please leave a ticket in the Issues on this GitHub page and I will get to it as 
 Please be patient with me, since I did this on the side of my normal job. But I will try to fix any issues that come up to the best of my ability and as fast as I can!
 
 # Available HTML Data Tags
-Some of these may not interest that average user (if anyone), but I figured I would have any element in the Newsletters.db be available for use! <br>
+Some of these may not interest that average user (if anyone), but I figured I would have any element in the JellyNews.db be available for use! <br>
 **NOTE:** *Examples of most tags can be found in the default Templates (template_modern_body.html AND template_modern_entry.html)*
 
 ## Required Tags
@@ -157,7 +157,7 @@ Some of these may not interest that average user (if anyone), but I figured I wo
 ```
 ## Recommended Tags
 ```
-- {Date} - Auto-generated date of Newsletter email generation
+- {Date} - Auto-generated date of JellyNews email generation
 - {SeasonEpsInfo} - This tag is the Plugin-generated Season/Episode data
 - {Title} - Title of Movie/Series
 - {SeriesOverview} - Movie/Series overview

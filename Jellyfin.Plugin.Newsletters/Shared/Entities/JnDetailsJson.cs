@@ -1,12 +1,12 @@
 #pragma warning disable 1591
-namespace Jellyfin.Plugin.Newsletters.Scripts.ENTITIES;
+namespace Jellyfin.Plugin.JellyNews.Scripts.ENTITIES;
 
-public class NlDetailsJson
+public class JnDetailsJson
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="NlDetailsJson"/> class.
+    /// Initializes a new instance of the <see cref="JnDetailsJson"/> class.
     /// </summary>
-    public NlDetailsJson()
+    public JnDetailsJson()
     {
         Title = string.Empty;
         Season = 0;

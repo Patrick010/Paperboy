@@ -4,17 +4,17 @@ using System.Globalization;
 using System.Net;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
-using Jellyfin.Plugin.Newsletters.Configuration;
-using Jellyfin.Plugin.Newsletters.Emails.HTMLBuilder;
-using Jellyfin.Plugin.Newsletters.LOGGER;
-using Jellyfin.Plugin.Newsletters.Shared.DATA;
+using Jellyfin.Plugin.JellyNews.Configuration;
+using Jellyfin.Plugin.JellyNews.Emails.HTMLBuilder;
+using Jellyfin.Plugin.JellyNews.LOGGER;
+using Jellyfin.Plugin.JellyNews.Shared.DATA;
 using MediaBrowser.Common.Api;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 // using System.Net.NetworkCredential;
 
-namespace Jellyfin.Plugin.Newsletters.Emails.EMAIL;
+namespace Jellyfin.Plugin.JellyNews.Emails.EMAIL;
 
 /// <summary>
 /// Interaction logic for SendMail.xaml.
@@ -50,7 +50,7 @@ public class Smtp : ControllerBase
 
             mail.From = new MailAddress(config.FromAddr);
             mail.To.Clear();
-            mail.Subject = "Jellyfin Newsletters - Test";
+            mail.Subject = "Jellyfin JellyNews - Test";
             mail.Body = "Success! You have properly configured your email notification settings";
             mail.IsBodyHtml = false;
 
@@ -79,7 +79,7 @@ public class Smtp : ControllerBase
         {
             db.CreateConnection();
 
-            if (NewsletterDbIsPopulated())
+            if (JellyNewsDbIsPopulated())
             {
                 logger.Debug("Sending out mail!");
                 // Smtp varsmtp = new Smtp();
@@ -97,7 +97,7 @@ public class Smtp : ControllerBase
                 HtmlBuilder hb = new HtmlBuilder();
 
                 string body = hb.GetDefaultHTMLBody();
-                string builtString = hb.BuildDataHtmlStringFromNewsletterData();
+                string builtString = hb.BuildDataHtmlStringFromJellyNewsData();
                 // string finalBody = hb.ReplaceBodyWithBuiltString(body, builtString);
                 // string finalBody = hb.TemplateReplace(hb.ReplaceBodyWithBuiltString(body, builtString), "{ServerURL}", config.Hostname);
                 builtString = hb.TemplateReplace(hb.ReplaceBodyWithBuiltString(body, builtString), "{ServerURL}", config.Hostname);
@@ -125,7 +125,7 @@ public class Smtp : ControllerBase
             }
             else
             {
-                logger.Info("There is no Newsletter data.. Have I scanned or sent out a newsletter recently?");
+                logger.Info("There is no JellyNews data.. Have I scanned or sent out a new JellyNews recently?");
             }
         }
         catch (Exception e)
@@ -138,9 +138,9 @@ public class Smtp : ControllerBase
         }
     }
 
-    private bool NewsletterDbIsPopulated()
+    private bool JellyNewsDbIsPopulated()
     {
-        foreach (var row in db.Query("SELECT COUNT(*) FROM CurrNewsletterData;"))
+        foreach (var row in db.Query("SELECT COUNT(*) FROM CurrJellyNewsData;"))
         {
             if (row is not null)
             {

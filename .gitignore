@@ -1,7 +1,7 @@
 */.DS_Store
-Jellyfin.Plugin.Newsletters/bin
-Jellyfin.Plugin.Newsletters/obj
+Jellyfin.Plugin.JellyNews/bin
+Jellyfin.Plugin.JellyNews/obj
 RELEASES
 artifacts
-Jellyfin.Plugin.Newsletters/newsletters/
+Jellyfin.Plugin.JellyNews/newsletters/
 *.bak

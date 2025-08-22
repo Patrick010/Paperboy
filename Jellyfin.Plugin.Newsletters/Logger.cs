@@ -1,9 +1,9 @@
 #pragma warning disable SA1611, CS0162
 using System;
 using System.IO;
-using Jellyfin.Plugin.Newsletters.Configuration;
+using Jellyfin.Plugin.JellyNews.Configuration;
 
-namespace Jellyfin.Plugin.Newsletters.LOGGER;
+namespace Jellyfin.Plugin.JellyNews.LOGGER;
 
 /// <summary>
 /// Initializes a new instance of the <see cref="Logger"/> class.
@@ -19,7 +19,7 @@ public class Logger
     public Logger()
     {
         config = Plugin.Instance!.Configuration;
-        logFile = $"{config.LogDirectoryPath}/{GetDate()}_Newsletter.log";
+        logFile = $"{config.LogDirectoryPath}/{GetDate()}_JellyNews.log";
     }
 
     /// <summary>
@@ -65,7 +65,7 @@ public class Logger
     /// <param name="type">Type of warning ("ERR", "WARN", "INFO").</param>
     private void Inform(object msg, string type)
     {
-        string logMsgPrefix = $"[NLP]: {GetDateTime()} - [{type}] ";
+        string logMsgPrefix = $"[JNP]: {GetDateTime()} - [{type}] ";
         Console.WriteLine($"{logMsgPrefix}{msg}");
         File.AppendAllText(logFile, $"{logMsgPrefix}{msg}\n");
     }

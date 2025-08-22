@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using MediaBrowser.Model.Plugins;
 
-namespace Jellyfin.Plugin.Newsletters.Configuration;
+namespace Jellyfin.Plugin.JellyNews.Configuration;
 
 /// <summary>
 /// Plugin configuration.
@@ -14,7 +14,7 @@ public class PluginConfiguration : BasePluginConfiguration
     /// </summary>
     public PluginConfiguration()
     {
-        Console.WriteLine("[NLP] :: Newsletter Plugin Starting..");
+        Console.WriteLine("[JNP] :: JellyNews Plugin Starting..");
 
         // set default options here
         DebugMode = false;
@@ -27,8 +27,8 @@ public class PluginConfiguration : BasePluginConfiguration
 
         // default Email Details
         ToAddr = string.Empty;
-        FromAddr = "JellyfinNewsletter@donotreply.com";
-        Subject = "Jellyfin Newsletter";
+        FromAddr = "JellyfinJellyNews@donotreply.com";
+        Subject = "Jellyfin JellyNews";
 
         // Attempt Dynamic set of Body and Entry HTML, set empty if failure occurs
         Body = string.Empty;
@@ -36,17 +36,17 @@ public class PluginConfiguration : BasePluginConfiguration
         
         try
         {
-            string[] dirs = Directory.GetDirectories(@".", "config/plugins/Newsletters_*.*.*.*", SearchOption.AllDirectories);
+            string[] dirs = Directory.GetDirectories(@".", "config/plugins/JellyNews_*.*.*.*", SearchOption.AllDirectories);
             string pluginDir = string.Empty;
             if (dirs.Length > 1)
             {
-                Console.WriteLine($"[NLP] :: Found {dirs.Length} matches for plugin directory...");
+                Console.WriteLine($"[JNP] :: Found {dirs.Length} matches for plugin directory...");
             }
             else
             {
                 foreach (string dir in dirs)
                 {
-                    Console.WriteLine("[NLP] :: Plugin Directory is: {0}", dir);
+                    Console.WriteLine("[JNP] :: Plugin Directory is: {0}", dir);
                     pluginDir = dir;
                     break;
                 }
@@ -55,28 +55,28 @@ public class PluginConfiguration : BasePluginConfiguration
             try
             {
                 Body = File.ReadAllText($"{pluginDir}/Templates/template_modern_body.html");
-                Console.WriteLine("[NLP] :: Body HTML set from Template file!");
+                Console.WriteLine("[JNP] :: Body HTML set from Template file!");
             }
             catch (Exception ex)
             {
-                Console.WriteLine("[NLP] :: Failed to set default Body HTML from Template file");
+                Console.WriteLine("[JNP] :: Failed to set default Body HTML from Template file");
                 Console.WriteLine(ex);
             }
 
             try
             {
                 Entry = File.ReadAllText($"{pluginDir}/Templates/template_modern_entry.html");
-                Console.WriteLine("[NLP] :: Entry HTML set from Template file!");
+                Console.WriteLine("[JNP] :: Entry HTML set from Template file!");
             }
             catch (Exception ex)
             {
-                Console.WriteLine("[NLP] :: Failed to set default Entry HTML from Template file");
+                Console.WriteLine("[JNP] :: Failed to set default Entry HTML from Template file");
                 Console.WriteLine(ex);
             }
         }
         catch (Exception e)
         {
-            Console.WriteLine("[NLP] :: [ERR] Failed to locate/set html body from template file..");
+            Console.WriteLine("[JNP] :: [ERR] Failed to locate/set html body from template file..");
             Console.WriteLine(e);
         }
 
@@ -221,17 +221,17 @@ public class PluginConfiguration : BasePluginConfiguration
 
     // -----------------------------------
 
-    // Newsletter Paths
+    // JellyNews Paths
 
     /// <summary>
     /// Gets or sets a string setting.
     /// </summary>
-    public string NewsletterFileName { get; set; }
+    public string JellyNewsFileName { get; set; }
 
     /// <summary>
     /// Gets or sets a string setting.
     /// </summary>
-    public string NewsletterDir { get; set; }
+    public string JellyNewsDir { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether Series should be scanned.

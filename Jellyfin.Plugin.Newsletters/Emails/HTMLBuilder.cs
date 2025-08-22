@@ -9,11 +9,11 @@ using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using Jellyfin.Plugin.Newsletters.Configuration;
-using Jellyfin.Plugin.Newsletters.LOGGER;
-using Jellyfin.Plugin.Newsletters.Scripts.ENTITIES;
-using Jellyfin.Plugin.Newsletters.Scripts.SCRAPER;
-using Jellyfin.Plugin.Newsletters.Shared.DATA;
+using Jellyfin.Plugin.JellyNews.Configuration;
+using Jellyfin.Plugin.JellyNews.LOGGER;
+using Jellyfin.Plugin.JellyNews.Scripts.ENTITIES;
+using Jellyfin.Plugin.JellyNews.Scripts.SCRAPER;
+using Jellyfin.Plugin.JellyNews.Shared.DATA;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Controller;
@@ -24,15 +24,15 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 // using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.Newsletters.Emails.HTMLBuilder;
+namespace Jellyfin.Plugin.JellyNews.Emails.HTMLBuilder;
 
 public class HtmlBuilder
 {
     // Global Vars
     // Readonly
     private readonly PluginConfiguration config;
-    private readonly string newslettersDir;
-    private readonly string newsletterHTMLFile;
+    private readonly string jellynewsDir;
+    private readonly string jellynewsHTMLFile;
     // private readonly string[] itemJsonKeys = 
 
     private string emailBody;
@@ -53,22 +53,22 @@ public class HtmlBuilder
         config = Plugin.Instance!.Configuration;
         emailBody = config.Body;
 
-        newslettersDir = config.NewsletterDir; // newsletterdir
-        Directory.CreateDirectory(newslettersDir);
+        jellynewsDir = config.JellyNewsDir; // jellynewsdir
+        Directory.CreateDirectory(jellynewsDir);
 
-        // if no newsletter filename is saved or the file doesn't exist
-        if (config.NewsletterFileName.Length == 0 || File.Exists(newslettersDir + config.NewsletterFileName))
+        // if no jellynews filename is saved or the file doesn't exist
+        if (config.JellyNewsFileName.Length == 0 || File.Exists(jellynewsDir + config.JellyNewsFileName))
         {
             // use date to create filename
             string currDate = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-            newsletterHTMLFile = newslettersDir + currDate + "_Newsletter.html";
+            jellynewsHTMLFile = jellynewsDir + currDate + "_JellyNews.html";
         }
         else
         {
-            newsletterHTMLFile = newslettersDir + config.NewsletterFileName;
+            jellynewsHTMLFile = jellynewsDir + config.JellyNewsFileName;
         }
 
-        logger.Info("Newsletter will be saved to: " + newsletterHTMLFile);
+        logger.Info("JellyNews will be saved to: " + jellynewsHTMLFile);
     }
 
     public string GetDefaultHTMLBody()
@@ -115,17 +115,17 @@ public class HtmlBuilder
         return htmlObj;
     }
 
-    public string BuildDataHtmlStringFromNewsletterData()
+    public string BuildDataHtmlStringFromJellyNewsData()
     {
         List<string> completed = new List<string>();
         string builtHTMLString = string.Empty;
-        // pull data from CurrNewsletterData table
+        // pull data from CurrJellyNewsData table
 
         try
         {
             db.CreateConnection();
 
-            foreach (var row in db.Query("SELECT * FROM CurrNewsletterData;"))
+            foreach (var row in db.Query("SELECT * FROM CurrJellyNewsData;"))
             {
                 if (row is not null)
                 {
@@ -193,7 +193,7 @@ public class HtmlBuilder
         List<NlDetailsJson> compiledList = new List<NlDetailsJson>();
         List<NlDetailsJson> finalList = new List<NlDetailsJson>();
 
-        foreach (var row in db.Query("SELECT * FROM CurrNewsletterData WHERE Title='" + currObj.Title + "';"))
+        foreach (var row in db.Query("SELECT * FROM CurrJellyNewsData WHERE Title='" + currObj.Title + "';"))
         {
             if (row is not null)
             {
@@ -422,21 +422,21 @@ public class HtmlBuilder
 
     public void CleanUp(string htmlBody)
     {
-        // save newsletter to file
+        // save jellynews to file
         logger.Info("Saving HTML file");
-        WriteFile(write, newsletterHTMLFile, htmlBody);
+        WriteFile(write, jellynewsHTMLFile, htmlBody);
 
-        // append newsletter cycle data to Archive.txt
-        CopyNewsletterDataToArchive();
+        // append jellynews cycle data to Archive.txt
+        CopyJellyNewsDataToArchive();
     }
 
-    private void CopyNewsletterDataToArchive()
+    private void CopyJellyNewsDataToArchive()
     {
-        logger.Info("Appending NewsletterData for Current Newsletter Cycle to Archive Database..");
+        logger.Info("Appending JellyNewsData for Current JellyNews Cycle to Archive Database..");
 
         // copy tables
-        db.ExecuteSQL("INSERT INTO ArchiveData SELECT * FROM CurrNewsletterData;");
-        db.ExecuteSQL("DELETE FROM CurrNewsletterData;");
+        db.ExecuteSQL("INSERT INTO ArchiveJellyNewsData SELECT * FROM CurrJellyNewsData;");
+        db.ExecuteSQL("DELETE FROM CurrJellyNewsData;");
     }
 
     private void WriteFile(string method, string path, string value)

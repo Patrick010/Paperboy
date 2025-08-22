@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Newsletters</title>
+    <title>JellyNews</title>
 </head>
 <body>
-    <div id="NewsletterConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <div id="JellyNewsConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
         <div data-role="content">
             <div class="content-primary">
-                <form id="NewsletterConfigForm">
+                <form id="JellyNewsConfigForm">
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label class="emby-checkbox-label">
                             <input id="DebugMode" name="DebugMode" type="checkbox" is="emby-checkbox" />
@@ -19,17 +19,17 @@
                         <div class="inputContainer" id="ToAddress">
                             <label class="inputLabel inputLabelUnfocused" for="ToAddr">To Address:</label>
                             <input id="ToAddr" name="ToAddr" type="text" is="emby-input" />
-                            <div class="fieldDescription">Recipient's email to recieve newsletter. If more than 1, seperate with commas</div>
+                            <div class="fieldDescription">Recipient's email to recieve JellyNews. If more than 1, seperate with commas</div>
                         </div>
                         <div class="inputContainer" id="FromAddress">
                             <label class="inputLabel inputLabelUnfocused" for="FromAddr">From Address:</label>
                             <input id="FromAddr" name="FromAddr" type="text" is="emby-input" />
-                            <div class="fieldDescription">The address that the newsletter will come from</div>
+                            <div class="fieldDescription">The address that the JellyNews will come from</div>
                         </div>
                         <div class="inputContainer" id="SubjectTemplate">
                             <label class="inputLabel inputLabelUnfocused" for="Subject">Subject:</label>
                             <input id="Subject" name="Subject" type="text" is="emby-input" />
-                            <div class="fieldDescription">Subject field of the newsletter (Default: 'Jellyfin Newsletter)</div>
+                            <div class="fieldDescription">Subject field of the JellyNews (Default: 'Jellyfin JellyNews)</div>
                         </div>
                     </div>
                     <div id="LibrarySelection">
@@ -57,16 +57,16 @@
                     </div>
 
                     <!-- <div class="inputContainer" id="BodyTemplate" style="display: none;"> -->
-                    <!-- Newsletter Formatting -->
+                    <!-- JellyNews Formatting -->
                     <!-- Main Body -->
                     <div id="HiddenDetails" name="HtmlFormatting" class="DropdownSection">
                         <details>
-                            <summary>Newsletter HTML Format</summary><br>
+                            <summary>JellyNews HTML Format</summary><br>
                             <div class="inputContainer" id="BodyTemplate">
                                 <label class="inputLabel inputLabelUnfocused" for="Body">Body Html:</label>
                                 <div class="fieldDescription">
                                     See below for Field Names to use in your custom HTML:<br>
-                                    {Date} - The date of Newsletter generation. <br>
+                                    {Date} - The date of JellyNews generation. <br>
                                     {EntryData} - This is the insert of the custom HTML from the field EntryData below. If not used, email will have no data. <br>
                                 </div>
                                 <textarea id="Body" name="Body" dataname="Body" style="width: 100%; height: 400px"></textarea>
@@ -105,7 +105,7 @@
                                 <div class="inputContainer" id="ImgurClientID">
                                     <label class="inputLabel inputLabelUnfocused" for="ApiKey">Imgur API Key:</label>
                                     <input id="ApiKey" name="ApiKey" type="text" is="emby-input" />
-                                    <div class="fieldDescription">Required for image uploading so HTML formatting of newsletter can pull images (posters). Follow instructions <a href="https://dev.to/bearer/how-to-configure-the-imgur-api-2ap9" target="_blank">Here</a> and <a href="http://siberiancmscustomization.blogspot.com/2020/10/how-to-get-imgur-client-id.html" target="_blank">Here</a> </div>
+                                    <div class="fieldDescription">Required for image uploading so HTML formatting of JellyNews can pull images (posters). Follow instructions <a href="https://dev.to/bearer/how-to-configure-the-imgur-api-2ap9" target="_blank">Here</a> and <a href="http://siberiancmscustomization.blogspot.com/2020/10/how-to-get-imgur-client-id.html" target="_blank">Here</a> </div>
                                 </div>
                             </div>
                             <div id="JfHosting" name="options">
@@ -179,7 +179,7 @@
             }
         </style>
         <script type="text/javascript">
-            var NewsletterConfig = {
+            var JellyNewsConfig = {
                 pluginUniqueId: '60f478ab-2dd6-4ea0-af10-04d033f75979'
             };
 
@@ -196,7 +196,7 @@
             
             function saveConfig() {
                 //console.log("test");
-                ApiClient.getPluginConfiguration(NewsletterConfig.pluginUniqueId).then(function (config) {
+                ApiClient.getPluginConfiguration(JellyNewsConfig.pluginUniqueId).then(function (config) {
                     config.DebugMode = document.querySelector('#DebugMode').checked;
                     //serverDetails
                     config.SMTPServer = document.querySelector('#SMTPServer').value;
@@ -219,7 +219,7 @@
                     config.ApiKey = document.querySelector('#ApiKey').value;
                     config.Hostname = document.querySelector('#Hostname').value;
 
-                    ApiClient.updatePluginConfiguration(NewsletterConfig.pluginUniqueId, config).then(function (result) {
+                    ApiClient.updatePluginConfiguration(JellyNewsConfig.pluginUniqueId, config).then(function (result) {
                         Dashboard.processPluginConfigurationUpdateResult(result);
                         console.log("RESULT: ", result);
                     });
@@ -228,7 +228,7 @@
             }
 
             function loadConfig() {
-                ApiClient.getPluginConfiguration(NewsletterConfig.pluginUniqueId).then(function (config) {
+                ApiClient.getPluginConfiguration(JellyNewsConfig.pluginUniqueId).then(function (config) {
                     console.log("Populating Page..");
                     document.querySelector('#DebugMode').checked = config.DebugMode;
                     //serverDetails
@@ -259,13 +259,13 @@
 
             }
 
-            document.querySelector('#NewsletterConfigPage')
+            document.querySelector('#JellyNewsConfigPage')
                 .addEventListener('pageshow', function() {
                     Dashboard.showLoadingMsg();
                     loadConfig();
                 });
 
-            document.querySelector('#NewsletterConfigForm')
+            document.querySelector('#JellyNewsConfigForm')
                 .addEventListener('submit', function(e) {
                 Dashboard.showLoadingMsg();
                 saveConfig();
@@ -281,7 +281,7 @@
                 // saveConfig();
                 console.log("Test mail button pressed!");
                 // Configure test notification
-                ApiClient.getPluginConfiguration(NewsletterConfig.pluginUniqueId).then(function (config) {
+                ApiClient.getPluginConfiguration(JellyNewsConfig.pluginUniqueId).then(function (config) {
                     console.log("TEST: ", config);
                     let url = ApiClient.getUrl('Smtp/SendTestMail');
                     console.log("ServerAddr: ", ApiClient.serverAddress());

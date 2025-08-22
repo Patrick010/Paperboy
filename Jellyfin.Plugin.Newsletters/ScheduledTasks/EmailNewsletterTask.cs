@@ -4,12 +4,12 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Jellyfin.Plugin.Newsletters.Emails.EMAIL;
+using Jellyfin.Plugin.JellyNews.Emails.EMAIL;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Globalization;
 using MediaBrowser.Model.Tasks;
 
-namespace Jellyfin.Plugin.Newsletters.ScheduledTasks
+namespace Jellyfin.Plugin.JellyNews.ScheduledTasks
 {
     /// <summary>
     /// Class RefreshMediaLibraryTask.
@@ -17,16 +17,16 @@ namespace Jellyfin.Plugin.Newsletters.ScheduledTasks
     public class EmailNewsletterTask : IScheduledTask
     {
         /// <inheritdoc />
-        public string Name => "Email Newsletter";
+        public string Name => "Email JellyNews";
 
         /// <inheritdoc />
-        public string Description => "Email Newsletters";
+        public string Description => "Email JellyNews";
 
         /// <inheritdoc />
-        public string Category => "Newsletters";
+        public string Category => "JellyNews";
 
         /// <inheritdoc />
-        public string Key => "EmailNewsletters";
+        public string Key => "EmailJellyNews";
 
         /// <summary>
         /// Creates the triggers that define when the task will run.
