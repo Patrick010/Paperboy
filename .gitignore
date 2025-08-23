@@ -1,6 +1,9 @@
 */.DS_Store
-Jellyfin.Plugin.JellyNews/bin
-Jellyfin.Plugin.JellyNews/obj
+
+# Standard .NET build output directories
+**/[Bb]in/
+**/[Oo]bj/
+
 RELEASES
 artifacts
 Jellyfin.Plugin.JellyNews/newsletters/
