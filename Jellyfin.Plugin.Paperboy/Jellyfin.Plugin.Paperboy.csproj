@@ -31,15 +31,8 @@
     <None Remove="Templates\template_modern_body.html" />
     <None Remove="Templates\template_modern_entry.html" />
     <EmbeddedResource Include="Configuration\configPage.html" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="Templates\template_modern_body.html">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Templates\template_modern_entry.html">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
+    <EmbeddedResource Include="Templates\template_modern_body.html" />
+    <EmbeddedResource Include="Templates\template_modern_entry.html" />
   </ItemGroup>
 
 </Project>

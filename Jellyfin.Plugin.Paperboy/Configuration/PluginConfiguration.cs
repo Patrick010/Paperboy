@@ -30,55 +30,9 @@ public class PluginConfiguration : BasePluginConfiguration
         FromAddr = "JellyfinPaperboy@donotreply.com";
         Subject = "Jellyfin Paperboy";
 
-        // Attempt Dynamic set of Body and Entry HTML, set empty if failure occurs
-        Body = string.Empty;
-        Entry = string.Empty;
-        
-        try
-        {
-            string[] dirs = Directory.GetDirectories(@".", "config/plugins/Paperboy_*.*.*.*", SearchOption.AllDirectories);
-            string pluginDir = string.Empty;
-            if (dirs.Length > 1)
-            {
-                Console.WriteLine($"[JNP] :: Found {dirs.Length} matches for plugin directory...");
-            }
-            else
-            {
-                foreach (string dir in dirs)
-                {
-                    Console.WriteLine("[JNP] :: Plugin Directory is: {0}", dir);
-                    pluginDir = dir;
-                    break;
-                }
-            }
-            
-            try
-            {
-                Body = File.ReadAllText($"{pluginDir}/Templates/template_modern_body.html");
-                Console.WriteLine("[JNP] :: Body HTML set from Template file!");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("[JNP] :: Failed to set default Body HTML from Template file");
-                Console.WriteLine(ex);
-            }
-
-            try
-            {
-                Entry = File.ReadAllText($"{pluginDir}/Templates/template_modern_entry.html");
-                Console.WriteLine("[JNP] :: Entry HTML set from Template file!");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("[JNP] :: Failed to set default Entry HTML from Template file");
-                Console.WriteLine(ex);
-            }
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine("[JNP] :: [ERR] Failed to locate/set html body from template file..");
-            Console.WriteLine(e);
-        }
+        // Load default templates from embedded resources
+        Body = LoadEmbeddedResource("Templates.template_modern_body.html");
+        Entry = LoadEmbeddedResource("Templates.template_modern_entry.html");
 
         // default Scraper config
         ApiKey = string.Empty;
@@ -242,4 +196,21 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets a value indicating whether Movies should be scanned.
     /// </summary>
     public bool MoviesEnabled { get; set; }
+
+    private static string LoadEmbeddedResource(string resourcePath)
+    {
+        var assembly = typeof(PluginConfiguration).Assembly;
+        var fullResourceName = $"{assembly.GetName().Name}.{resourcePath}";
+
+        using var stream = assembly.GetManifestResourceStream(fullResourceName);
+        if (stream == null)
+        {
+            // Log this error or handle it as needed
+            Console.WriteLine($"[ERR] Embedded resource not found: {fullResourceName}");
+            return string.Empty;
+        }
+
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
 }
