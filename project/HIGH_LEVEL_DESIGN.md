@@ -1,9 +1,9 @@
-# High-Level Design (HLD) – JellyNews Plugin
+# High-Level Design (HLD) – Paperboy Plugin
 
 **Status:** Live Document
 
 ## 1. Purpose
-This document outlines the high-level architecture, scope, and guiding principles for the JellyNews Plugin. It serves as a blueprint for the development team to maintain alignment with long-term goals.
+This document outlines the high-level architecture, scope, and guiding principles for the Paperboy Plugin. It serves as a blueprint for the development team to maintain alignment with long-term goals.
 
 ## 2. Scope
 The project aims to:

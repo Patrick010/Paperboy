@@ -8,7 +8,7 @@ This document provides a detailed breakdown of the tasks required to fulfill the
 **Goal:** Establish a clean, rebranded project skeleton, and configure basic tooling.
 **Status:** ✅ Done
 **Steps:**
-- [x] Rename project files and namespaces from "Newsletters" to "JellyNews".
+- [x] Rename project files and namespaces from "Newsletters" to "Paperboy".
 - [x] Replace author name "Cloud9Developer" with "Patrick010".
 - [x] Update all documentation and configuration files with new names and URLs.
 - [x] Simplify build scripts for the current execution environment.

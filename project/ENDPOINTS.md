@@ -2,7 +2,7 @@
 
 ## Overview
 
-This file lists all public API endpoints for the JellyNews Plugin. It provides a high-level reference for developers, operators, and auditors.
+This file lists all public API endpoints for the Paperboy Plugin. It provides a high-level reference for developers, operators, and auditors.
 
 ### Notes:
 
@@ -11,12 +11,12 @@ This file lists all public API endpoints for the JellyNews Plugin. It provides a
 
 ---
 
-## JellyNews Plugin API Endpoints
+## Paperboy Plugin API Endpoints
 
 ### `Smtp`
 | Method | Path | Summary | Auth Required |
 |---|---|---|---|
 | POST | `/Smtp/SendTestMail` | Sends a plain-text test email to the configured recipients to verify SMTP settings. | Yes |
-| POST | `/Smtp/SendSmtp` | Triggers the generation and sending of the JellyNews email. This is the same action performed by the scheduled task. | Yes |
+| POST | `/Smtp/SendSmtp` | Triggers the generation and sending of the Paperboy email. This is the same action performed by the scheduled task. | Yes |
 
 ---

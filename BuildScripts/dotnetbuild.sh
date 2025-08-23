@@ -1,2 +1,2 @@
 #!/bin/bash
-dotnet build Jellyfin.Plugin.Newsletters/Jellyfin.Plugin.JellyNews.csproj
+dotnet build Jellyfin.Plugin.Newsletters/Jellyfin.Plugin.Paperboy.csproj

@@ -5,7 +5,7 @@
 
 ## 1. Purpose
 
-This document serves as the tactical backlog for the JellyNews Plugin. It contains a list of clearly defined, approved tasks for future implementation. The process for managing this backlog is defined in the `PID.md`.
+This document serves as the tactical backlog for the Paperboy Plugin. It contains a list of clearly defined, approved tasks for future implementation. The process for managing this backlog is defined in the `PID.md`.
 
 ---
 

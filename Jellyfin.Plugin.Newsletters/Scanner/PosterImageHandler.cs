@@ -10,11 +10,11 @@ using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using Jellyfin.Plugin.JellyNews.Configuration;
-using Jellyfin.Plugin.JellyNews.LOGGER;
-using Jellyfin.Plugin.JellyNews.Scripts.ENTITIES;
-using Jellyfin.Plugin.JellyNews.Scripts.SCRAPER;
-using Jellyfin.Plugin.JellyNews.Shared.DATA;
+using Jellyfin.Plugin.Paperboy.Configuration;
+using Jellyfin.Plugin.Paperboy.LOGGER;
+using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using Jellyfin.Plugin.Paperboy.Scripts.SCRAPER;
+using Jellyfin.Plugin.Paperboy.Shared.DATA;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Controller;
@@ -25,7 +25,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 // using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.JellyNews.Scanner.JNImageHandler;
+namespace Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
 
 public class PosterImageHandler
 {

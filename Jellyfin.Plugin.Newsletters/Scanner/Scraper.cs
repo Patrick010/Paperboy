@@ -9,11 +9,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
-using Jellyfin.Plugin.JellyNews.Configuration;
-using Jellyfin.Plugin.JellyNews.LOGGER;
-using Jellyfin.Plugin.JellyNews.Scanner.JNImageHandler;
-using Jellyfin.Plugin.JellyNews.Scripts.ENTITIES;
-using Jellyfin.Plugin.JellyNews.Shared.DATA;
+using Jellyfin.Plugin.Paperboy.Configuration;
+using Jellyfin.Plugin.Paperboy.LOGGER;
+using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
+using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using Jellyfin.Plugin.Paperboy.Shared.DATA;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Controller;
@@ -25,7 +25,7 @@ using Newtonsoft.Json.Linq;
 
 // using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.JellyNews.Scripts.SCRAPER;
+namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER;
 
 public class Scraper
 {
@@ -66,7 +66,7 @@ public class Scraper
         logger.Debug("\n  DataPath: " + config.DataPath +
                      "\n  TempDirectory: " + config.TempDirectory +
                      "\n  PluginsPath: " + config.PluginsPath +
-                     "\n  JellyNewsDir: " + config.JellyNewsDir +
+                     "\n  PaperboyDir: " + config.PaperboyDir +
                      "\n  ProgramDataPath: " + config.ProgramDataPath +
                      "\n  ProgramSystemPath: " + config.ProgramSystemPath +
                      "\n  SystemConfigurationFilePath: " + config.SystemConfigurationFilePath +
@@ -81,7 +81,7 @@ public class Scraper
         {
             db.CreateConnection();
             BuildJsonObjsToCurrScanfile();
-            CopyCurrRunDataToJellyNewsData();
+            CopyCurrRunDataToPaperboyData();
         }
         catch (Exception e)
         {
@@ -196,8 +196,8 @@ public class Scraper
                 currFileObj.CommunityRating = series.CommunityRating;
 
                 if (!InDatabase("CurrRunData", currFileObj.Filename.Replace("'", string.Empty, StringComparison.Ordinal)) && 
-                    !InDatabase("CurrJellyNewsData", currFileObj.Filename.Replace("'", string.Empty, StringComparison.Ordinal)) &&
-                    !InDatabase("ArchiveJellyNewsData", currFileObj.Filename.Replace("'", string.Empty, StringComparison.Ordinal)))
+                    !InDatabase("CurrPaperboyData", currFileObj.Filename.Replace("'", string.Empty, StringComparison.Ordinal)) &&
+                    !InDatabase("ArchivePaperboyData", currFileObj.Filename.Replace("'", string.Empty, StringComparison.Ordinal)))
                 {
                     try
                     {
@@ -364,9 +364,9 @@ public class Scraper
             }
         }
 
-        // check if URL for series already exists CurrJellyNewsData table
-        logger.Debug("Checking if exists in CurrJellyNewsData");
-        foreach (var row in db.Query("SELECT * FROM CurrJellyNewsData;"))
+        // check if URL for series already exists CurrPaperboyData table
+        logger.Debug("Checking if exists in CurrPaperboyData");
+        foreach (var row in db.Query("SELECT * FROM CurrPaperboyData;"))
         {
             if (row is not null)
             {
@@ -379,8 +379,8 @@ public class Scraper
             }
         }
 
-        // check if URL for series already exists ArchiveJellyNewsData table
-        foreach (var row in db.Query("SELECT * FROM ArchiveJellyNewsData;"))
+        // check if URL for series already exists ArchivePaperboyData table
+        foreach (var row in db.Query("SELECT * FROM ArchivePaperboyData;"))
         {
             if (row is not null)
             {
@@ -400,11 +400,11 @@ public class Scraper
         return imageHandler.FetchImagePoster(currObj);
     }
 
-    private void CopyCurrRunDataToJellyNewsData()
+    private void CopyCurrRunDataToPaperboyData()
     {
-        // -> copy CurrData Table to JellyNewsDataTable
+        // -> copy CurrData Table to PaperboyDataTable
         // -> clear CurrData table
-        db.ExecuteSQL("INSERT INTO CurrJellyNewsData SELECT * FROM CurrRunData;");
+        db.ExecuteSQL("INSERT INTO CurrPaperboyData SELECT * FROM CurrRunData;");
         db.ExecuteSQL("DELETE FROM CurrRunData;");
     }
 

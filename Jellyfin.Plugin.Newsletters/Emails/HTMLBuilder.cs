@@ -9,11 +9,11 @@ using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using Jellyfin.Plugin.JellyNews.Configuration;
-using Jellyfin.Plugin.JellyNews.LOGGER;
-using Jellyfin.Plugin.JellyNews.Scripts.ENTITIES;
-using Jellyfin.Plugin.JellyNews.Scripts.SCRAPER;
-using Jellyfin.Plugin.JellyNews.Shared.DATA;
+using Jellyfin.Plugin.Paperboy.Configuration;
+using Jellyfin.Plugin.Paperboy.LOGGER;
+using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using Jellyfin.Plugin.Paperboy.Scripts.SCRAPER;
+using Jellyfin.Plugin.Paperboy.Shared.DATA;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Controller;
@@ -24,7 +24,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 // using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.JellyNews.Emails.HTMLBuilder;
+namespace Jellyfin.Plugin.Paperboy.Emails.HTMLBuilder;
 
 public class HtmlBuilder
 {
@@ -53,22 +53,22 @@ public class HtmlBuilder
         config = Plugin.Instance!.Configuration;
         emailBody = config.Body;
 
-        jellynewsDir = config.JellyNewsDir; // jellynewsdir
+        jellynewsDir = config.PaperboyDir; // jellynewsdir
         Directory.CreateDirectory(jellynewsDir);
 
         // if no jellynews filename is saved or the file doesn't exist
-        if (config.JellyNewsFileName.Length == 0 || File.Exists(jellynewsDir + config.JellyNewsFileName))
+        if (config.PaperboyFileName.Length == 0 || File.Exists(jellynewsDir + config.PaperboyFileName))
         {
             // use date to create filename
             string currDate = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-            jellynewsHTMLFile = jellynewsDir + currDate + "_JellyNews.html";
+            jellynewsHTMLFile = jellynewsDir + currDate + "_Paperboy.html";
         }
         else
         {
-            jellynewsHTMLFile = jellynewsDir + config.JellyNewsFileName;
+            jellynewsHTMLFile = jellynewsDir + config.PaperboyFileName;
         }
 
-        logger.Info("JellyNews will be saved to: " + jellynewsHTMLFile);
+        logger.Info("Paperboy will be saved to: " + jellynewsHTMLFile);
     }
 
     public string GetDefaultHTMLBody()
@@ -115,17 +115,17 @@ public class HtmlBuilder
         return htmlObj;
     }
 
-    public string BuildDataHtmlStringFromJellyNewsData()
+    public string BuildDataHtmlStringFromPaperboyData()
     {
         List<string> completed = new List<string>();
         string builtHTMLString = string.Empty;
-        // pull data from CurrJellyNewsData table
+        // pull data from CurrPaperboyData table
 
         try
         {
             db.CreateConnection();
 
-            foreach (var row in db.Query("SELECT * FROM CurrJellyNewsData;"))
+            foreach (var row in db.Query("SELECT * FROM CurrPaperboyData;"))
             {
                 if (row is not null)
                 {
@@ -193,7 +193,7 @@ public class HtmlBuilder
         List<NlDetailsJson> compiledList = new List<NlDetailsJson>();
         List<NlDetailsJson> finalList = new List<NlDetailsJson>();
 
-        foreach (var row in db.Query("SELECT * FROM CurrJellyNewsData WHERE Title='" + currObj.Title + "';"))
+        foreach (var row in db.Query("SELECT * FROM CurrPaperboyData WHERE Title='" + currObj.Title + "';"))
         {
             if (row is not null)
             {
@@ -427,16 +427,16 @@ public class HtmlBuilder
         WriteFile(write, jellynewsHTMLFile, htmlBody);
 
         // append jellynews cycle data to Archive.txt
-        CopyJellyNewsDataToArchive();
+        CopyPaperboyDataToArchive();
     }
 
-    private void CopyJellyNewsDataToArchive()
+    private void CopyPaperboyDataToArchive()
     {
-        logger.Info("Appending JellyNewsData for Current JellyNews Cycle to Archive Database..");
+        logger.Info("Appending PaperboyData for Current Paperboy Cycle to Archive Database..");
 
         // copy tables
-        db.ExecuteSQL("INSERT INTO ArchiveJellyNewsData SELECT * FROM CurrJellyNewsData;");
-        db.ExecuteSQL("DELETE FROM CurrJellyNewsData;");
+        db.ExecuteSQL("INSERT INTO ArchivePaperboyData SELECT * FROM CurrPaperboyData;");
+        db.ExecuteSQL("DELETE FROM CurrPaperboyData;");
     }
 
     private void WriteFile(string method, string path, string value)

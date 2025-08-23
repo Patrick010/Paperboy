@@ -1,7 +1,7 @@
 ---
-name: "JellyNews"
+name: "Paperboy"
 guid: "60f478ab-2dd6-4ea0-af10-04d033f75979"
-imageUrl: "https://raw.githubusercontent.com/Patrick010/JellyNews/master/logo.png"
+imageUrl: "https://raw.githubusercontent.com/Patrick010/Paperboy/master/logo.png"
 version: "0.6.4.2"
 targetAbi: "10.9.0.0"
 framework: "net8.0"
@@ -10,7 +10,7 @@ description: "This plugin automacially scans a users library (default every 4 ho
 category: "General"
 owner: "Patrick010"
 artifacts:
-  - "Jellyfin.Plugin.JellyNews.dll"
+  - "Jellyfin.Plugin.Paperboy.dll"
   - "SQLitePCL.pretty.dll"
 changelog: >
   - Major code refactoring.
@@ -18,4 +18,4 @@ changelog: >
   - Catch all for any missed tags in newsletter output.
   - Alert for "Test mail" button.
   - Minor bug fix post 0.6.3.0 release
-  FULL CHANGELOG: https://raw.githubusercontent.com/Patrick010/JellyNews/master/CHANGELOG.md
+  FULL CHANGELOG: https://raw.githubusercontent.com/Patrick010/Paperboy/master/CHANGELOG.md

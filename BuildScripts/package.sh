@@ -6,10 +6,10 @@ fi
 
 read -p "VERSION: " ver
 
-zip -j ${dir}/JellyNews-v${ver}.zip \
-    Jellyfin.Plugin.JellyNews/bin/Release/net8.0/Jellyfin.Plugin.JellyNews.dll \
-    Jellyfin.Plugin.JellyNews/bin/Release/net8.0/publish/SQLitePCL.pretty.dll
+zip -j ${dir}/Paperboy-v${ver}.zip \
+    Jellyfin.Plugin.Newsletters/bin/Release/net8.0/Jellyfin.Plugin.Paperboy.dll \
+    Jellyfin.Plugin.Newsletters/bin/Release/net8.0/publish/SQLitePCL.pretty.dll
 
 echo '---'
 
-echo "CHECKSUM: `md5sum ${dir}/JellyNews-v${ver}.zip`"
+echo "CHECKSUM: `md5sum ${dir}/Paperboy-v${ver}.zip`"

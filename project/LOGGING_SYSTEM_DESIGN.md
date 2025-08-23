@@ -4,7 +4,7 @@
 **Date:** 2025-08-23
 
 ## 1. Purpose
-This document outlines the architecture for the logging system in the JellyNews Plugin. The current goal is to provide a simple, file-based logging mechanism for debugging and monitoring.
+This document outlines the architecture for the logging system in the Paperboy Plugin. The current goal is to provide a simple, file-based logging mechanism for debugging and monitoring.
 
 ## 2. Core Architecture: Simple File Logger
 
@@ -12,7 +12,7 @@ The system is built around a `Logger` class that is instantiated wherever loggin
 
 - **`Logger.cs`:** A class responsible for writing log messages to a file.
 - **Log Format:** Simple, human-readable text format with a timestamp and log level prefix (e.g., `[JNP]: [2025-08-23] :: [HH:mm:ss] - [INFO] Message`).
-- **Output:** A log file named with the current date (e.g., `2025-08-23_JellyNews.log`) is created in the Jellyfin log directory.
+- **Output:** A log file named with the current date (e.g., `2025-08-23_Paperboy.log`) is created in the Jellyfin log directory.
 
 ## 3. Future Enhancements
 

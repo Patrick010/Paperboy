@@ -1,7 +1,7 @@
 # Lessons Learnt Log
 
 **Purpose:**
-Capture key takeaways from the JellyNews Plugin project across all phases, with direct references to where the lesson was first applied or discussed.
+Capture key takeaways from the Paperboy Plugin project across all phases, with direct references to where the lesson was first applied or discussed.
 **Scope:**
 Covers insights from initial planning through current active development.
 

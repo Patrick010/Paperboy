@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using MediaBrowser.Model.Plugins;
 
-namespace Jellyfin.Plugin.JellyNews.Configuration;
+namespace Jellyfin.Plugin.Paperboy.Configuration;
 
 /// <summary>
 /// Plugin configuration.
@@ -14,7 +14,7 @@ public class PluginConfiguration : BasePluginConfiguration
     /// </summary>
     public PluginConfiguration()
     {
-        Console.WriteLine("[JNP] :: JellyNews Plugin Starting..");
+        Console.WriteLine("[JNP] :: Paperboy Plugin Starting..");
 
         // set default options here
         DebugMode = false;
@@ -27,8 +27,8 @@ public class PluginConfiguration : BasePluginConfiguration
 
         // default Email Details
         ToAddr = string.Empty;
-        FromAddr = "JellyfinJellyNews@donotreply.com";
-        Subject = "Jellyfin JellyNews";
+        FromAddr = "JellyfinPaperboy@donotreply.com";
+        Subject = "Jellyfin Paperboy";
 
         // Attempt Dynamic set of Body and Entry HTML, set empty if failure occurs
         Body = string.Empty;
@@ -36,7 +36,7 @@ public class PluginConfiguration : BasePluginConfiguration
         
         try
         {
-            string[] dirs = Directory.GetDirectories(@".", "config/plugins/JellyNews_*.*.*.*", SearchOption.AllDirectories);
+            string[] dirs = Directory.GetDirectories(@".", "config/plugins/Paperboy_*.*.*.*", SearchOption.AllDirectories);
             string pluginDir = string.Empty;
             if (dirs.Length > 1)
             {
@@ -221,17 +221,17 @@ public class PluginConfiguration : BasePluginConfiguration
 
     // -----------------------------------
 
-    // JellyNews Paths
+    // Paperboy Paths
 
     /// <summary>
     /// Gets or sets a string setting.
     /// </summary>
-    public string JellyNewsFileName { get; set; }
+    public string PaperboyFileName { get; set; }
 
     /// <summary>
     /// Gets or sets a string setting.
     /// </summary>
-    public string JellyNewsDir { get; set; }
+    public string PaperboyDir { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether Series should be scanned.

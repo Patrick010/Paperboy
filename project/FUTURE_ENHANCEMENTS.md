@@ -29,6 +29,8 @@ This section lists specific technical features and improvements that are candida
     *   To simplify setup, add pre-configured SMTP settings for popular email providers like Gmail, Outlook, etc.
 *   **Performance Optimizations:**
     *   Optimize the database queries in `Scraper.cs` and `HTMLBuilder.cs`, particularly the multiple checks for existing items, to improve performance on large Jellyfin libraries.
+*   **Modernize Email Library:**
+    *   Migrate the email sending logic from the deprecated `System.Net.Mail.SmtpClient` to a modern, more robust library like `MailKit`. This will improve security (better support for modern authentication protocols), provide better error handling, and ensure long-term maintainability.
 
 ---
 
