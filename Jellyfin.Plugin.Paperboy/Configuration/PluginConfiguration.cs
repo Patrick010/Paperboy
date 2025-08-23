@@ -93,8 +93,8 @@ public class PluginConfiguration : BasePluginConfiguration
         LogDirectoryPath = string.Empty;
 
         // default newsletter paths
-        NewsletterFileName = string.Empty;
-        NewsletterDir = string.Empty;
+        PaperboyFileName = string.Empty;
+        PaperboyDir = string.Empty;
 
         // default libraries
         MoviesEnabled = true;

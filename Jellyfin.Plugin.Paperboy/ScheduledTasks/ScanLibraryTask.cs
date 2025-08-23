@@ -27,7 +27,6 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
         public string Name => "Filesystem Scraper";
 
         /// <inheritdoc />
-        public string Description => "Gather a
         public string Description => "Gather info on recently added media and store it for Paperboy";
 
         /// <inheritdoc />

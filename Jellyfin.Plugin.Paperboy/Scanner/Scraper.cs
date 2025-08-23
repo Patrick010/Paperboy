@@ -1,11 +1,7 @@
 #pragma warning disable 1591, CA1002, SA1005 // remove SA1005 to clean code
 using System;
-using System.Collections;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
@@ -13,409 +9,222 @@ using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.LOGGER;
 using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
 using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
-using Jellyfin.Plugin.Paperboy.Shared.DATA;
-using MediaBrowser.Common.Configuration;
-using MediaBrowser.Common.Plugins;
-using MediaBrowser.Controller;
+using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Tasks;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
-// using Microsoft.Extensions.Logging;
-
-namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER;
-
-public class Scraper
+namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
 {
-    // Global Vars
-    // Readonly
-    private readonly PluginConfiguration config;
-    // private readonly string currRunScanList;
-    // private readonly string archiveFile;
-    // private readonly string currNewsletterDataFile;
-    private readonly ILibraryManager libManager;
-
-    // Non-readonly
-    private int totalLibCount;
-    private int currCount;
-    private PosterImageHandler imageHandler;
-    private SQLiteDatabase db;
-    private JsonFileObj jsonHelper;
-    private Logger logger;
-    private IProgress<double> progress;
-    private CancellationToken cancelToken;
-    // private List<JsonFileObj> archiveObj;
-
-    public Scraper(ILibraryManager libraryManager, IProgress<double> passedProgress, CancellationToken cancellationToken)
+    public class Scraper
     {
-        logger = new Logger();
-        jsonHelper = new JsonFileObj();
-        progress = passedProgress;
-        cancelToken = cancellationToken;
-        config = Plugin.Instance!.Configuration;
-        libManager = libraryManager;
+        private readonly PluginConfiguration _config;
+        private readonly ILibraryManager _libManager;
+        private readonly DataPersistenceService _persistenceService;
+        private readonly PosterImageHandler _imageHandler;
+        private readonly Logger _logger;
+        private readonly IProgress<double> _progress;
+        private readonly CancellationToken _cancelToken;
 
-        totalLibCount = currCount = 0;
+        private int _totalLibCount;
+        private int _currCount;
 
-        imageHandler = new PosterImageHandler();
-        db = new SQLiteDatabase();
-
-        logger.Debug("Setting Config Paths: ");
-        logger.Debug("\n  DataPath: " + config.DataPath +
-                     "\n  TempDirectory: " + config.TempDirectory +
-                     "\n  PluginsPath: " + config.PluginsPath +
-                     "\n  PaperboyDir: " + config.PaperboyDir +
-                     "\n  ProgramDataPath: " + config.ProgramDataPath +
-                     "\n  ProgramSystemPath: " + config.ProgramSystemPath +
-                     "\n  SystemConfigurationFilePath: " + config.SystemConfigurationFilePath +
-                     "\n  LogDirectoryPath: " + config.LogDirectoryPath );
-    }
-
-    // This is the main function
-    public Task GetSeriesData()
-    {
-        logger.Info("Gathering Data...");
-        try
+        public Scraper(ILibraryManager libraryManager, IProgress<double> passedProgress, CancellationToken cancellationToken)
         {
-            db.CreateConnection();
-            BuildJsonObjsToCurrScanfile();
-            CopyCurrRunDataToPaperboyData();
-        }
-        catch (Exception e)
-        {
-            logger.Error("An error has occured: " + e);
-        }
-        finally
-        {
-            db.CloseConnection();
+            _logger = new Logger();
+            _progress = passedProgress;
+            _cancelToken = cancellationToken;
+            _config = Plugin.Instance!.Configuration;
+            _libManager = libraryManager;
+
+            _persistenceService = new DataPersistenceService();
+            _imageHandler = new PosterImageHandler();
         }
 
-        return Task.CompletedTask;
-    }
-
-    private void BuildJsonObjsToCurrScanfile()
-    {
-        if (!config.SeriesEnabled && !config.MoviesEnabled)
+        public Task GetSeriesData()
         {
-            logger.Info("No Libraries Enabled In Config!");
-        }
-
-        if (config.SeriesEnabled)
-        {
-            InternalItemsQuery series = new InternalItemsQuery();
-            series.IncludeItemTypes = new[] { BaseItemKind.Episode };
-            BuildObjs(libManager.GetItemList(series), "Series"); // populate series
-        }
-
-        if (config.MoviesEnabled)
-        {
-            InternalItemsQuery movie = new InternalItemsQuery();
-            movie.IncludeItemTypes = new[] { BaseItemKind.Movie };
-            BuildObjs(libManager.GetItemList(movie), "Movie"); // populate movies
-        }
-    }
-
-    public void BuildObjs(List<BaseItem> items, string type)
-    {
-        logger.Info($"Parsing {type}..");
-        BaseItem episode, season, series;
-        totalLibCount = items.Count;
-        logger.Info($"Scan Size: {totalLibCount}");
-        logger.Info($"Scanning '{type}'");
-        foreach (BaseItem item in items)
-        {
-            logger.Debug("---------------");
-            currCount++;
-            progress.Report((double)currCount / (double)totalLibCount * 100);
-            if (item is not null)
+            _logger.Info("Gathering Data...");
+            try
             {
-                try
+                _persistenceService.OpenConnection();
+                BuildJsonObjsToCurrScanfile();
+                _persistenceService.CopyCurrRunDataToPaperboyData();
+            }
+            catch (Exception e)
+            {
+                _logger.Error("An error has occured: " + e);
+            }
+            finally
+            {
+                _persistenceService.CloseConnection();
+            }
+
+            return Task.CompletedTask;
+        }
+
+        private void BuildJsonObjsToCurrScanfile()
+        {
+            if (!_config.SeriesEnabled && !_config.MoviesEnabled)
+            {
+                _logger.Info("No Libraries Enabled In Config!");
+                return;
+            }
+
+            if (_config.SeriesEnabled)
+            {
+                var seriesQuery = new InternalItemsQuery { IncludeItemTypes = new[] { BaseItemKind.Episode } };
+                BuildObjs(_libManager.GetItemList(seriesQuery), "Series");
+            }
+
+            if (_config.MoviesEnabled)
+            {
+                var movieQuery = new InternalItemsQuery { IncludeItemTypes = new[] { BaseItemKind.Movie } };
+                BuildObjs(_libManager.GetItemList(movieQuery), "Movie");
+            }
+        }
+
+        public void BuildObjs(List<BaseItem> items, string type)
+        {
+            _logger.Info($"Parsing {type}..");
+            _totalLibCount = items.Count;
+            _logger.Info($"Scan Size: {_totalLibCount}");
+
+            foreach (BaseItem item in items)
+            {
+                _cancelToken.ThrowIfCancellationRequested();
+                _currCount++;
+                _progress.Report((double)_currCount / _totalLibCount * 100);
+
+                if (item?.Path == null || item.LocationType == LocationType.Virtual)
                 {
-                    if (type == "Series")
-                    {
-                        episode = item;
-                        season = item.GetParent();
-                        series = item.GetParent().GetParent();
-                    }
-                    else if (type == "Movie")
-                    {
-                        episode = season = series = item;
-                    }
-                    else
-                    {
-                        logger.Error("Something went wrong..");
-                        continue;
-                    }
-
-                    logger.Debug($"ItemId: " + series.Id.ToString("N")); // series ItemId
-                    logger.Debug($"{type}: {series.Name}"); // Title
-                    logger.Debug($"LocationType: " + episode.LocationType.ToString());
-                    if (episode.LocationType.ToString() == "Virtual")
-                    {
-                        logger.Debug($"No physical path.. Skipping...");
-                        continue;
-                    }
-
-                    logger.Debug($"Season: {season.Name}"); // Season Name
-                    logger.Debug($"Episode Name: {episode.Name}"); // episode Name
-                    logger.Debug($"Episode Number: {episode.IndexNumber}"); // episode Name
-                    logger.Debug($"Overview: {series.Overview}"); // series overview
-                    logger.Debug($"ImageInfo: {series.PrimaryImagePath}");
-                    logger.Debug($"Filepath: " + episode.Path); // Filepath, episode.Path is cleaner, but may be empty
-
-                    // NEW PARAMS
-                    logger.Debug($"PremiereDate: {series.PremiereDate}"); // series PremiereDate
-                    logger.Debug($"OfficialRating: " + series.OfficialRating); // TV-14, TV-PG, etc
-                    // logger.Info($"CriticRating: " + series.CriticRating);
-                    // logger.Info($"CustomRating: " + series.CustomRating);
-                    logger.Debug($"CommunityRating: " + series.CommunityRating); // 8.5, 9.2, etc
-                    logger.Debug($"RunTime: " + (int)((float)episode.RunTimeTicks! / 10000 / 60000) + " minutes");
-                }
-                catch (Exception e)
-                {
-                    logger.Error("Error processing item..");
-                    logger.Error(e);
+                    _logger.Debug($"Item has no physical path, skipping.");
                     continue;
                 }
 
-                JsonFileObj currFileObj = new JsonFileObj();
-                currFileObj.Filename = episode.Path;
-                currFileObj.Title = series.Name;
-                currFileObj.Type = type;
-
-                if (series.PremiereDate is not null)
+                if (_persistenceService.IsInDatabase("CurrRunData", item.Path) ||
+                    _persistenceService.IsInDatabase("CurrPaperboyData", item.Path) ||
+                    _persistenceService.IsInDatabase("ArchivePaperboyData", item.Path))
                 {
-                    currFileObj.PremiereYear = series.PremiereDate.ToString()!.Split(' ')[0].Split('/')[2]; // NEW {PremierYear}
-                    logger.Debug($"PremiereYear: {currFileObj.PremiereYear}");
+                    _logger.Debug($"'{item.Path}' has already been processed.");
+                    continue;
                 }
 
-                currFileObj.RunTime = (int)((float)episode.RunTimeTicks / 10000 / 60000);
-                currFileObj.OfficialRating = series.OfficialRating;
-                currFileObj.CommunityRating = series.CommunityRating;
-
-                if (!InDatabase("CurrRunData", currFileObj.Filename.Replace("'", string.Empty, StringComparison.Ordinal)) && 
-                    !InDatabase("CurrPaperboyData", currFileObj.Filename.Replace("'", string.Empty, StringComparison.Ordinal)) &&
-                    !InDatabase("ArchivePaperboyData", currFileObj.Filename.Replace("'", string.Empty, StringComparison.Ordinal)))
+                try
                 {
-                    try
+                    var fileObj = ParseItem(item, type);
+                    if (fileObj != null)
                     {
-                        if (episode.IndexNumber is int && episode.IndexNumber is not null)
-                        {
-                            currFileObj.Episode = (int)episode.IndexNumber;
-                        }
-
-                        currFileObj.SeriesOverview = series.Overview;
-                        currFileObj.ItemID = series.Id.ToString("N");
-
-                        logger.Debug("Checking if Primary Image Exists for series");
-                        if (series.PrimaryImagePath != null)
-                        {
-                            logger.Debug("Primary Image series found!");
-                            currFileObj.PosterPath = series.PrimaryImagePath;
-                        }
-                        else if (episode.PrimaryImagePath != null)
-                        {
-                            logger.Debug("Primary Image series not found. Pulling from Episode");
-                            currFileObj.PosterPath = episode.PrimaryImagePath;
-                        }
-                        else
-                        {
-                            logger.Warn("Primary Poster not found..");
-                            logger.Warn("This may be due to filesystem not being formatted properly.");
-                            logger.Warn($"Make sure {currFileObj.Filename} follows the correct formatting below:");
-                            logger.Warn(".../MyLibraryName/Series_Name/Season#_or_Specials/Episode.{ext}");
-                        }
-
-                        logger.Debug("Checking if PosterPath Exists");
-                        if ((currFileObj.PosterPath != null) && (currFileObj.PosterPath.Length > 0))
-                        {
-                            string url = SetImageURL(currFileObj);
-
-                            if ((url == "429") || (url == "ERR"))
-                            {
-                                logger.Debug("URL is not attainable at this time. Stopping scan.. Will resume during next scan.");
-                                logger.Debug("Not processing current file: " + currFileObj.Filename);
-                                break;
-                            }
-
-                            currFileObj.ImageURL = url;
-                        }
-
-                        logger.Debug("Parsing Season Number");
-                        try
-                        {
-                            currFileObj.Season = int.Parse(season.Name.Split(' ')[1], CultureInfo.CurrentCulture);
-                        }
-                        catch (Exception e)
-                        {
-                            logger.Warn($"Encountered an error parsing Season Number for: {currFileObj.Filename}");
-                            logger.Debug(e);
-                            logger.Warn("Setting Season number to 0 (SPECIALS)");
-                            currFileObj.Season = 0;
-                        }
-                    }
-                    catch (Exception e)
-                    {
-                        logger.Error($"Encountered an error parsing: {currFileObj.Filename}");
-                        logger.Error(e);
-                    }
-                    finally
-                    {
-                        // save to "database" : Table currRunScanList
-                        logger.Debug("Adding to CurrRunData DB...");
-                        currFileObj = NoNull(currFileObj);
-                        db.ExecuteSQL("INSERT INTO CurrRunData (Filename, Title, Season, Episode, SeriesOverview, ImageURL, ItemID, PosterPath, Type, PremiereYear, RunTime, OfficialRating, CommunityRating) " +
-                                "VALUES (" +
-                                    SanitizeDbItem(currFileObj.Filename) +
-                                    "," + SanitizeDbItem(currFileObj!.Title) +
-                                    "," + ((currFileObj?.Season is null) ? -1 : currFileObj.Season) +
-                                    "," + ((currFileObj?.Episode is null) ? -1 : currFileObj.Episode) +
-                                    "," + SanitizeDbItem(currFileObj!.SeriesOverview) +
-                                    "," + SanitizeDbItem(currFileObj!.ImageURL) +
-                                    "," + SanitizeDbItem(currFileObj.ItemID) +
-                                    "," + SanitizeDbItem(currFileObj!.PosterPath) +
-                                    "," + SanitizeDbItem(currFileObj.Type) +
-                                    "," + SanitizeDbItem(currFileObj!.PremiereYear) + 
-                                    "," + ((currFileObj?.RunTime is null) ? -1 : currFileObj.RunTime) +
-                                    "," + SanitizeDbItem(currFileObj!.OfficialRating) +
-                                    "," + ((currFileObj?.CommunityRating is null) ? -1 : currFileObj.CommunityRating) +
-                                ");");
-                        logger.Debug("Complete!");
+                        _persistenceService.SaveItem(fileObj);
                     }
                 }
-                else
+                catch (Exception e)
                 {
-                    logger.Debug("\"" + currFileObj.Filename + "\" has already been processed either by Previous or Current Newsletter!");
+                    _logger.Error($"Encountered an error parsing or saving: {item.Path}");
+                    _logger.Error(e.ToString());
                 }
             }
         }
-    }
 
-    private JsonFileObj NoNull(JsonFileObj currFileObj)
-    {
-        if (currFileObj.Filename == null)
+        private JsonFileObj ParseItem(BaseItem item, string type)
         {
-            currFileObj.Filename = string.Empty;
-        }
+            BaseItem episode, season, series;
 
-        if (currFileObj.Title == null)
-        {
-            currFileObj.Title = string.Empty;
-        }
-
-        if (currFileObj.SeriesOverview == null)
-        {
-            currFileObj.SeriesOverview = string.Empty;
-        }
-
-        if (currFileObj.ImageURL == null)
-        {
-            currFileObj.ImageURL = string.Empty;
-        }
-
-        if (currFileObj.ItemID == null)
-        {
-            currFileObj.Filename = string.Empty;
-        }
-
-        if (currFileObj.PosterPath == null)
-        {
-            currFileObj.PosterPath = string.Empty;
-        }
-
-        return currFileObj;
-    }
-
-    private bool InDatabase(string tableName, string fileName)
-    {
-        foreach (var row in db.Query("SELECT COUNT(*) FROM " + tableName + " WHERE Filename='" + fileName + "';"))
-        {
-            if (row is not null)
+            if (type == "Series")
             {
-                if (int.Parse(row[0].ToString(), CultureInfo.CurrentCulture) > 0)
-                {
-                    logger.Debug(tableName + " Size: " + row[0].ToString());
-                    return true;
-                }
+                episode = item;
+                season = item.GetParent();
+                series = season?.GetParent();
             }
-        }
-
-        return false;
-    }
-
-    private string SetImageURL(JsonFileObj currObj)
-    {
-        JsonFileObj fileObj;
-        string currTitle = currObj.Title.Replace("'", string.Empty, StringComparison.Ordinal);
-
-        // check if URL for series already exists CurrRunData table
-        foreach (var row in db.Query("SELECT * FROM CurrRunData;"))
-        {
-            if (row is not null)
+            else
             {
-                fileObj = jsonHelper.ConvertToObj(row);
-                if ((fileObj is not null) && (fileObj.Title == currTitle) && (fileObj.ImageURL.Length > 0))
-                {
-                    logger.Debug("Found Current Scan of URL for " + currTitle + " :: " + fileObj.ImageURL);
-                    return fileObj.ImageURL;
-                }
+                episode = season = series = item;
             }
-        }
 
-        // check if URL for series already exists CurrPaperboyData table
-        logger.Debug("Checking if exists in CurrPaperboyData");
-        foreach (var row in db.Query("SELECT * FROM CurrPaperboyData;"))
-        {
-            if (row is not null)
+            if (series == null)
             {
-                fileObj = jsonHelper.ConvertToObj(row);
-                if ((fileObj is not null) && (fileObj.Title == currTitle) && (fileObj.ImageURL.Length > 0))
-                {
-                    logger.Debug("Found Current Scan of URL for " + currTitle + " :: " + fileObj.ImageURL);
-                    return fileObj.ImageURL;
-                }
+                _logger.Warn($"Could not find parent series for episode '{item.Name}', skipping.");
+                return null;
             }
-        }
 
-        // check if URL for series already exists ArchivePaperboyData table
-        foreach (var row in db.Query("SELECT * FROM ArchivePaperboyData;"))
-        {
-            if (row is not null)
+            var currFileObj = new JsonFileObj
             {
-                fileObj = jsonHelper.ConvertToObj(row);
-                if ((fileObj is not null) && (fileObj.Title == currTitle) && (fileObj.ImageURL.Length > 0))
+                Filename = episode.Path,
+                Title = series.Name,
+                Type = type,
+                RunTime = (int)((float)(episode.RunTimeTicks ?? 0) / 10000 / 60000),
+                OfficialRating = series.OfficialRating,
+                CommunityRating = series.CommunityRating,
+                SeriesOverview = series.Overview,
+                ItemID = series.Id.ToString("N"),
+                PosterPath = series.PrimaryImagePath ?? episode.PrimaryImagePath
+            };
+
+            if (series.PremiereDate.HasValue)
+            {
+                currFileObj.PremiereYear = series.PremiereDate.Value.Year.ToString(CultureInfo.InvariantCulture);
+            }
+
+            if (episode.IndexNumber.HasValue)
+            {
+                currFileObj.Episode = episode.IndexNumber.Value;
+            }
+
+            if (season != null && !string.IsNullOrEmpty(season.Name) && season.Name.Contains(' '))
+            {
+                try
                 {
-                    logger.Debug("Found Current Scan of URL for " + currTitle + " :: " + fileObj.ImageURL);
-                    return fileObj.ImageURL;
+                    currFileObj.Season = int.Parse(season.Name.Split(' ')[1], CultureInfo.CurrentCulture);
+                }
+                catch (FormatException)
+                {
+                    _logger.Warn($"Could not parse season number from '{season.Name}'. Setting to 0.");
+                    currFileObj.Season = 0;
                 }
             }
+            else
+            {
+                currFileObj.Season = 0; // Default for movies or un-seasoned series
+            }
+
+            if (!string.IsNullOrEmpty(currFileObj.PosterPath))
+            {
+                string url = GetImageURL(currFileObj);
+                if (url == "429" || url == "ERR")
+                {
+                    _logger.Debug("URL is not attainable at this time. Stopping scan.. Will resume during next scan.");
+                    return null; // Or handle error appropriately
+                }
+                currFileObj.ImageURL = url;
+            }
+
+            return NoNull(currFileObj);
         }
 
-        logger.Debug("Uploading poster...");
-        logger.Debug(currObj.ItemID);
-        logger.Debug(currObj.PosterPath);
-        // return string.Empty;
-        return imageHandler.FetchImagePoster(currObj);
-    }
-
-    private void CopyCurrRunDataToPaperboyData()
-    {
-        // -> copy CurrData Table to PaperboyDataTable
-        // -> clear CurrData table
-        db.ExecuteSQL("INSERT INTO CurrPaperboyData SELECT * FROM CurrRunData;");
-        db.ExecuteSQL("DELETE FROM CurrRunData;");
-    }
-
-    private string SanitizeDbItem(string unsanitized_string)
-    {
-        // string sanitize_string = string.Empty;
-        if (unsanitized_string is null)
+        private string GetImageURL(JsonFileObj currObj)
         {
-            unsanitized_string = string.Empty;
+            string existingUrl = _persistenceService.FindImageURL(currObj.Title);
+            if (!string.IsNullOrEmpty(existingUrl))
+            {
+                return existingUrl;
+            }
+
+            _logger.Debug("Uploading poster...");
+            return _imageHandler.FetchImagePoster(currObj);
         }
 
-        return "'" + unsanitized_string.Replace("'", string.Empty, StringComparison.Ordinal) + "'";
+        private JsonFileObj NoNull(JsonFileObj currFileObj)
+        {
+            currFileObj.Filename ??= string.Empty;
+            currFileObj.Title ??= string.Empty;
+            currFileObj.SeriesOverview ??= string.Empty;
+            currFileObj.ImageURL ??= string.Empty;
+            currFileObj.ItemID ??= string.Empty;
+            currFileObj.PosterPath ??= string.Empty;
+            currFileObj.Type ??= string.Empty;
+            currFileObj.PremiereYear ??= string.Empty;
+            currFileObj.OfficialRating ??= string.Empty;
+            return currFileObj;
+        }
     }
 }

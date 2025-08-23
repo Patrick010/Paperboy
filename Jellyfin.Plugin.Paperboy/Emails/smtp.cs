@@ -5,7 +5,7 @@ using System.Net;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
 using Jellyfin.Plugin.Paperboy.Configuration;
-using Jellyfin.Plugin.Paperboy.Emails.HTMLBuilder;
+using Jellyfin.Plugin.Paperboy.Emails;
 using Jellyfin.Plugin.Paperboy.LOGGER;
 using Jellyfin.Plugin.Paperboy.Shared.DATA;
 using MediaBrowser.Common.Api;
@@ -92,22 +92,17 @@ public class Smtp : ControllerBase
                 string password = config.SMTPPass;
                 string emailToAddress = config.ToAddr;
                 string subject = config.Subject;
-                // string body;
 
-                HtmlBuilder hb = new HtmlBuilder();
+                HtmlService hb = new HtmlService();
+                string finalBody = hb.BuildNewsletterHtml();
 
-                string body = hb.GetDefaultHTMLBody();
-                string builtString = hb.BuildDataHtmlStringFromPaperboyData();
-                // string finalBody = hb.ReplaceBodyWithBuiltString(body, builtString);
-                // string finalBody = hb.TemplateReplace(hb.ReplaceBodyWithBuiltString(body, builtString), "{ServerURL}", config.Hostname);
-                builtString = hb.TemplateReplace(hb.ReplaceBodyWithBuiltString(body, builtString), "{ServerURL}", config.Hostname);
                 string currDate = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-                builtString = builtString.Replace("{Date}", currDate, StringComparison.Ordinal);
+                finalBody = finalBody.Replace("{Date}", currDate, StringComparison.Ordinal);
 
                 mail.From = new MailAddress(emailFromAddress, emailFromAddress);
                 mail.To.Clear();
                 mail.Subject = subject;
-                mail.Body = Regex.Replace(builtString, "{[A-za-z]*}", " "); // Final cleanup
+                mail.Body = Regex.Replace(finalBody, "{[A-za-z]*}", " "); // Final cleanup
                 mail.IsBodyHtml = true;
 
                 foreach (string email in emailToAddress.Split(','))
@@ -115,13 +110,10 @@ public class Smtp : ControllerBase
                     mail.Bcc.Add(email.Trim());
                 }
 
-                // mail.Attachments.Add(new Attachment("D:\\TestFile.txt"));//--Uncomment this to send any attachment
                 SmtpClient smtp = new SmtpClient(smtpAddress, portNumber);
                 smtp.Credentials = new NetworkCredential(username, password);
                 smtp.EnableSsl = enableSSL;
                 smtp.Send(mail);
-
-                hb.CleanUp(builtString);
             }
             else
             {

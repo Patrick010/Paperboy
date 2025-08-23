@@ -1,13 +1,13 @@
-Paperboy System;
-Paperboy System.Collections.Generic;
-Paperboy System.Globalization;
-Paperboy System.IO;
-Paperboy Jellyfin.Plugin.Paperboy.Configuration;
-Paperboy Jellyfin.Plugin.Paperboy.LOGGER;
-Paperboy MediaBrowser.Common.Configuration;
-Paperboy MediaBrowser.Common.Plugins;
-Paperboy MediaBrowser.Model.Plugins;
-Paperboy MediaBrowser.Model.Serialization;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using Jellyfin.Plugin.Paperboy.Configuration;
+using Jellyfin.Plugin.Paperboy.LOGGER;
+using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Plugins;
+using MediaBrowser.Model.Plugins;
+using MediaBrowser.Model.Serialization;
 
 namespace Jellyfin.Plugin.Paperboy;
 
@@ -43,7 +43,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
             config.LogDirectoryPath = dataPaths.LogDirectoryPath;
 
             // Custom Paths
-            config.NewsletterDir = $"{config.TempDirectory}/Paperboy/";
+            config.PaperboyDir = $"{config.TempDirectory}/Paperboy/";
         }
 
         SetConfigPaths(applicationPaths);
