@@ -2,42 +2,101 @@
 
 ---
 
-## ACT-002: <Title of a Previous Activity> (Example)
+## ACT-005: Documentation Process Refinement
 
-**Date:** <DATE>
+**Date:** 2025-08-23
 **Status:** ✅ Done
-**Assignee:** <TEAM_MEMBER>
+**Assignee:** Jules
 
 ### Objective
-[State the objective of this past activity. For example: To resolve a configuration issue that was blocking progress on a key feature.]
+To refine the project's documentation process based on user feedback.
 
 ### Outcome
-- **Investigation:** The root cause was identified as a misconfigured path in a settings file.
-- **Resolution:** The incorrect path was removed from `<config_file>`.
-- **Verification:** A subsequent run of the application confirmed that the blocker was resolved.
+- Updated `PROJECT_REGISTRY.md` (both in `project/` and `templates/`) to include a description of the `templates/` directory and to add the `HANDOVER_BRIEF.md`.
+- Created a new `templates/INITIATION.md` document to guide future project setups.
+- Updated `INITIATION.md` to include a note about PRINCE2 and guidance on handling missing documents.
 
 ### Related Documents
-- `<link_to_config_file>`
-- `<link_to_current_state_doc>`
+- `project/PROJECT_REGISTRY.md`
+- `templates/PROJECT_REGISTRY.md`
+- `templates/INITIATION.md`
 
 ---
 
-## ACT-001: <Title of an Older Activity> (Example)
+## ACT-004: Project Handover Preparation
 
-**Date:** <DATE>
+**Date:** 2025-08-23
 **Status:** ✅ Done
-**Assignee:** <TEAM_MEMBER>
+**Assignee:** Jules
 
 ### Objective
-[State the objective of this past activity. For example: To formally close out a previous phase of work by verifying all tasks were complete.]
+To prepare the project for handover to a new developer.
 
 ### Outcome
-- **Verification Complete:** A final review of the `<traceability_matrix>` confirmed that all features were correctly implemented or deferred.
-- **Documentation Updated:** The `<project_plan>` was updated to mark the phase as "Done".
+- Created `project/ONBOARDING.md` and `project/TASK_CHECKLIST.md` from templates.
+- Authored a comprehensive `project/HANDOVER_BRIEF.md` detailing the project's status, work completed, known issues, and next steps.
 
 ### Related Documents
-- `<link_to_traceability_matrix>`
-- `<link_to_project_plan>`
-- `<link_to_future_enhancements_doc>`
+- `project/HANDOVER_BRIEF.md`
+- `project/ONBOARDING.md`
+- `project/TASK_CHECKLIST.md`
+
+---
+
+## ACT-003: Documentation Overhaul
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To establish a full suite of PRINCE2-aligned documentation for the project.
+
+### Outcome
+- Following the `ONBOARDING.md` process, created all missing core project documents in the `project/` directory from the `templates/`.
+- This included the PID, LLD, Traceability Matrix, Use Cases, and various logs.
+- Populated all new documents with the project name "Paperboy".
+
+### Related Documents
+- `project/`
+- `templates/`
+
+---
+
+## ACT-002: Project Rebranding
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To rebrand the project from "JellyNews" to "Paperboy".
+
+### Outcome
+- Performed a comprehensive search-and-replace across the entire codebase.
+- Updated all C# files, namespaces, configuration files, manifests, build scripts, and documentation.
+- Worked around an unstable environment to rename project files and update all relevant paths.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy.sln`
+- `README.md`
+
+---
+
+## ACT-001: Initial Template Generation
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To generate a full set of reusable, content-rich documentation templates from the original project documents.
+
+### Outcome
+- Analyzed the original documents in the `project/` directory.
+- Created 33 new templates in the `templates/` directory, preserving the original content while replacing project-specific details with placeholders.
+
+### Related Documents
+- `templates/`
 
 ---
