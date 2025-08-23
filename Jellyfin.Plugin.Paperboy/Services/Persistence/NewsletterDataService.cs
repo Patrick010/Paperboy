@@ -15,14 +15,14 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
         private readonly Logger _logger;
         private readonly JsonFileObj _jsonHelper;
 
-        public NewsletterDataService()
+        public NewsletterDataService(SQLiteDatabase db, Logger logger, JsonFileObj jsonHelper)
         {
-            _db = new SQLiteDatabase();
-            _logger = new Logger();
-            _jsonHelper = new JsonFileObj();
+            _db = db;
+            _logger = logger;
+            _jsonHelper = jsonHelper;
         }
 
-        public List<JsonFileObj> GetNewsletterItems()
+        public virtual List<JsonFileObj> GetNewsletterItems()
         {
             var items = new List<JsonFileObj>();
             _db.CreateConnection();
@@ -43,7 +43,7 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             return items;
         }
 
-        public string GetSeriesSummary(JsonFileObj seriesItem)
+        public virtual string GetSeriesSummary(JsonFileObj seriesItem)
         {
             var seriesDetails = new List<JnDetailsJson>();
             _db.CreateConnection();
@@ -91,6 +91,26 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
                 seasonSummaries.Add($"Season {seasonGroup.Key} - Eps. {string.Join(", ", episodeRanges)}");
             }
             return string.Join("<br>", seasonSummaries);
+        }
+
+        public bool IsReadyToSend()
+        {
+            _db.CreateConnection();
+            try
+            {
+                foreach (var row in _db.Query("SELECT COUNT(*) FROM CurrPaperboyData;"))
+                {
+                    if (row != null && int.Parse(row[0].ToString(), CultureInfo.CurrentCulture) > 0)
+                    {
+                        return true;
+                    }
+                }
+            }
+            finally
+            {
+                _db.CloseConnection();
+            }
+            return false;
         }
     }
 }

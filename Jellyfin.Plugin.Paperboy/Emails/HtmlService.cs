@@ -16,11 +16,12 @@ namespace Jellyfin.Plugin.Paperboy.Emails
         private readonly Logger _logger;
         private readonly string _paperboyHTMLFile;
 
-        public HtmlService()
+
+        public HtmlService(NewsletterDataService newsletterDataService, PluginConfiguration config, Logger logger)
         {
-            _logger = new Logger();
-            _config = Plugin.Instance!.Configuration;
-            _newsletterDataService = new NewsletterDataService();
+            _logger = logger;
+            _config = config;
+            _newsletterDataService = newsletterDataService;
 
             var paperboyDir = _config.PaperboyDir;
             Directory.CreateDirectory(paperboyDir);

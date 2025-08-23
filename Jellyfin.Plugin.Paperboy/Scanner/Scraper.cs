@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
 using Jellyfin.Plugin.Paperboy.Configuration;
+using Jellyfin.Plugin.Paperboy.Exceptions;
 using Jellyfin.Plugin.Paperboy.LOGGER;
 using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
 using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
@@ -30,16 +31,16 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
         private int _totalLibCount;
         private int _currCount;
 
-        public Scraper(ILibraryManager libraryManager, IProgress<double> passedProgress, CancellationToken cancellationToken)
+        public Scraper(ILibraryManager libraryManager, IProgress<double> passedProgress, CancellationToken cancellationToken, PluginConfiguration config, DataPersistenceService persistenceService, Logger logger)
         {
-            _logger = new Logger();
+            _logger = logger;
             _progress = passedProgress;
             _cancelToken = cancellationToken;
-            _config = Plugin.Instance!.Configuration;
+            _config = config;
             _libManager = libraryManager;
 
-            _persistenceService = new DataPersistenceService();
-            _imageHandler = new PosterImageHandler();
+            _persistenceService = persistenceService;
+            _imageHandler = new PosterImageHandler(config, logger);
         }
 
         public Task GetSeriesData()
@@ -51,9 +52,13 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
                 BuildJsonObjsToCurrScanfile();
                 _persistenceService.CopyCurrRunDataToPaperboyData();
             }
+            catch (DatabaseException e)
+            {
+                _logger.Error($"A database error occurred: {e.Message}");
+            }
             catch (Exception e)
             {
-                _logger.Error("An error has occured: " + e);
+                _logger.Error($"An unexpected error has occured: {e}");
             }
             finally
             {
@@ -113,15 +118,19 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
                 try
                 {
                     var fileObj = ParseItem(item, type);
-                    if (fileObj != null)
-                    {
-                        _persistenceService.SaveItem(fileObj);
-                    }
+                    _persistenceService.SaveItem(fileObj);
+                }
+                catch (ScraperException e)
+                {
+                    _logger.Warn($"Skipping item due to scraping error: {e.Message}");
+                }
+                catch (DatabaseException e)
+                {
+                    _logger.Error($"Failed to save item '{item.Path}' to database: {e.Message}");
                 }
                 catch (Exception e)
                 {
-                    _logger.Error($"Encountered an error parsing or saving: {item.Path}");
-                    _logger.Error(e.ToString());
+                    _logger.Error($"An unexpected error occurred while processing item '{item.Path}': {e}");
                 }
             }
         }
@@ -143,8 +152,7 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
 
             if (series == null)
             {
-                _logger.Warn($"Could not find parent series for episode '{item.Name}', skipping.");
-                return null;
+                throw new ScraperException($"Could not find parent series for episode '{item.Name}'.");
             }
 
             var currFileObj = new JsonFileObj

@@ -29,55 +29,40 @@ namespace Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
 
 public class PosterImageHandler
 {
-    // Global Vars
-    // Readonly
-    private readonly PluginConfiguration config;
-    private Logger logger;
-    private SQLiteDatabase db;
+    private readonly PluginConfiguration _config;
+    private readonly Logger _logger;
 
-    // Non-readonly
-    private List<JsonFileObj> archiveSeriesList;
-    // private List<string> fileList;
-
-    public PosterImageHandler()
+    public PosterImageHandler(PluginConfiguration config, Logger logger)
     {
-        logger = new Logger();
-        db = new SQLiteDatabase();
-        config = Plugin.Instance!.Configuration;
-
-        archiveSeriesList = new List<JsonFileObj>();
+        _logger = logger;
+        _config = config;
     }
 
     public string FetchImagePoster(JsonFileObj item)
     {
         // Check which config option for posters are selected
-        logger.Debug($"HOSTING TYPE: {config.PHType}");
-        switch (config.PHType)
+        _logger.Debug($"HOSTING TYPE: {_config.PHType}");
+        switch (_config.PHType)
         {
             case "Imgur":
                 return UploadToImgur(item.PosterPath);
-                break;
             case "JfHosting":
-                return $"{config.Hostname}/Items/{item.ItemID}/Images/Primary";
-                break;
+                return $"{_config.Hostname}/Items/{item.ItemID}/Images/Primary";
             default:
                 return "Something Went Wrong";
-                break;
         }
-
-        // return UploadToImgur(posterFilePath);
     }
 
     private string UploadToImgur(string posterFilePath)
     {
-        WebClient wc = new();
+        using WebClient wc = new();
 
-        NameValueCollection values = new()
+        var values = new NameValueCollection
         {
             { "image", Convert.ToBase64String(File.ReadAllBytes(posterFilePath)) }
         };
 
-        wc.Headers.Add("Authorization", "Client-ID " + config.ApiKey);
+        wc.Headers.Add("Authorization", "Client-ID " + _config.ApiKey);
 
         try
         {
@@ -85,24 +70,24 @@ public class PosterImageHandler
 
             string res = System.Text.Encoding.Default.GetString(response);
 
-            logger.Debug("Imgur Response: " + res);
+            _logger.Debug("Imgur Response: " + res);
 
-            logger.Info("Imgur Uploaded! Link:");
-            logger.Info(res.Split("<link>")[1].Split("</link>")[0]);
+            _logger.Info("Imgur Uploaded! Link:");
+            _logger.Info(res.Split(new[] { "<link>" }, StringSplitOptions.None)[1].Split(new[] { "</link>" }, StringSplitOptions.None)[0]);
 
-            return res.Split("<link>")[1].Split("</link>")[0];
+            return res.Split(new[] { "<link>" }, StringSplitOptions.None)[1].Split(new[] { "</link>" }, StringSplitOptions.None)[0];
         }
         catch (WebException e)
         {
-            logger.Debug("WebClient Return STATUS: " + e.Status);
-            logger.Debug(e.ToString().Split(")")[0].Split("(")[1]);
+            _logger.Debug("WebClient Return STATUS: " + e.Status);
+            _logger.Debug(e.ToString().Split('(')[1].Split(')')[0]);
             try
             {
-                return e.ToString().Split(")")[0].Split("(")[1];
+                return e.ToString().Split('(')[1].Split(')')[0];
             }
             catch (Exception ex)
             {
-                logger.Error("Error caught while trying to parse webException error: " + ex);
+                _logger.Error("Error caught while trying to parse webException error: " + ex);
                 return "ERR";
             }
         }

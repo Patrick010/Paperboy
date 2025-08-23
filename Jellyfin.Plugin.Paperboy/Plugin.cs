@@ -16,7 +16,7 @@ namespace Jellyfin.Plugin.Paperboy;
 /// </summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
-    private Logger logger;
+    public Logger Logger { get; private set; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Plugin"/> class.
@@ -27,7 +27,6 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         : base(applicationPaths, xmlSerializer)
     {
         Instance = this;
-        logger = new Logger();
 
         void SetConfigPaths(IApplicationPaths dataPaths)
         {
@@ -47,6 +46,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         }
 
         SetConfigPaths(applicationPaths);
+        Logger = new Logger(this.Configuration);
     }
 
     /// <inheritdoc />

@@ -13,45 +13,41 @@ namespace Jellyfin.Plugin.Paperboy.Shared.DATA;
 
 public class SQLiteDatabase
     {
-        private readonly PluginConfiguration config;
-        private string dbFilePath;
-        private string dbLockPath;
-        private Logger logger;
+        private readonly PluginConfiguration _config;
+        private readonly string _dbFilePath;
+        private readonly string _dbLockPath;
+        private readonly Logger _logger;
         private SQLiteDatabaseConnection? _db;
-        // private bool writeLock;
 
-        public SQLiteDatabase()
+        public SQLiteDatabase(PluginConfiguration config, Logger logger)
         {
-            logger = new Logger();
-            config = Plugin.Instance!.Configuration;
-            SQLite3.EnableSharedCache = false;
+            _logger = logger;
+            _config = config;
 
-            _ = raw.sqlite3_config(raw.SQLITE_CONFIG_MEMSTATUS, 0);
-
-            _ = raw.sqlite3_config(raw.SQLITE_CONFIG_MULTITHREAD, 1);
-
-            _ = raw.sqlite3_enable_shared_cache(1);
+            // These are static and should only be configured once.
+            raw.sqlite3_config(raw.SQLITE_CONFIG_MEMSTATUS, 0);
+            raw.sqlite3_config(raw.SQLITE_CONFIG_MULTITHREAD, 1);
+            raw.sqlite3_enable_shared_cache(1);
 
             ThreadSafeMode = raw.sqlite3_threadsafe();
-            dbFilePath = config.DataPath + "/Paperboy.db"; // get directory from config
-            dbLockPath = dbFilePath + ".lock";
+            _dbFilePath = Path.Combine(config.DataPath, "Paperboy.db");
+            _dbLockPath = _dbFilePath + ".lock";
         }
 
         internal static int ThreadSafeMode { get; set; }
 
         public void CreateConnection()
         {
-            if (!File.Exists(dbLockPath)) // Database is not locked
+            if (!File.Exists(_dbLockPath)) // Database is not locked
             {
-                logger.Debug("Opening Database: " + dbFilePath);
-                _db = SQLite3.Open(dbFilePath);
-                File.WriteAllText(dbLockPath, string.Empty);
+                _logger.Debug("Opening Database: " + _dbFilePath);
+                _db = SQLite3.Open(_dbFilePath);
+                File.WriteAllText(_dbLockPath, string.Empty);
                 InitDatabaase();
-                // writeLock = true;
             }
             else
             {
-                logger.Debug("Database lock file shows database is in use: " + dbLockPath);
+                _logger.Debug("Database lock file shows database is in use: " + _dbLockPath);
             }
 
             // Example of looping through query, creating
@@ -79,10 +75,10 @@ public class SQLiteDatabase
             // ItemID = string.Empty;
             // PosterPath = string.Empty;
 
-            logger.Debug("Creating Tables...");
+            _logger.Debug("Creating Tables...");
             string[] tableNames = { "CurrRunData", "CurrPaperboyData", "ArchivePaperboyData" };
             CreateTables(tableNames);
-            logger.Debug("Done Init of tables");
+            _logger.Debug("Done Init of tables");
         }
 
         private void CreateTables(string[] tables)
@@ -107,9 +103,9 @@ public class SQLiteDatabase
                             ");");
 
                 // ExecuteSQL("ALTER TABLE " + table + " ADD COLUMN Type TEXT;");
-                // logger.Debug("Altering Table not needed since V0.6.2.0");
+                // _logger.Debug("Altering Table not needed since V0.6.2.0");
                 // continue;
-                logger.Info($"Altering DB table: {table}");
+                _logger.Info($"Altering DB table: {table}");
                 // <TABLE_NAME, DATA_TYPE>
                 Dictionary<string, string> new_cols = new Dictionary<string, string>();
                 new_cols.Add("PremiereYear", "TEXT");
@@ -121,12 +117,12 @@ public class SQLiteDatabase
                 {
                     try
                     {
-                        logger.Debug($"Adding Table Columns for DB updates...");
+                        _logger.Debug($"Adding Table Columns for DB updates...");
                         ExecuteSQL($"ALTER TABLE {table} ADD COLUMN {col.Key} {col.Value};");
                     }
                     catch (SQLiteException sle)
                     {
-                        logger.Warn(sle);
+                        _logger.Warn(sle);
                     }
                 }
             }
@@ -134,7 +130,7 @@ public class SQLiteDatabase
 
         public IEnumerable<IReadOnlyList<ResultSetValue>> Query(string query)
         {
-            logger.Debug("Running Query: " + query);
+            _logger.Debug("Running Query: " + query);
             return _db.Query(query);
         }
 
@@ -145,23 +141,23 @@ public class SQLiteDatabase
 
         public void ExecuteSQL(string query)
         {
-            logger.Debug("Executing SQL Statement: " + query);
+            _logger.Debug("Executing SQL Statement: " + query);
             _db.Execute(query);
         }
 
         public void CloseConnection()
         {
-            if (File.Exists(dbLockPath)) // Database is locked
+            if (File.Exists(_dbLockPath)) // Database is locked
             {
-                logger.Debug("Closing Database: " + dbFilePath);
+                _logger.Debug("Closing Database: " + _dbFilePath);
                 // _db.Close();
-                File.Delete(dbLockPath);
-                // logger.Debug("TYPE: " + conn.GetType());
+                File.Delete(_dbLockPath);
+                // _logger.Debug("TYPE: " + conn.GetType());
                 // writeLock = true;
             }
             else
             {
-                logger.Debug("Database lock file does not exist. Database is not use: " + dbLockPath);
+                _logger.Debug("Database lock file does not exist. Database is not use: " + _dbLockPath);
             }
         }
     }

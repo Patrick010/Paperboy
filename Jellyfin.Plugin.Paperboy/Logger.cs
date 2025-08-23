@@ -10,16 +10,21 @@ namespace Jellyfin.Plugin.Paperboy.LOGGER;
 /// </summary>
 public class Logger
 {
-    private readonly PluginConfiguration config;
-    private readonly string logFile;
+    private readonly PluginConfiguration _config;
+    private readonly string _logFile;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Logger"/> class.
     /// </summary>
-    public Logger()
+    public Logger(PluginConfiguration configuration)
     {
-        config = Plugin.Instance!.Configuration;
-        logFile = $"{config.LogDirectoryPath}/{GetDate()}_Paperboy.log";
+        _config = configuration;
+        _logFile = Path.Combine(_config.LogDirectoryPath, $"{GetDate()}_Paperboy.log");
+
+        if (!Directory.Exists(_config.LogDirectoryPath))
+        {
+            Directory.CreateDirectory(_config.LogDirectoryPath);
+        }
     }
 
     /// <summary>
@@ -27,8 +32,7 @@ public class Logger
     /// </summary>
     public void Debug(object msg)
     {
-        PluginConfiguration config = Plugin.Instance!.Configuration;
-        if (config.DebugMode)
+        if (_config.DebugMode)
         {
             Info(msg);
         }
@@ -67,7 +71,7 @@ public class Logger
     {
         string logMsgPrefix = $"[JNP]: {GetDateTime()} - [{type}] ";
         Console.WriteLine($"{logMsgPrefix}{msg}");
-        File.AppendAllText(logFile, $"{logMsgPrefix}{msg}\n");
+        File.AppendAllText(_logFile, $"{logMsgPrefix}{msg}\n");
     }
 
     private string GetDateTime()

@@ -6,145 +6,125 @@ using System.Net.Mail;
 using System.Text.RegularExpressions;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Emails;
+using Jellyfin.Plugin.Paperboy.Exceptions;
 using Jellyfin.Plugin.Paperboy.LOGGER;
-using Jellyfin.Plugin.Paperboy.Shared.DATA;
+using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using MediaBrowser.Common.Api;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-// using System.Net.NetworkCredential;
-
 namespace Jellyfin.Plugin.Paperboy.Emails.EMAIL;
 
 /// <summary>
-/// Interaction logic for SendMail.xaml.
+/// API controller for sending emails.
 /// </summary>
-// [Route("newsletters/[controller]")]
 [Authorize(Policy = Policies.RequiresElevation)]
 [ApiController]
 [Route("Smtp")]
 public class Smtp : ControllerBase
 {
-    private readonly PluginConfiguration config;
-    // private readonly string newsletterDataFile;
-    private SQLiteDatabase db;
-    private Logger logger;
+    private readonly PluginConfiguration _config;
+    private readonly Logger _logger;
+    private readonly NewsletterDataService _newsletterDataService;
+    private readonly HtmlService _htmlService;
+
 
     public Smtp()
     {
-        db = new SQLiteDatabase();
-        logger = new Logger();
-        config = Plugin.Instance!.Configuration;
+        _config = Plugin.Instance!.Configuration;
+        _logger = new Logger(_config);
+        var db = new Jellyfin.Plugin.Paperboy.Shared.DATA.SQLiteDatabase(_config, _logger);
+        var jsonHelper = new Jellyfin.Plugin.Paperboy.Scripts.ENTITIES.JsonFileObj();
+        _newsletterDataService = new NewsletterDataService(db, _logger, jsonHelper);
+        _htmlService = new HtmlService(_newsletterDataService, _config, _logger);
     }
 
     [HttpPost("SendTestMail")]
     public void SendTestMail()
     {
-        MailMessage mail;
-        SmtpClient smtp;
-
         try
         {
-            logger.Debug("Sending out test mail!");
-            mail = new MailMessage();
+            _logger.Debug("Sending out test mail!");
+            var mail = new MailMessage
+            {
+                From = new MailAddress(_config.FromAddr),
+                Subject = "Jellyfin Paperboy - Test",
+                Body = "Success! You have properly configured your email notification settings",
+                IsBodyHtml = false
+            };
 
-            mail.From = new MailAddress(config.FromAddr);
-            mail.To.Clear();
-            mail.Subject = "Jellyfin Paperboy - Test";
-            mail.Body = "Success! You have properly configured your email notification settings";
-            mail.IsBodyHtml = false;
-
-            foreach (string email in config.ToAddr.Split(','))
+            foreach (string email in _config.ToAddr.Split(','))
             {
                 mail.Bcc.Add(email.Trim());
             }
 
-            smtp = new SmtpClient(config.SMTPServer, config.SMTPPort);
-            smtp.Credentials = new NetworkCredential(config.SMTPUser, config.SMTPPass);
-            smtp.EnableSsl = true;
+            using var smtp = new SmtpClient(_config.SMTPServer, _config.SMTPPort)
+            {
+                Credentials = new NetworkCredential(_config.SMTPUser, _config.SMTPPass),
+                EnableSsl = true
+            };
             smtp.Send(mail);
+        }
+        catch (SmtpException e)
+        {
+            _logger.Error($"Failed to send test SMTP email: {e.Message}");
         }
         catch (Exception e)
         {
-            logger.Error("An error has occured: " + e);
+            _logger.Error($"An unexpected error occurred while sending test email: {e}");
         }
     }
 
     [HttpPost("SendSmtp")]
-    // [ProducesResponseType(StatusCodes.Status201Created)]
-    // [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public void SendEmail()
     {
         try
         {
-            db.CreateConnection();
-
-            if (PaperboyDbIsPopulated())
+            if (_newsletterDataService.IsReadyToSend())
             {
-                logger.Debug("Sending out mail!");
-                // Smtp varsmtp = new Smtp();
-                MailMessage mail = new MailMessage();
-                string smtpAddress = config.SMTPServer;
-                int portNumber = config.SMTPPort;
-                bool enableSSL = true;
-                string emailFromAddress = config.FromAddr;
-                string username = config.SMTPUser;
-                string password = config.SMTPPass;
-                string emailToAddress = config.ToAddr;
-                string subject = config.Subject;
+                _logger.Debug("Sending out mail!");
 
-                HtmlService hb = new HtmlService();
-                string finalBody = hb.BuildNewsletterHtml();
+                string finalBody = _htmlService.BuildNewsletterHtml();
 
-                string currDate = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+                string currDate = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
                 finalBody = finalBody.Replace("{Date}", currDate, StringComparison.Ordinal);
 
-                mail.From = new MailAddress(emailFromAddress, emailFromAddress);
-                mail.To.Clear();
-                mail.Subject = subject;
-                mail.Body = Regex.Replace(finalBody, "{[A-za-z]*}", " "); // Final cleanup
-                mail.IsBodyHtml = true;
+                var mail = new MailMessage
+                {
+                    From = new MailAddress(_config.FromAddr, _config.FromAddr),
+                    Subject = _config.Subject,
+                    Body = Regex.Replace(finalBody, "{[A-za-z]*}", " "), // Final cleanup
+                    IsBodyHtml = true
+                };
 
-                foreach (string email in emailToAddress.Split(','))
+                foreach (string email in _config.ToAddr.Split(','))
                 {
                     mail.Bcc.Add(email.Trim());
                 }
 
-                SmtpClient smtp = new SmtpClient(smtpAddress, portNumber);
-                smtp.Credentials = new NetworkCredential(username, password);
-                smtp.EnableSsl = enableSSL;
+                using var smtp = new SmtpClient(_config.SMTPServer, _config.SMTPPort)
+                {
+                    Credentials = new NetworkCredential(_config.SMTPUser, _config.SMTPPass),
+                    EnableSsl = true
+                };
                 smtp.Send(mail);
             }
             else
             {
-                logger.Info("There is no Paperboy data.. Have I scanned or sent out a new Paperboy recently?");
+                _logger.Info("There is no Paperboy data.. Have I scanned or sent out a new Paperboy recently?");
             }
+        }
+        catch (DatabaseException e)
+        {
+            _logger.Error($"A database error occurred while preparing the newsletter: {e.Message}");
+        }
+        catch (SmtpException e)
+        {
+            _logger.Error($"Failed to send SMTP email: {e.Message}");
         }
         catch (Exception e)
         {
-            logger.Error("An error has occured: " + e);
+            _logger.Error($"An unexpected error has occured: {e}");
         }
-        finally
-        {
-            db.CloseConnection();
-        }
-    }
-
-    private bool PaperboyDbIsPopulated()
-    {
-        foreach (var row in db.Query("SELECT COUNT(*) FROM CurrPaperboyData;"))
-        {
-            if (row is not null)
-            {
-                if (int.Parse(row[0].ToString(), CultureInfo.CurrentCulture) > 0)
-                {
-                    db.CloseConnection();
-                    return true;
-                }
-            }
-        }
-
-        db.CloseConnection();
-        return false;
     }
 }

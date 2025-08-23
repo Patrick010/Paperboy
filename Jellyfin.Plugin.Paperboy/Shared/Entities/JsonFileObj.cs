@@ -11,8 +11,6 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 
 public class JsonFileObj
 {
-    private Logger? logger;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="JsonFileObj"/> class.
     /// </summary>
@@ -74,7 +72,6 @@ public class JsonFileObj
         // ItemID = string.Empty; 6
         // PosterPath = string.Empty; 7
 
-        logger = new Logger();
         JsonFileObj obj = new JsonFileObj()
         {
             Filename = row[0].ToString(),
