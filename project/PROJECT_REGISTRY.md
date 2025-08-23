@@ -34,12 +34,23 @@ This document serves as the master file, or single source of truth, for tracking
 | **Task Checklist** | [`TASK_CHECKLIST.md`](./TASK_CHECKLIST.md) | A checklist to be used for every task to ensure compliance with project standards. |
 | **Dependency Policy** | [`DEPENDENCIES.md`](./DEPENDENCIES.md) | The policy and registry for managing third-party dependencies. |
 | **Security Document** | [`SECURITY.md`](./SECURITY.md) | The definitive security reference for the project. |
+| **Handover Brief** | [`HANDOVER_BRIEF.md`](./HANDOVER_BRIEF.md) | A summary of work completed and next steps for developer handover. |
 
 ---
 
-## 3. API & Module Documentation
+## 3. Template Documents
 
-### 3.1. Core API Documentation
+The `templates/` directory contains the master templates for all standard project documentation. When starting a new project or adding a standard document to an existing one, you should copy the relevant file from this directory into the `project/` directory. This ensures all projects follow a consistent documentation structure.
+
+| Document | Location | Description |
+|---|---|---|
+| **Template Source** | `../../templates/` | The root directory containing all master document templates. |
+
+---
+
+## 4. API & Module Documentation
+
+### 4.1. Core API Documentation
 | Document | Location | Description |
 |---|---|---|
 | **Changelog** | `docs/CHANGELOG.md` | A log of all user-facing changes for each version. |
@@ -49,7 +60,7 @@ This document serves as the master file, or single source of truth, for tracking
 | **User Manual** | `docs/manuals/USER_MANUAL.md` | A manual for end-users of the API. |
 | **Installation Guide** | `docs/system/INSTALLATION.md` | A guide detailing the steps to install the API from source. |
 
-### 3.2. <MODULE_NAME> Module Documentation
+### 4.2. <MODULE_NAME> Module Documentation
 | Document | Location | Description |
 |---|---|---|
 | **README** | `<module>/README.md` | An overview of the <MODULE_NAME> module. |
@@ -58,7 +69,7 @@ This document serves as the master file, or single source of truth, for tracking
 
 ---
 
-## 4. Audit & Alignment Documents
+## 5. Audit & Alignment Documents
 | Document | Location | Description |
 |---|---|---|
 | **First Audit** | `audit/FIRST_AUDIT.md` | The initial audit report for the project. |
@@ -67,7 +78,7 @@ This document serves as the master file, or single source of truth, for tracking
 
 ---
 
-## 5. Change Log
+## 6. Change Log
 | Date | Change | Author |
 |---|---|---|
 | <DATE> | Initial creation of the project registry. | <TEAM_MEMBER> |
