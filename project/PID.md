@@ -56,13 +56,12 @@ Deferred features are tracked in `FUTURE_ENHANCEMENTS.md` until they are promote
 - **Stage 1: Audit & Alignment** — Code/documentation gap analysis and alignment.
 - **Stage 2: Core Refactoring** — e.g., Unified database, new dev UI.
 - **Stage 3: Documentation & Formalization** — Full system documentation, formal project docs.
-- **Stage 4: Provider Abstraction** — Design and implementation of a multi-provider layer.
 
 ---
 
 ## 4. Project Controls
 
-- **Reporting:** Progress tracked in `ACTIVITY.md` and `CURRENT_STATE.md`.
+- **Reporting:** Progress tracked in `ACTIVITY.md`, `SESSION_LOG.md` and `CURRENT_STATE.md`. These 3 files, a.k.a. `Trinity` must always be aligned with codereality
 - **Change Control:** All changes require proposal, approval, and re-approval if scope deviates.
 - **Handling of Postponed Tasks:** Postponed or paused tasks must be moved from the `ACTIVITY.md` log to the `BACKLOG.md` with an appropriate status.
 - **Backlog Management and Task Qualification:** The following process is mandatory for managing the `BACKLOG.md`:
