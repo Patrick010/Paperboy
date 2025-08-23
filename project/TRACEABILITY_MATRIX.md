@@ -20,14 +20,15 @@
 | FE-03 | Full <Service Provider> OAuth2 Integration & Library Sync | FUTURE_ENHANCEMENTS.md | 🟡 Partial | `<path_to_provider_connector>` | 🔍 Needs Verification | | Lacks write-sync and full library management. |
 | FE-04 | Enhanced Download & Job Management | FUTURE_ENHANCEMENTS.md | ❌ Missing | N/A | N/A | | e.g., progress reporting, notifications |
 | FE-05 | API Governance | FUTURE_ENHANCEMENTS.md | ❌ Missing | N/A | N/A | | e.g., rate limiting, quotas |
-| FE-06 | Standardized Error Handling | FUTURE_ENHANCEMENTS.md | ✅ Implemented | `<path_to_error_handler_module>` | ✅ Implemented | | Centralized error handling module is complete. |
-| FE-07 | Flexible Logging Framework (MVP) | FUTURE_ENHANCEMENTS.md | ✅ Implemented | `<path_to_logging_framework_module>` | ✅ Implemented | | Core framework is complete. |
+| FE-06 | Standardized Error Handling | FUTURE_ENHANCEMENTS.md | ✅ Implemented | `Jellyfin.Plugin.Paperboy/Exceptions/` | 🟡 Partial | | Custom exceptions implemented. Still needs to be applied globally. |
+| FE-07 | Flexible Logging Framework (MVP) | FUTURE_ENHANCEMENTS.md | ✅ Implemented | `Jellyfin.Plugin.Paperboy/Logger.cs` | 🟡 Partial | | Core framework is complete, but DI can be improved. |
 | **System Requirements (NFRs)** | | | | | | | |
-| SYS-01 | Test Coverage >90% | HIGH_LEVEL_DESIGN.md | ❌ Missing | N/A | `pytest --cov` | | CI gating not implemented |
+| SYS-01 | Test Coverage >90% | HIGH_LEVEL_DESIGN.md | 🟡 Partial | `tests/` | `dotnet test` | | Test project created and first tests are passing. |
 | SYS-02 | Performance <200ms | HIGH_LEVEL_DESIGN.md | 🔍 Needs Verification | N/A | N/A | | No performance benchmarks exist |
-| SYS-03 | Security (Admin Auth) | HIGH_LEVEL_DESIGN.md | ✅ Implemented | `<path_to_auth_service>` | 🔍 Needs Verification | FE-01 | Basic API key auth is implemented |
-| SYS-04 | Extensibility | HIGH_LEVEL_DESIGN.md | ✅ Implemented | `<path_to_provider_base>` | N/A | | Provider model allows for extension |
-| SYS-05 | CORS Policy for Web UI | HIGH_LEVEL_DESIGN.md | ✅ Implemented | `<path_to_main_app_file>` | N/A | | Permissive CORS policy for browser clients. |
+| SYS-03 | Security (Admin Auth) | HIGH_LEVEL_DESIGN.md | ✅ Implemented | `Jellyfin.Plugin.Paperboy/Emails/smtp.cs` | 🔍 Needs Verification | FE-01 | Basic API key auth is implemented |
+| SYS-04 | Extensibility | HIGH_LEVEL_DESIGN.md | ✅ Implemented | `Jellyfin.Plugin.Paperboy/Services/` | N/A | | Service-oriented architecture allows for easy extension. |
+| SYS-05 | CORS Policy for Web UI | HIGH_LEVEL_DESIGN.md | ✅ Implemented | `N/A` | N/A | | Handled by Jellyfin, not this plugin. |
+| SYS-07 | Maintainability | HIGH_LEVEL_DESIGN.md | ✅ Implemented | `Jellyfin.Plugin.Paperboy/Services/` | N/A | | Core logic refactored from monolithic classes into single-responsibility services. |
 | SYS-06 | Secure Helper App Flow | `<path_to_helper_app_docs>` | 🟡 Partial | `<path_to_helper_app_code>` | ✅ Implemented | | e.g., Zero Trust model with E2EE. |
 
 ---

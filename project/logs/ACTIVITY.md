@@ -2,6 +2,138 @@
 
 ---
 
+## ACT-012: Project Documentation Update
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To update all relevant design and process documentation to reflect the recent architectural refactoring and addition of a test suite.
+
+### Outcome
+- Updated `HIGH_LEVEL_DESIGN.md` to describe the new service-oriented architecture.
+- Updated `LOW_LEVEL_DESIGN.md` to detail the new service classes and exception handling strategy.
+- Updated `TRACEABILITY_MATRIX.md` to link the refactoring and testing work to project requirements.
+
+### Related Documents
+- `project/HIGH_LEVEL_DESIGN.md`
+- `project/LOW_LEVEL_DESIGN.md`
+- `project/TRACEABILITY_MATRIX.md`
+
+---
+
+## ACT-011: Add Unit Test Framework
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To add a unit testing framework to the project to enable test-driven development and improve code quality, as per Phase 2 of the execution plan.
+
+### Outcome
+- Added a new xUnit test project `Jellyfin.Plugin.Paperboy.Tests` to the solution.
+- Added the Moq package for mocking dependencies.
+- Wrote the first passing unit tests for the `HtmlService`.
+- Refactored the entire application to use dependency injection to make the code testable.
+
+### Related Documents
+- `tests/`
+
+---
+
+## ACT-010: Improve Error Handling
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To improve the robustness of the application by replacing generic exception handling with specific, custom exceptions, as per Phase 2 of the execution plan.
+
+### Outcome
+- Created a new `Exceptions` directory.
+- Implemented a base `PaperboyPluginException` and specific exceptions like `DatabaseException` and `ScraperException`.
+- Refactored the service layer to throw and catch these specific exceptions, providing better error logging and traceability.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy/Exceptions/`
+
+---
+
+## ACT-009: Refactor Core Services
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To refactor the core logic of the plugin to improve modularity, maintainability, and testability, as per Phase 2 of the execution plan.
+
+### Outcome
+- Refactored the monolithic `Scraper.cs` class, extracting its database logic into a new `DataPersistenceService`.
+- Refactored the monolithic `HTMLBuilder.cs` class, separating its concerns into a new `NewsletterDataService` and `HtmlService`.
+- Renamed `HTMLBuilder.cs` to `HtmlService.cs`.
+- Updated all call sites to use the new service-oriented architecture.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy/Services/`
+
+---
+
+## ACT-008: Fix `.gitignore`
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To fix the `.gitignore` file to correctly ignore temporary build artifacts, resolving a `git pull` issue for the user.
+
+### Outcome
+- Replaced outdated, specific rules with robust, case-insensitive patterns (`**/[Bb]in/`, `**/[Oo]bj/`).
+
+### Related Documents
+- `.gitignore`
+
+---
+
+## ACT-007: Resolve SQLite Runtime Conflict
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To resolve a runtime `FileNotFoundException` caused by a conflict between the plugin's SQLite dependency and the version provided by the Jellyfin host environment.
+
+### Outcome
+- Added the `SQLitePCLRaw.bundle_e_sqlite3` package to the project. This provides a self-contained native library, isolating the plugin from the host's dependencies.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy/Jellyfin.Plugin.Paperboy.csproj`
+
+---
+
+## ACT-006: Fix Initial Project Build
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To get the project into a buildable state after discovering that the previous rebranding effort had left numerous compilation errors.
+
+### Outcome
+- Fixed syntax errors, incorrect namespaces, and broken references in multiple files.
+- Successfully compiled the project, unblocking further development.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy.sln`
+
+---
+
 ## ACT-005: Documentation Process Refinement
 
 **Date:** 2025-08-23

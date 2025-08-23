@@ -16,19 +16,19 @@ The project aims to:
 1. **Plugin Core (`Plugin.cs`)**: The main entry point, responsible for loading configuration and registering the plugin with Jellyfin.
 2. **Scheduled Tasks (`ScanLibraryTask`, `EmailNewsletterTask`)**: Trigger the core functionality of the plugin on a schedule.
 3. **Configuration (`PluginConfiguration.cs`)**: Manages all user-configurable settings.
-4. **Scanner (`Scraper.cs`)**: Scans the Jellyfin library for new media items.
-5. **Persistence (`SQLiteDatabase.cs`)**: Stores data about processed media in a SQLite database to prevent duplicates.
-6. **Email Generation (`HTMLBuilder.cs`)**: Constructs the HTML for the email using user-provided templates.
-7. **Email Sending (`Smtp.cs`)**: Sends the generated email via a user-configured SMTP server. It also provides an API endpoint for testing.
+4. **Scanner (`Scraper.cs`)**: An orchestrator class that uses other services to scan the Jellyfin library for new media items.
+5. **Persistence Services (`DataPersistenceService.cs`, `NewsletterDataService.cs`)**: A set of services responsible for all database interactions. `DataPersistenceService` handles low-level saving and checking of items, while `NewsletterDataService` handles higher-level queries for generating the newsletter.
+6. **Email Generation (`HtmlService.cs`)**: A service responsible for constructing the HTML for the email using user-provided templates and data from the persistence services.
+7. **Email Sending (`Smtp.cs`)**: An API controller that orchestrates the email generation and sending process.
 
 **Data Flow Example (Email Generation):**
 1. `EmailNewsletterTask` runs on its schedule.
-2. It calls `Smtp.SendEmail()`.
-3. `Smtp` class instantiates `HtmlBuilder`.
-4. `HtmlBuilder` queries the SQLite database for new media data.
-5. `HtmlBuilder` constructs the HTML string.
-6. `Smtp` class sends the email.
-7. `HtmlBuilder` archives the processed data in the database.
+2. It calls the `Smtp.SendEmail()` API endpoint.
+3. The `Smtp` class instantiates the `HtmlService` and its dependencies (`NewsletterDataService`, `SQLiteDatabase`, `Logger`).
+4. The `HtmlService` calls the `NewsletterDataService` to get the newsletter items.
+5. The `NewsletterDataService` queries the SQLite database for the data.
+6. The `HtmlService` uses the data to construct the final HTML string.
+7. The `Smtp` class sends the email.
 
 ## 4. Non-Functional Requirements
 - **Test Coverage**: Increase unit test coverage to >80%.
