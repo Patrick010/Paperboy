@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Jellyfin.Plugin.Paperboy")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.6.4.2")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.6.4.2+b4dd1e35484b6f99dda1ed1e5987423bdc051d3a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.6.4.2+9c0fcb90f38277c59fc09bca5e5cc24b520f0330")]
 [assembly: System.Reflection.AssemblyProductAttribute("Jellyfin.Plugin.Paperboy")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Jellyfin.Plugin.Paperboy")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.6.4.2")]

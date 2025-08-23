@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "lS0bfI3v+g64TpCxd9sfqpoAFVa2jrHfXy1/bPkYj/5jWqIn8Z2a4wfVxYFi6unvwxuYD0S5yAwpilm0eZPisw==",
+  "dgSpecHash": "N5Tnw70VIebib+tUKRNRNqw/AYipMcfQLlI6Hopd33BD1eDmUriWq+3UPpk6PAKLSCm/0i9vxqO0WRiWMQ2Eug==",
   "success": true,
   "projectFilePath": "/app/Jellyfin.Plugin.Paperboy/Jellyfin.Plugin.Paperboy.csproj",
   "expectedPackageFiles": [
@@ -36,7 +36,10 @@
     "/home/jules/.nuget/packages/seriloganalyzer/0.15.0/seriloganalyzer.0.15.0.nupkg.sha512",
     "/home/jules/.nuget/packages/smartanalyzers.multithreadinganalyzer/1.1.31/smartanalyzers.multithreadinganalyzer.1.1.31.nupkg.sha512",
     "/home/jules/.nuget/packages/sqlitepcl.pretty.netstandard/3.1.0/sqlitepcl.pretty.netstandard.3.1.0.nupkg.sha512",
-    "/home/jules/.nuget/packages/sqlitepclraw.core/2.0.4/sqlitepclraw.core.2.0.4.nupkg.sha512",
+    "/home/jules/.nuget/packages/sqlitepclraw.bundle_e_sqlite3/2.0.5/sqlitepclraw.bundle_e_sqlite3.2.0.5.nupkg.sha512",
+    "/home/jules/.nuget/packages/sqlitepclraw.core/2.0.5/sqlitepclraw.core.2.0.5.nupkg.sha512",
+    "/home/jules/.nuget/packages/sqlitepclraw.lib.e_sqlite3/2.0.5/sqlitepclraw.lib.e_sqlite3.2.0.5.nupkg.sha512",
+    "/home/jules/.nuget/packages/sqlitepclraw.provider.e_sqlite3/2.0.5/sqlitepclraw.provider.e_sqlite3.2.0.5.nupkg.sha512",
     "/home/jules/.nuget/packages/stylecop.analyzers/1.2.0-beta.376/stylecop.analyzers.1.2.0-beta.376.nupkg.sha512",
     "/home/jules/.nuget/packages/stylecop.analyzers.unstable/1.2.0.376/stylecop.analyzers.unstable.1.2.0.376.nupkg.sha512",
     "/home/jules/.nuget/packages/system.buffers/4.5.0/system.buffers.4.5.0.nupkg.sha512",
