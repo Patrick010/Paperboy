@@ -1,34 +1,51 @@
 # Project Backlog
 
-**Date:** [Date]
-**Status:** [Live Document | Archived]
-
----
+**Date:** <DATE>
+**Status:** Live Document
 
 ## 1. Purpose
 
-[Describe the purpose of this document. For example, it serves as the tactical backlog for the project, containing a list of clearly defined, approved tasks for future implementation. The process for managing this backlog should be defined in a project governance document, such as a PID.]
+This document serves as the tactical backlog for the <PROJECT_NAME>. It contains a list of clearly defined, approved tasks for future implementation. The process for managing this backlog is defined in the `PID.md`.
 
 ---
 
 ## 2. Backlog Items
 
-[Provide a note on how to add tasks to the backlog, for example, by referencing a template or a process defined in another document.]
+All new tasks added to this backlog **must** use the template defined in the `PID.md`'s "Project Controls" section.
 
-### [Priority Level, e.g., High Priority]
+### High Priority
 
--   **Task ID:** `[FEAT-001]`
--   **Source:** `[Link to source document, e.g., ./PROPOSAL.md]`
--   **Priority:** [High | Medium | Low]
--   **Dependencies:** [List any dependencies, e.g., other tasks, a stable API]
--   **Description:** [Provide a clear and concise description of the task.]
+-   **Task ID:** `FEAT-CORE-001`
+-   **Source:** `<link to source proposal or requirements document>`
+-   **Priority:** HIGH
+-   **Dependencies:** None
+-   **Description:** Implement a major new core feature. For example, a dynamic plugin system that allows third-party developers to create and install custom extensions.
 -   **Acceptance Criteria:**
-    -   `[ ]` [Define a clear, testable acceptance criterion.]
-    -   `[ ]` [Define another acceptance criterion.]
--   **Estimated Effort:** [Small | Medium | Large]
+    -   `[ ]` The core service can discover and load extensions.
+    -   `[ ]` A simple reference implementation of an extension is created to prove the system works.
+    -   `[ ]` A developer guide for creating extensions is written.
+-   **Estimated Effort:** Large
 
----
+### Medium Priority
 
-### [Another Priority Level]
+-   **Task ID:** `FEAT-INTEGRATION-001`
+-   **Source:** `<link to source proposal>`
+-   **Priority:** MEDIUM
+-   **Dependencies:** A stable API
+-   **Description:** Create a reference implementation for an integration with a third-party service, such as a low-code platform or a home automation system.
+-   **Acceptance Criteria:**
+    -   `[ ]` A basic set of actions or triggers is exposed to the third-party platform.
+-   **Estimated Effort:** Medium
 
-*(No tasks currently in this category.)*
+### Low Priority
+
+*(This section can include technical debt, minor bug fixes, or other lower-priority tasks.)*
+
+-   **Task ID:** `TECH-DEBT-001`
+-   **Source:** `<link to audit document or code location>`
+-   **Priority:** LOW
+-   **Dependencies:** None
+-   **Description:** Resolve a known technical debt item, such as a static analysis blocker or a dependency issue.
+-   **Acceptance Criteria:**
+    -   `[ ]` The relevant tool (e.g., `mypy`, `linter`) runs successfully without errors.
+-   **Estimated Effort:** Small

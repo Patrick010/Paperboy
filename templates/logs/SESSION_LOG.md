@@ -4,22 +4,22 @@
 
 ---
 
-## [ID-001]: [Title of the Entry]
+## <TASK_ID>: <Title of the Task or Entry> (Example)
 
-**Date:** [Date]
+**Date:** <DATE>
 **Status:** [e.g., ✅ Done | 🟡 In Progress | ❌ Blocked]
-**Assignee:** [Name or Role]
+**Assignee:** <TEAM_MEMBER>
 
 ### Objective
 [Clearly state the objective of this activity or task.]
 
 ### Outcome
-[Describe the outcome of the activity. What was accomplished? What was the result?]
+[Describe the outcome of the activity. What was accomplished? What was the result? Use bullet points for clarity.]
 - [Outcome detail 1]
 - [Outcome detail 2]
 
 ### Related Documents
-- [Link to a related document]
-- [Link to another related document]
+- `<link_to_a_related_document>`
+- `<link_to_another_related_document>`
 
 ---

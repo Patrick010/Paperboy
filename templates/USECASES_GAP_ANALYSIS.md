@@ -1,41 +1,70 @@
-# Gap Analysis – [Project Name] vs. User Use Cases
+# Gap Analysis – <PROJECT_NAME> vs. User Use Cases
 
-[Provide a brief introduction. Explain that this document compares the desired capabilities from the Use Cases document with the current project implementation to identify missing or partial functionality.]
+This document compares the **desired capabilities** from `USECASES.md` with the **current** API implementation.
+The goal is to identify missing or partial functionality that must be addressed to meet user expectations.
 
 ---
 
 ## Legend
 - ✅ **Supported** – Feature is already implemented and functional.
-- 🟡 **Partial** – Some capability exists, but not the full set of requirements.
+- 🟡 **Partial** – Some capability exists, but not full requirements.
 - ❌ **Missing** – No current implementation.
-- 🔍 **Needs Verification** – Unclear if the current implementation covers this.
+- 🔍 **Needs Verification** – Unclear if current implementation covers this.
 
 ---
 
-## 1. [Use Case Title from Use Cases Document]
-**Status:** [Status from Legend]
-**Gaps / Analysis:**
-- [Describe the specific gap between the use case requirements and the current implementation.]
-- [If partial, list what exists and what is missing.]
-- [If missing, list the key functionalities that need to be built.]
+## 1. Merge and Sync Local + Remote Data (Example)
+**Status:** ❌ Missing
+**Gaps:**
+- No current ability to read local data files (e.g., `.m3u`, `.csv`).
+- No deduplication logic across different data sources.
+- No functionality to create or update remote resources from merged data.
+- No functionality to export merged data to a local file.
 
 ---
 
-## 2. [Another Use Case Title]
-**Status:** [Status from Legend]
-**Gaps / Analysis:**
-- [Describe the gap for this use case.]
+## 2. Remote Resource Rebuild Based on Filters (Example)
+**Status:** ❌ Missing
+**Gaps:**
+- No item filtering based on metadata (e.g., duration, creation date).
+- No integration with the remote service's recommendation engine.
+- No overwrite or "save-as-new" functionality for remote resources.
+
+---
+
+## 3. Smart Auto-Download and Sync (Example)
+**Status:** 🟡 Partial
+**Existing:**
+- Can manually trigger a download of a remote resource.
+**Gaps:**
+- No automatic change detection for remote resources.
+- No automated download/delete workflow to keep local and remote in sync.
+- No local filename or metadata normalization step.
+
+---
+
+## 4. Multi-Format, Multi-Quality Processing (Example)
+**Status:** 🟡 Partial
+**Existing:**
+- Basic conversion to a single format (e.g., MP3) is supported.
+**Gaps:**
+- No support for multiple simultaneous format outputs.
+- No support for high-quality or lossless formats (e.g., FLAC, ALAC).
+- No ability to organize outputs into separate directories per format.
 
 ---
 
 ## Summary of Gaps
-[Provide a high-level summary of the major gaps identified across all use cases.]
-- **[Gap Area 1, e.g., "Playlist Handling"]:** [Summarize the missing features in this area.]
-- **[Gap Area 2, e.g., "Advanced Audio Processing"]:** [Summarize the missing features in this area.]
+- **Data Handling:** [e.g., Local file integration, merging, filtering, metadata editing, versioning, sync automation.]
+- **Advanced Processing:** [e.g., Multi-format, high-quality/lossless, alternate codecs, fine-grained control, size constraints.]
+- **Automation & Intelligence:** [e.g., Change detection, quality upgrades, recommendation-based rebuilds.]
+- **Service Integration Depth:** [e.g., Uploading local data, resource creation and overwriting, historical rollback.]
+
+**Overall Coverage Estimate:** [<XX>% of desired functionality currently exists in partial form.]
 
 ---
 
 ## Recommendations
-[Provide high-level recommendations for the next development phases based on the identified gaps.]
-1. **[Recommendation 1]:** [e.g., "Prioritize feature X as it unlocks multiple use cases."]
-2. **[Recommendation 2]:** [e.g., "Address the core architectural limitation Y."]
+1. **Phase Next:** [e.g., Implement core data handling capabilities (local read/write, remote write, merge/dedup) as these unlock multiple use cases.]
+2. [e.g., Add advanced processing framework upgrades to handle multi-format, advanced parameters, and alternate codecs.]
+3. [e.g., Expand automation layer to include change detection and quality upgrade triggers.]

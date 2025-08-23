@@ -1,36 +1,47 @@
-# [Project Name] Security
+# <PROJECT_NAME> Security
 
-**Date:** [Date]
-**Status:** [Live Document | In Review]
-
----
+**Date:** <DATE>
+**Status:** Live Document
 
 ## 1. Security Philosophy
 
-[Describe the project's overall approach to security. For example, is it "secure by default"? What are the guiding principles for balancing security and usability?]
-
----
+The <PROJECT_NAME> is designed with a "secure by default" philosophy, which is balanced with the flexibility required for a developer-centric tool. Our approach is to provide a secure baseline out-of-the-box, while giving administrators explicit control over security-related configurations.
 
 ## 2. Implemented Security Features
 
-[Describe the security measures that are currently implemented in the project.]
+This section describes the security model as it is currently implemented in the codebase.
 
-### 2.1. [Feature 1, e.g., "Authentication & Access Control"]
-- **Mechanism:** [Describe how the security mechanism works, e.g., API keys, OAuth2, JWT.]
-- **Configuration:** [Explain how to configure this security feature.]
-- **Threat Model:** [Describe the threat model this feature is designed to address.]
+### 2.1. Administrative Access
 
-### 2.2. [Feature 2, e.g., "Sensitive Data Storage"]
-- **Data Storage:** [Explain how and where sensitive data like tokens or keys are stored.]
-- **Data Security:** [Describe what measures are in place to protect the stored data, e.g., file permissions, encryption-at-rest.]
+Access to all administrative and system-level API endpoints is protected by a static API key.
 
----
+-   **Mechanism:** Clients must provide the pre-configured admin API key in the `X-API-Key` HTTP header.
+-   **Configuration:** The key is set via the `ADMIN_API_KEY` environment variable. For convenience in development (`APP_ENV=development`), a default key (`test_key`) is used if the variable is not set. In a production environment, this variable is mandatory.
+-   **Threat Model:** This provides a strong baseline of protection for a service run in a trusted environment (e.g., a private network or personal server). It is not intended for multi-tenant, public-facing deployments without additional layers (like a WAF or API gateway).
+
+### 2.2. External Service Authentication & Token Storage
+
+The platform uses a standard OAuth2 PKCE flow to authenticate with external services.
+
+-   **Credential Storage:** OAuth tokens (access and refresh) are stored in the central application database, within a dedicated table. This is a significant improvement over plain text file storage.
+-   **Database Security:** The security of these tokens is dependent on the security of the database file itself. Administrators should ensure that the data storage directory has appropriate file permissions.
+
+### 2.3. Secure Logging
+
+The logging framework should include several features to enhance security.
+
+-   **Automatic Data Redaction:** When running in a production environment (`APP_ENV=production`), the logging framework should automatically filter all log messages to find and redact sensitive data, such as `access_token`, `refresh_token`, and other credentials. This prevents accidental leakage of secrets into log files.
+-   **Dedicated Security Log:** A dedicated `security.log` can be configured. The framework can use tag-based routing to direct all security-relevant events (e.g., successful and failed authentication attempts) to this log file, providing a clear audit trail for security monitoring.
+
+### 2.4. Helper Applications
+
+Any helper applications (e.g., for CLI-based authentication) should be designed with security in mind. A Zero Trust model with end-to-end encryption is a good goal for protecting data in transit.
 
 ## 3. Security Roadmap (Future Enhancements)
 
-[Outline any security features that are planned for future implementation. You can link to a more detailed Future Enhancements or Roadmap document if one exists.]
+This section outlines security features that are planned but not yet implemented. For full details, see the [`FUTURE_ENHANCEMENTS.md`](./FUTURE_ENHANCEMENTS.md) document.
 
-- **[Future Feature 1, e.g., "Role-Based Access Control"]:** [Briefly describe the planned feature and its purpose.]
-- **[Future Feature 2, e.g., "Encrypted Secrets in Database"]:** [Briefly describe the planned feature and its purpose.]
-
----
+-   **Dynamic Plugin System Security:** Any proposal for a plugin system must include a detailed section on security considerations, including administrator warnings and safe-loading practices. See `<link_to_proposal>`.
+-   **Full JWT-Based User Authentication:** The long-term vision could be to replace a static admin API key with a full JWT-based authentication system, allowing for multiple users with different roles and permissions.
+-   **Encrypted Secrets:** A future enhancement could be to encrypt sensitive data (like service tokens) within the database itself, providing an additional layer of protection (encryption-at-rest).
+-   **API Governance:** Implementing rate limiting and other governance features to prevent abuse.

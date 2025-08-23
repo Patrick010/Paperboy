@@ -1,21 +1,17 @@
-# [System Name] Traceability Matrix
+# Phase <Phase_Number> Traceability Matrix
 
-**Status:** [Proposed | Live | Archived]
-**Date:** [Date]
-
----
+**Status:** [e.g., Final | In Progress]
+**Date:** <DATE>
 
 ## 1. Purpose
 
-[Describe the purpose of this document. What system or feature does it provide traceability for? What does it map between (e.g., requirements to design documents to tasks)?]
-
----
+This document maps the high-level goals for Phase <Phase_Number>, as defined in the `<ALIGNMENT_PLAN_DOC>.md`, to the concrete action plan and the specific backlog tasks created to implement them. This ensures end-to-end traceability for the initiative.
 
 ## 2. Traceability Matrix
 
-| Requirement ID | Requirement Description | Design Document(s) | Backlog Task(s) | Status |
+| Goal ID (from Alignment Plan) | Goal Description | Action Plan Document | Related Backlog Task(s) | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| [REQ-SYS-01] | [Description of the requirement.] | [Link to relevant design doc] | [Link or ID of backlog task] | [Proposed | In Progress | Done] |
-| [REQ-SYS-02] | [Description of the requirement.] | [Link to relevant design doc] | [Link or ID of backlog task] | [Proposed | In Progress | Done] |
-
----
+| **Task-4.1** | Add doc update steps to the Task Execution Checklist. | [`<ACTION_PLAN_DOC>.md`](./<ACTION_PLAN_DOC>.md) | `TASK-01` | 📝 To Do |
+| **Task-4.2** | Implement a CI check to verify that related docs are updated. | [`<ACTION_PLAN_DOC>.md`](./<ACTION_PLAN_DOC>.md) | `TASK-02`, `TASK-03` | 📝 To Do |
+| **Task-4.3** | Schedule quarterly or sprint-end reviews for design docs. | [`<ACTION_PLAN_DOC>.md`](./<ACTION_PLAN_DOC>.md) | `TASK-04` | 📝 To Do |
+| **Task-4.4** | Execute the detailed action plan for code optimization and quality assurance. | [`<ACTION_PLAN_DOC>.md`](./<ACTION_PLAN_DOC>.md) | `TASK-05`, `TASK-06` | 🏃 Ongoing |

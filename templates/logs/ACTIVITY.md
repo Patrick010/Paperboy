@@ -1,25 +1,43 @@
 # Activity Log
 
-[Provide a brief introduction to the purpose of this log, e.g., it serves as a live, chronological log of all major tasks undertaken as part of the project's development and audit cycles.]
+---
+
+## ACT-002: <Title of a Previous Activity> (Example)
+
+**Date:** <DATE>
+**Status:** ✅ Done
+**Assignee:** <TEAM_MEMBER>
+
+### Objective
+[State the objective of this past activity. For example: To resolve a configuration issue that was blocking progress on a key feature.]
+
+### Outcome
+- **Investigation:** The root cause was identified as a misconfigured path in a settings file.
+- **Resolution:** The incorrect path was removed from `<config_file>`.
+- **Verification:** A subsequent run of the application confirmed that the blocker was resolved.
+
+### Related Documents
+- `<link_to_config_file>`
+- `<link_to_current_state_doc>`
 
 ---
 
-## [ACT-001]: [Title of the Activity]
+## ACT-001: <Title of an Older Activity> (Example)
 
-**Date:** [Date]
-**Status:** [e.g., ✅ Done | 🟡 In Progress | ❌ Blocked]
-**Assignee:** [Name or Role]
+**Date:** <DATE>
+**Status:** ✅ Done
+**Assignee:** <TEAM_MEMBER>
 
 ### Objective
-[Clearly state the objective of this activity or task.]
+[State the objective of this past activity. For example: To formally close out a previous phase of work by verifying all tasks were complete.]
 
 ### Outcome
-[Describe the outcome of the activity. What was accomplished? What was the result?]
-- [Outcome detail 1]
-- [Outcome detail 2]
+- **Verification Complete:** A final review of the `<traceability_matrix>` confirmed that all features were correctly implemented or deferred.
+- **Documentation Updated:** The `<project_plan>` was updated to mark the phase as "Done".
 
 ### Related Documents
-- [Link to a related document]
-- [Link to another related document]
+- `<link_to_traceability_matrix>`
+- `<link_to_project_plan>`
+- `<link_to_future_enhancements_doc>`
 
 ---
