@@ -1,8 +1,6 @@
 #pragma warning disable 1591
 using System;
 using System.Globalization;
-using System.Net;
-using System.Net.Mail;
 using System.Text.RegularExpressions;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Emails;
@@ -12,6 +10,9 @@ using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using MediaBrowser.Common.Api;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MimeKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
 
 namespace Jellyfin.Plugin.Paperboy.Emails.EMAIL;
 
@@ -45,29 +46,27 @@ public class Smtp : ControllerBase
         try
         {
             _logger.Debug("Sending out test mail!");
-            var mail = new MailMessage
-            {
-                From = new MailAddress(_config.FromAddr),
-                Subject = "Jellyfin Paperboy - Test",
-                Body = "Success! You have properly configured your email notification settings",
-                IsBodyHtml = false
-            };
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress("", _config.FromAddr));
 
             foreach (string email in _config.ToAddr.Split(','))
             {
-                mail.Bcc.Add(email.Trim());
+                message.Bcc.Add(new MailboxAddress("", email.Trim()));
             }
 
-            using var smtp = new SmtpClient(_config.SMTPServer, _config.SMTPPort)
+            message.Subject = "Jellyfin Paperboy - Test";
+            message.Body = new TextPart("plain")
             {
-                Credentials = new NetworkCredential(_config.SMTPUser, _config.SMTPPass),
-                EnableSsl = true
+                Text = "Success! You have properly configured your email notification settings"
             };
-            smtp.Send(mail);
-        }
-        catch (SmtpException e)
-        {
-            _logger.Error($"Failed to send test SMTP email: {e.Message}");
+
+            using (var client = new SmtpClient())
+            {
+                client.Connect(_config.SMTPServer, _config.SMTPPort, SecureSocketOptions.StartTls);
+                client.Authenticate(_config.SMTPUser, _config.SMTPPass);
+                client.Send(message);
+                client.Disconnect(true);
+            }
         }
         catch (Exception e)
         {
@@ -89,25 +88,27 @@ public class Smtp : ControllerBase
                 string currDate = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
                 finalBody = finalBody.Replace("{Date}", currDate, StringComparison.Ordinal);
 
-                var mail = new MailMessage
-                {
-                    From = new MailAddress(_config.FromAddr, _config.FromAddr),
-                    Subject = _config.Subject,
-                    Body = Regex.Replace(finalBody, "{[A-za-z]*}", " "), // Final cleanup
-                    IsBodyHtml = true
-                };
+                var message = new MimeMessage();
+                message.From.Add(new MailboxAddress("", _config.FromAddr));
 
                 foreach (string email in _config.ToAddr.Split(','))
                 {
-                    mail.Bcc.Add(email.Trim());
+                    message.Bcc.Add(new MailboxAddress("", email.Trim()));
                 }
 
-                using var smtp = new SmtpClient(_config.SMTPServer, _config.SMTPPort)
+                message.Subject = _config.Subject;
+                message.Body = new TextPart("html")
                 {
-                    Credentials = new NetworkCredential(_config.SMTPUser, _config.SMTPPass),
-                    EnableSsl = true
+                    Text = Regex.Replace(finalBody, "{[A-za-z]*}", " ") // Final cleanup
                 };
-                smtp.Send(mail);
+
+                using (var client = new SmtpClient())
+                {
+                    client.Connect(_config.SMTPServer, _config.SMTPPort, SecureSocketOptions.StartTls);
+                    client.Authenticate(_config.SMTPUser, _config.SMTPPass);
+                    client.Send(message);
+                    client.Disconnect(true);
+                }
             }
             else
             {
@@ -117,10 +118,6 @@ public class Smtp : ControllerBase
         catch (DatabaseException e)
         {
             _logger.Error($"A database error occurred while preparing the newsletter: {e.Message}");
-        }
-        catch (SmtpException e)
-        {
-            _logger.Error($"Failed to send SMTP email: {e.Message}");
         }
         catch (Exception e)
         {
