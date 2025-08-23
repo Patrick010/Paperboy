@@ -2,14 +2,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Jellyfin.Plugin.JellyNews.Configuration;
-using Jellyfin.Plugin.JellyNews.LOGGER;
-using Jellyfin.Plugin.JellyNews.Scripts.ENTITIES;
+using Jellyfin.Plugin.Paperboy.Configuration;
+using Jellyfin.Plugin.Paperboy.LOGGER;
+using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 using MediaBrowser.Common.Configuration;
 using SQLitePCL;
 using SQLitePCL.pretty;
 
-namespace Jellyfin.Plugin.JellyNews.Shared.DATA;
+namespace Jellyfin.Plugin.Paperboy.Shared.DATA;
 
 public class SQLiteDatabase
     {
@@ -33,7 +33,7 @@ public class SQLiteDatabase
             _ = raw.sqlite3_enable_shared_cache(1);
 
             ThreadSafeMode = raw.sqlite3_threadsafe();
-            dbFilePath = config.DataPath + "/jellynews.db"; // get directory from config
+            dbFilePath = config.DataPath + "/Paperboy.db"; // get directory from config
             dbLockPath = dbFilePath + ".lock";
         }
 
@@ -80,7 +80,7 @@ public class SQLiteDatabase
             // PosterPath = string.Empty;
 
             logger.Debug("Creating Tables...");
-            string[] tableNames = { "CurrRunData", "CurrJellyNewsData", "ArchiveJellyNewsData" };
+            string[] tableNames = { "CurrRunData", "CurrPaperboyData", "ArchivePaperboyData" };
             CreateTables(tableNames);
             logger.Debug("Done Init of tables");
         }

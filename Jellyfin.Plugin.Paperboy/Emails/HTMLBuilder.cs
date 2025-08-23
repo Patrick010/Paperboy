@@ -31,8 +31,8 @@ public class HtmlBuilder
     // Global Vars
     // Readonly
     private readonly PluginConfiguration config;
-    private readonly string jellynewsDir;
-    private readonly string jellynewsHTMLFile;
+    private readonly string PaperboyDir;
+    private readonly string PaperboyHTMLFile;
     // private readonly string[] itemJsonKeys = 
 
     private string emailBody;
@@ -53,22 +53,22 @@ public class HtmlBuilder
         config = Plugin.Instance!.Configuration;
         emailBody = config.Body;
 
-        jellynewsDir = config.PaperboyDir; // jellynewsdir
-        Directory.CreateDirectory(jellynewsDir);
+        PaperboyDir = config.PaperboyDir; // Paperboydir
+        Directory.CreateDirectory(PaperboyDir);
 
-        // if no jellynews filename is saved or the file doesn't exist
-        if (config.PaperboyFileName.Length == 0 || File.Exists(jellynewsDir + config.PaperboyFileName))
+        // if no Paperboy filename is saved or the file doesn't exist
+        if (config.PaperboyFileName.Length == 0 || File.Exists(PaperboyDir + config.PaperboyFileName))
         {
             // use date to create filename
             string currDate = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-            jellynewsHTMLFile = jellynewsDir + currDate + "_Paperboy.html";
+            PaperboyHTMLFile = PaperboyDir + currDate + "_Paperboy.html";
         }
         else
         {
-            jellynewsHTMLFile = jellynewsDir + config.PaperboyFileName;
+            PaperboyHTMLFile = PaperboyDir + config.PaperboyFileName;
         }
 
-        logger.Info("Paperboy will be saved to: " + jellynewsHTMLFile);
+        logger.Info("Paperboy will be saved to: " + PaperboyHTMLFile);
     }
 
     public string GetDefaultHTMLBody()
@@ -422,11 +422,11 @@ public class HtmlBuilder
 
     public void CleanUp(string htmlBody)
     {
-        // save jellynews to file
+        // save Paperboy to file
         logger.Info("Saving HTML file");
-        WriteFile(write, jellynewsHTMLFile, htmlBody);
+        WriteFile(write, PaperboyHTMLFile, htmlBody);
 
-        // append jellynews cycle data to Archive.txt
+        // append Paperboy cycle data to Archive.txt
         CopyPaperboyDataToArchive();
     }
 

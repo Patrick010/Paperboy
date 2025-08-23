@@ -3,11 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using Jellyfin.Plugin.JellyNews.LOGGER;
+using Jellyfin.Plugin.Paperboy.LOGGER;
 using SQLitePCL;
 using SQLitePCL.pretty;
 
-namespace Jellyfin.Plugin.JellyNews.Scripts.ENTITIES;
+namespace Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 
 public class JsonFileObj
 {

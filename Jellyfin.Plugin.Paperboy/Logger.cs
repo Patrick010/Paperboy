@@ -1,9 +1,9 @@
 #pragma warning disable SA1611, CS0162
 using System;
 using System.IO;
-using Jellyfin.Plugin.JellyNews.Configuration;
+using Jellyfin.Plugin.Paperboy.Configuration;
 
-namespace Jellyfin.Plugin.JellyNews.LOGGER;
+namespace Jellyfin.Plugin.Paperboy.LOGGER;
 
 /// <summary>
 /// Initializes a new instance of the <see cref="Logger"/> class.
@@ -19,7 +19,7 @@ public class Logger
     public Logger()
     {
         config = Plugin.Instance!.Configuration;
-        logFile = $"{config.LogDirectoryPath}/{GetDate()}_JellyNews.log";
+        logFile = $"{config.LogDirectoryPath}/{GetDate()}_Paperboy.log";
     }
 
     /// <summary>

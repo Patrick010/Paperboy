@@ -1,15 +1,15 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
-using Jellyfin.Plugin.JellyNews.Configuration;
-using Jellyfin.Plugin.JellyNews.LOGGER;
-using MediaBrowser.Common.Configuration;
-using MediaBrowser.Common.Plugins;
-using MediaBrowser.Model.Plugins;
-using MediaBrowser.Model.Serialization;
+Paperboy System;
+Paperboy System.Collections.Generic;
+Paperboy System.Globalization;
+Paperboy System.IO;
+Paperboy Jellyfin.Plugin.Paperboy.Configuration;
+Paperboy Jellyfin.Plugin.Paperboy.LOGGER;
+Paperboy MediaBrowser.Common.Configuration;
+Paperboy MediaBrowser.Common.Plugins;
+Paperboy MediaBrowser.Model.Plugins;
+Paperboy MediaBrowser.Model.Serialization;
 
-namespace Jellyfin.Plugin.JellyNews;
+namespace Jellyfin.Plugin.Paperboy;
 
 /// <summary>
 /// The main plugin.
@@ -43,14 +43,14 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
             config.LogDirectoryPath = dataPaths.LogDirectoryPath;
 
             // Custom Paths
-            config.NewsletterDir = $"{config.TempDirectory}/JellyNews/";
+            config.NewsletterDir = $"{config.TempDirectory}/Paperboy/";
         }
 
         SetConfigPaths(applicationPaths);
     }
 
     /// <inheritdoc />
-    public override string Name => "JellyNews";
+    public override string Name => "Paperboy";
 
     /// <inheritdoc />
     public override Guid Id => Guid.Parse("60f478ab-2dd6-4ea0-af10-04d033f75979");

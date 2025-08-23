@@ -1,5 +1,5 @@
 #pragma warning disable 1591
-namespace Jellyfin.Plugin.JellyNews.Scripts.ENTITIES;
+namespace Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 
 public class JnDetailsJson
 {
