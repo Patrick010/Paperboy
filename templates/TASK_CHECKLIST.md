@@ -8,6 +8,7 @@
 - [ ] **Task Readiness Verification:** Manually confirm the task conforms to the template in `<link_to_backlog_file>` and meets all readiness criteria in `<link_to_pid_file>` before starting work.
 
 #### 2. Documentation — Mandatory & Verifiable
+- [ ] **Trinity Update**: Ensure the project's source of truth (the "Trinity": `CURRENT_STATE.md`, `ACTIVITY.md`, and `SESSION_LOG.md`) is fully updated to reflect the current state before committing.
 - [ ] Have all relevant documentation files, identified by consulting the `<link_to_project_registry>`, been updated to reflect the changes made?
 - [ ] Have the changes been cross-referenced in the `<link_to_traceability_matrix>` or other relevant tracking documents?
 - [ ] Does the commit message clearly explain the "what" and the "why"?
