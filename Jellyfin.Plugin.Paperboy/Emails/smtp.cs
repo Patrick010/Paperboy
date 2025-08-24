@@ -13,6 +13,11 @@ using Microsoft.AspNetCore.Mvc;
 using MimeKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
+using MediaBrowser.Controller.Library;
+using System.Linq;
+using MediaBrowser.Controller.Entities;
+using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
+using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 
 namespace Jellyfin.Plugin.Paperboy.Emails.EMAIL;
 
@@ -28,9 +33,10 @@ public class Smtp : ControllerBase
     private readonly Logger _logger;
     private readonly NewsletterDataService _newsletterDataService;
     private readonly HtmlService _htmlService;
+    private readonly ILibraryManager _libraryManager;
+    private readonly PosterImageHandler _imageHandler;
 
-
-    public Smtp()
+    public Smtp(ILibraryManager libraryManager)
     {
         _config = Plugin.Instance!.Configuration;
         _logger = new Logger(_config);
@@ -38,6 +44,8 @@ public class Smtp : ControllerBase
         var jsonHelper = new Jellyfin.Plugin.Paperboy.Scripts.ENTITIES.JsonFileObj();
         _newsletterDataService = new NewsletterDataService(db, _logger, jsonHelper);
         _htmlService = new HtmlService(_newsletterDataService, _config, _logger);
+        _libraryManager = libraryManager;
+        _imageHandler = new PosterImageHandler(_config, _logger);
     }
 
     [HttpPost("SendTestMail")]
@@ -55,10 +63,33 @@ public class Smtp : ControllerBase
             }
 
             message.Subject = "Jellyfin Paperboy - Test";
-            message.Body = new TextPart("plain")
+
+            var mostRecentItem = _libraryManager.GetItemList(new InternalItemsQuery
             {
-                Text = "Success! You have properly configured your email notification settings"
-            };
+                OrderBy = new[] { (ItemSortBy.DateCreated, SortOrder.Descending) },
+                Limit = 1,
+                Recursive = true,
+                IncludeItemTypes = new[] { BaseItemKind.Movie, BaseItemKind.Episode }
+            }).FirstOrDefault();
+
+            if (mostRecentItem != null)
+            {
+                var item = new JsonFileObj { ItemID = mostRecentItem.Id.ToString("N") };
+                var imageUrl = _imageHandler.FetchImagePoster(item);
+                var fullImageUrl = $"{_config.Hostname}{imageUrl}";
+
+                message.Body = new TextPart("html")
+                {
+                    Text = $"<h1>Success!</h1><p>You have properly configured your email notification settings.</p><p>Here is an image from your library to test the Image Proxy:</p><img src=\"{fullImageUrl}\" />"
+                };
+            }
+            else
+            {
+                 message.Body = new TextPart("plain")
+                {
+                    Text = "Success! You have properly configured your email notification settings. (No recent items found to test image proxy)."
+                };
+            }
 
             using (var client = new SmtpClient())
             {
