@@ -178,21 +178,13 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
                 currFileObj.Episode = episode.IndexNumber.Value;
             }
 
-            if (season != null && !string.IsNullOrEmpty(season.Name) && season.Name.Contains(' '))
+            if (season?.IndexNumber != null)
             {
-                try
-                {
-                    currFileObj.Season = int.Parse(season.Name.Split(' ')[1], CultureInfo.CurrentCulture);
-                }
-                catch (FormatException)
-                {
-                    _logger.Warn($"Could not parse season number from '{season.Name}'. Setting to 0.");
-                    currFileObj.Season = 0;
-                }
+                currFileObj.Season = season.IndexNumber.Value;
             }
             else
             {
-                currFileObj.Season = 0; // Default for movies or un-seasoned series
+                currFileObj.Season = 0; // Default for movies or specials
             }
 
             if (!string.IsNullOrEmpty(currFileObj.PosterPath))
