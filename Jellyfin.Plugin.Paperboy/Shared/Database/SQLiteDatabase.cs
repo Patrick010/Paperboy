@@ -113,16 +113,25 @@ public class SQLiteDatabase
                 new_cols.Add("OfficialRating", "TEXT");
                 new_cols.Add("CommunityRating", "REAL");
 
+                var existingColumns = new HashSet<string>();
+                foreach (var row in Query($"PRAGMA table_info({table});"))
+                {
+                    existingColumns.Add(row[1].ToString());
+                }
+
                 foreach (KeyValuePair<string, string> col in new_cols)
                 {
-                    try
+                    if (!existingColumns.Contains(col.Key))
                     {
-                        _logger.Debug($"Adding Table Columns for DB updates...");
-                        ExecuteSQL($"ALTER TABLE {table} ADD COLUMN {col.Key} {col.Value};");
-                    }
-                    catch (SQLiteException sle)
-                    {
-                        _logger.Warn(sle);
+                        try
+                        {
+                            _logger.Info($"Adding column {col.Key} to table {table}.");
+                            ExecuteSQL($"ALTER TABLE {table} ADD COLUMN {col.Key} {col.Value};");
+                        }
+                        catch (SQLiteException sle)
+                        {
+                            _logger.Warn(sle);
+                        }
                     }
                 }
             }

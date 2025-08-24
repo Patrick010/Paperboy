@@ -74,9 +74,13 @@ public class Smtp : ControllerBase
                 IncludeItemTypes = new[] { BaseItemKind.Movie, BaseItemKind.Episode }
             }).FirstOrDefault();
 
-            if (mostRecentItem != null)
+            if (mostRecentItem != null && !string.IsNullOrEmpty(mostRecentItem.PrimaryImagePath))
             {
-                var item = new JsonFileObj { ItemID = mostRecentItem.Id.ToString("N") };
+                var item = new JsonFileObj
+                {
+                    ItemID = mostRecentItem.Id.ToString("N"),
+                    PosterPath = mostRecentItem.PrimaryImagePath
+                };
                 var imageUrl = _imageHandler.FetchImagePoster(item);
                 var fullImageUrl = $"{_config.Hostname}{imageUrl}";
 
