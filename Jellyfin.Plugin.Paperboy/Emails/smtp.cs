@@ -82,7 +82,15 @@ public class Smtp : ControllerBase
                     PosterPath = mostRecentItem.PrimaryImagePath
                 };
                 var imageUrl = _imageHandler.FetchImagePoster(item);
-                var fullImageUrl = $"{_config.Hostname}{imageUrl}";
+                string fullImageUrl;
+                if (imageUrl.StartsWith("/"))
+                {
+                    fullImageUrl = $"{_config.Hostname}{imageUrl}";
+                }
+                else
+                {
+                    fullImageUrl = imageUrl;
+                }
 
                 message.Body = new TextPart("html")
                 {

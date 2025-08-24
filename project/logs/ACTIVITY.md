@@ -2,6 +2,26 @@
 
 ---
 
+## ACT-017: Final Fixes for Image Proxy and Test Mail
+
+**Date:** 2025-08-24
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To address the final set of bugs reported by the user related to the new Image Proxy feature.
+
+### Outcome
+- Fixed the "duplicate column name" errors in the database initialization by adding a check for existing columns. This will make the logs cleaner.
+- Made the "Test Mail" feature more robust by correctly handling items without images and by ensuring the image URL is always constructed correctly.
+- Refactored the `ImageProxyController` to use an `IItemImageResolver` service to improve testability, and successfully resolved all build and test issues related to this change.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy/Shared/Database/SQLiteDatabase.cs`
+- `Jellyfin.Plugin.Paperboy/Emails/smtp.cs`
+
+---
+
 ## ACT-016: Implement Self-Hosted Image Proxy
 
 **Date:** 2025-08-24

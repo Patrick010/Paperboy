@@ -18,6 +18,8 @@ To implement a self-hosted image proxy to remove the dependency on external imag
 - Refactored the controller to use a new `IItemImageResolver` service to improve testability, and registered this service with Jellyfin's DI container.
 - Updated the plugin configuration and `README.md` to include the new feature.
 - Wrote a full suite of unit tests for the new components and debugged several issues related to mocking Jellyfin's internal classes.
+- Fixed the "duplicate column name" errors in the database initialization.
+- Fixed the "Test Mail" feature to be more robust and to correctly test the Image Proxy.
 
 ### Related Documents
 - `Jellyfin.Plugin.Paperboy/Controllers/ImageProxyController.cs`
