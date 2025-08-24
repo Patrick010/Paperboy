@@ -97,19 +97,11 @@
                                 <label class="selectLabel" for="HostingSelector">Poster Hosting Type:</label>
                                 <select is="emby-select" id="HostingSelector" name="HostingSelector" class="emby-select-withcolor emby-select">
                                     <option value="PaperboyProxy">Paperboy Proxy (Default)</option>
-                                    <option value="Imgur">Imgur</option>
                                     <option value="JfHosting">Local JF Hosting</option>
                                 </select>
                             </div>
                             <hr>
-                            <div id="Imgur" name="options">
-                                <div class="inputContainer" id="ImgurClientID">
-                                    <label class="inputLabel inputLabelUnfocused" for="ApiKey">Imgur API Key:</label>
-                                    <input id="ApiKey" name="ApiKey" type="text" is="emby-input" />
-                                    <div class="fieldDescription">Required for image uploading so HTML formatting of Paperboy can pull images (posters). Follow instructions <a href="https://dev.to/bearer/how-to-configure-the-imgur-api-2ap9" target="_blank">Here</a> and <a href="http://siberiancmscustomization.blogspot.com/2020/10/how-to-get-imgur-client-id.html" target="_blank">Here</a> </div>
-                                </div>
-                            </div>
-                            <div id="JfHosting" name="options">
+                            <div id="JfHosting" name="options" style="display:none">
                                 <div class="inputContainer" id="LocalHostname">
                                     <label class="inputLabel inputLabelUnfocused" for="ApiKey">Hostname:</label>
                                     <input id="Hostname" name="Hostname" type="text" is="emby-input" />
@@ -192,7 +184,9 @@
             }
 
             function showScraperConfig(id) {
-                document.getElementById(id).style.display = 'block';
+                if (id === 'JfHosting' || id === 'PaperboyProxy') {
+                    document.getElementById('JfHosting').style.display = 'block';
+                }
             }
             
             function saveConfig() {

@@ -34,9 +34,6 @@ public class PluginConfiguration : BasePluginConfiguration
         Body = LoadEmbeddedResource("Templates.template_modern_body.html");
         Entry = LoadEmbeddedResource("Templates.template_modern_entry.html");
 
-        // default Scraper config
-        ApiKey = string.Empty;
-
         // System Paths
         DataPath = string.Empty;
         TempDirectory = string.Empty;
@@ -129,11 +126,6 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets a value for JF hostname accessible outside of network.
     /// </summary>
     public string Hostname { get; set; }
-
-    /// <summary>
-    /// Gets or sets a string setting.
-    /// </summary>
-    public string ApiKey { get; set; }
 
     // -----------------------------------
 

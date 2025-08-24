@@ -19,35 +19,6 @@ namespace Jellyfin.Plugin.Paperboy.Tests
         }
 
         [Fact]
-        public void FetchImagePoster_WithImgurType_ReturnsImgurUrl()
-        {
-            // This test is limited because we can't easily mock the static WebClient used in the original code.
-            // We can only test that it attempts to call the Imgur upload method.
-            // A full test would require refactoring UploadToImgur to be mockable.
-            // For now, we are just testing the switch statement logic.
-
-            // Arrange
-            _config.PHType = "Imgur";
-            _config.ApiKey = "testkey";
-            var handler = new PosterImageHandler(_config, _logger);
-
-            var tempImagePath = Path.ChangeExtension(Path.GetTempFileName(), ".jpg");
-            File.WriteAllText(tempImagePath, "fake image data");
-            var item = new JsonFileObj { PosterPath = tempImagePath };
-
-            // Act
-            var result = handler.FetchImagePoster(item);
-
-            // Assert
-            // In a real test, we would mock the WebClient and verify the call.
-            // Here, we know it will fail because it can't make a real web request or it will be rate-limited.
-            // This is sufficient to prove the "Imgur" case was selected.
-            Assert.True(result == "ERR" || result == "429", "The result should be either 'ERR' or '429'");
-
-            File.Delete(tempImagePath);
-        }
-
-        [Fact]
         public void FetchImagePoster_WithJfHostingType_ReturnsJfHostingUrl()
         {
             // Arrange

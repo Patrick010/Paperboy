@@ -44,54 +44,12 @@ public class PosterImageHandler
         _logger.Debug($"HOSTING TYPE: {_config.PHType}");
         switch (_config.PHType)
         {
-            case "Imgur":
-                return UploadToImgur(item.PosterPath);
             case "JfHosting":
                 return $"{_config.Hostname}/Items/{item.ItemID}/Images/Primary";
             case "PaperboyProxy":
                 return $"/Paperboy/Image?id={item.ItemID}";
             default:
                 return "Something Went Wrong";
-        }
-    }
-
-    private string UploadToImgur(string posterFilePath)
-    {
-        using WebClient wc = new();
-
-        var values = new NameValueCollection
-        {
-            { "image", Convert.ToBase64String(File.ReadAllBytes(posterFilePath)) }
-        };
-
-        wc.Headers.Add("Authorization", "Client-ID " + _config.ApiKey);
-
-        try
-        {
-            byte[] response = wc.UploadValues("https://api.imgur.com/3/upload.xml", values);
-
-            string res = System.Text.Encoding.Default.GetString(response);
-
-            _logger.Debug("Imgur Response: " + res);
-
-            _logger.Info("Imgur Uploaded! Link:");
-            _logger.Info(res.Split(new[] { "<link>" }, StringSplitOptions.None)[1].Split(new[] { "</link>" }, StringSplitOptions.None)[0]);
-
-            return res.Split(new[] { "<link>" }, StringSplitOptions.None)[1].Split(new[] { "</link>" }, StringSplitOptions.None)[0];
-        }
-        catch (WebException e)
-        {
-            _logger.Debug("WebClient Return STATUS: " + e.Status);
-            _logger.Debug(e.ToString().Split('(')[1].Split(')')[0]);
-            try
-            {
-                return e.ToString().Split('(')[1].Split(')')[0];
-            }
-            catch (Exception ex)
-            {
-                _logger.Error("Error caught while trying to parse webException error: " + ex);
-                return "ERR";
-            }
         }
     }
 }
