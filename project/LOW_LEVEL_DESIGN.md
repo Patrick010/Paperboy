@@ -40,7 +40,21 @@ These services handle all interactions with the SQLite database.
 ### 2.3. Other Core Components
 
 *   **`Scraper.cs`**: Orchestrates the library scanning process. It uses the `DataPersistenceService` and `PosterImageHandler` to find new items, get their metadata, and save them to the database.
-*   **`PosterImageHandler.cs`**: Handles the logic for uploading images to a hosting service (e.g., Imgur) or constructing a direct link to the Jellyfin server.
+*   **`PosterImageHandler.cs`**: Handles the logic for creating image URLs. It supports uploading to an external service (Imgur) or generating a URL for the internal Image Proxy service.
+
+### 2.4. Image Proxy Service
+
+*   **`ImageProxyController.cs`**
+    *   **Purpose:** To provide a secure, self-hosted way to serve Jellyfin images to unauthenticated clients (e.g., email clients), removing the need for external image hosting services.
+    *   **Endpoint:** `GET /Paperboy/Image`
+    *   **Parameters:** `id` (string, required) - The `ItemID` of the image to be served.
+    *   **Logic:**
+        1.  Receives a request with an `ItemID`.
+        2.  Uses the Jellyfin `ILibraryManager` to find the `BaseItem` associated with the `ItemID`.
+        3.  Gets the path to the primary image for that item.
+        4.  Reads the image file from disk.
+        5.  Streams the file back to the client with the appropriate `Content-Type` header (e.g., `image/jpeg`).
+    *   **Security:** This endpoint is public and does not require authentication. However, it only exposes images via their non-guessable `ItemID` (a GUID), which prevents casual browsing of the user's library. This is considered a safe trade-off for the convenience of self-hosted images.
 
 ---
 

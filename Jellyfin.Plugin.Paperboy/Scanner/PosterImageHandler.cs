@@ -48,6 +48,8 @@ public class PosterImageHandler
                 return UploadToImgur(item.PosterPath);
             case "JfHosting":
                 return $"{_config.Hostname}/Items/{item.ItemID}/Images/Primary";
+            case "PaperboyProxy":
+                return $"/Paperboy/Image?id={item.ItemID}";
             default:
                 return "Something Went Wrong";
         }

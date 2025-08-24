@@ -56,7 +56,7 @@ public class PluginConfiguration : BasePluginConfiguration
         SeriesEnabled = true;
 
         // poster hosting
-        PHType = "Imgur";
+        PHType = "PaperboyProxy";
         Hostname = string.Empty;
     }
 

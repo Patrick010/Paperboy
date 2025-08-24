@@ -20,6 +20,7 @@ The project aims to:
 5. **Persistence Services (`DataPersistenceService.cs`, `NewsletterDataService.cs`)**: A set of services responsible for all database interactions. `DataPersistenceService` handles low-level saving and checking of items, while `NewsletterDataService` handles higher-level queries for generating the newsletter.
 6. **Email Generation (`HtmlService.cs`)**: A service responsible for constructing the HTML for the email using user-provided templates and data from the persistence services.
 7. **Email Sending (`Smtp.cs`)**: An API controller that orchestrates the email generation and sending process. It uses the modern `MailKit` library to handle SMTP communication, replacing the obsolete `System.Net.Mail`.
+8. **Image Proxy (`ImageProxyController.cs`)**: A custom API endpoint that serves Jellyfin images to unauthenticated clients (e.g., email clients). This removes the need for external image hosting services.
 
 **Data Flow Example (Email Generation):**
 1. `EmailNewsletterTask` runs on its schedule.
@@ -29,6 +30,12 @@ The project aims to:
 5. The `NewsletterDataService` queries the SQLite database for the data.
 6. The `HtmlService` uses the data to construct the final HTML string.
 7. The `Smtp` class sends the email.
+
+**Data Flow Example (Image Proxy):**
+1. An email client requests an image from a URL like `http://<your-jellyfin>/Paperboy/Image?id=<item-id>`.
+2. The `ImageProxyController` receives the request.
+3. It uses the `item-id` to look up the image's real path on the server using the Jellyfin API.
+4. It reads the image file from disk and streams it back to the email client in the HTTP response.
 
 ## 4. Non-Functional Requirements
 - **Test Coverage**: Increase unit test coverage to >80%.

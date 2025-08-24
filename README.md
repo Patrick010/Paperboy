@@ -11,15 +11,12 @@ This plugin automacially scans a users library (default every 4 hours), populate
     <img src='https://github.com/Patrick010/Paperboy/blob/master/NewsletterExample.png?raw=true'/><br>
 </p>
 
-# Current Limitations
-1. Imgur's API is one available option to upload poster images for Paperboy emails to fetch images. Imgur (according to their Documentation) limits uploads to 12,500/day.
-    - HOWEVER, according to some documentation I have just discovered, there is a limit of 500 requests/hour for each user _(IP address)_ hitting the API
-    - **This plugin is configured to reference existing Images from previous scans (including current) as to not duplicate requests to Imgur and use up the daily upload limit**
-    - Sign up to get an API key in order to use this plugin.
-        - Helpful Links:
-            - https://dev.to/bearer/how-to-configure-the-imgur-api-2ap9
-            - http://siberiancmscustomization.blogspot.com/2020/10/how-to-get-imgur-client-id.html
-    - ***Users can bypass this limitation as of V0.5.0 with the ability to use Jellyfin's API to serve images!***
+# Image Hosting
+This plugin requires images to be accessible from the internet to be displayed in emails. There are three options for handling images:
+
+1.  **Paperboy Proxy (Default & Recommended):** This is the easiest and most secure method. The plugin exposes a secure, self-hosted proxy endpoint that serves your Jellyfin images to email clients without requiring any external services or API keys. For this to work, your Jellyfin server needs to be accessible from the internet. See the "Reverse Proxy Configuration" section below for more details.
+2.  **Imgur:** You can choose to upload your images to Imgur. This requires an Imgur API key (Client ID) and is subject to Imgur's rate limits.
+3.  **Local JF Hosting:** This option generates a direct link to your Jellyfin server's images. However, these links require authentication and will not work in most email clients. This option is only recommended for advanced use cases where you have a way to handle the authentication.
 
 # File Structure
 To ensure proper images are being pulled from Jellyfin's database, ensure you follow the standard Organization Scheme for naming and organizing your files. https://jellyfin.org/docs/general/server/media/books
@@ -78,6 +75,58 @@ Manifest is up an running! You can now import the manifest in Jellyfin and this 
 - You should now see Jellyfin Paperboy in Catalog under the Category "Paperboy"
 - Once installed, restart Jellyfin to activate the plugin and configure your settings for the plugin
 
+## Reverse Proxy Configuration
+
+The new "Paperboy Proxy" feature works by exposing a new endpoint at `/Paperboy/Image` on your Jellyfin server. If you are using a reverse proxy (which is common), you need to ensure that this path is accessible from the internet.
+
+For most standard reverse proxy configurations that forward all traffic to Jellyfin, this will work out of the box. However, if you have a more restrictive configuration, you may need to add a rule to allow traffic to the `/Paperboy` path.
+
+Here are some examples for popular reverse proxies:
+
+### Nginx
+
+If you are using Nginx, your `location` block should look something like this. The key is the `location /` which forwards all traffic.
+
+```nginx
+location / {
+    proxy_pass http://<your_jellyfin_ip>:<port>;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Server $host;
+}
+```
+
+If you have a more specific configuration, make sure you add a location block for `/Paperboy`:
+```nginx
+location /Paperboy {
+    proxy_pass http://<your_jellyfin_ip>:<port>;
+    ...
+}
+```
+
+### Apache
+
+For Apache, your `ProxyPass` directive should be configured to forward the root path:
+```apache
+<Location />
+    ProxyPass http://<your_jellyfin_ip>:<port>/
+    ProxyPassReverse http://<your_jellyfin_ip>:<port>/
+</Location>
+```
+
+### Caddy
+
+For Caddy, you can use the `reverse_proxy` directive:
+```caddy
+your_domain.com {
+    reverse_proxy <your_jellyfin_ip>:<port>
+}
+```
+This will forward all traffic, including the `/Paperboy` path.
+
 # Configuration
 
 ## General Config
@@ -111,19 +160,19 @@ For defaults, see `Jellyfin.Plugin.Paperboy/Templates/`
 ## Scraper/Scanner Config
 
 ### Poster Hosting Type
-- The type of poster hosting you want to use
-    - Options include:
-        - Imgur (Default)
-        - Local Hosting from Jellyfin's API  
+- The type of poster hosting you want to use.
+    - **Paperboy Proxy (Default):** The recommended method. Uses a secure, self-hosted proxy to serve images from your Jellyfin server. Requires your Jellyfin server to be accessible from the internet and the "Hostname" field to be set.
+    - **Imgur:** Uploads images to Imgur. Requires an Imgur API Key.
+    - **Local JF Hosting:** Generates direct links to your Jellyfin images. Not recommended as it requires special authentication handling to work in email clients.
 
 ### Imgur API Key
-- Your Imgur API key (Client ID) to upload images to be available in the Paperboy
+- Your Imgur API key (Client ID). Only needed if you select "Imgur" as your poster hosting type.
 
 ### Hostname
-- Your servername/hostname/DNS entry (and Port if applicable) to allow users to access images hosted locally on your server.
-    - i.e. https://myDNSentry.com:8096 
-        - **NOTE:** do not put a trailing '/' at the end of the url
-- This is now used as a possible data tag! (even if you don't use self-hosting, set this if you want the `{ServerURL}` to work)
+- Your public-facing Jellyfin server address (and port, if applicable).
+- This is required for the "Paperboy Proxy" and "Local JF Hosting" options.
+- Example: `https://mydomain.com:8096`
+- **NOTE:** Do not include a trailing `/` at the end of the URL.
 
 ## SMTP Config
 
