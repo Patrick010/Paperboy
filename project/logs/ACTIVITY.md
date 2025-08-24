@@ -2,6 +2,34 @@
 
 ---
 
+## ACT-016: Implement Self-Hosted Image Proxy
+
+**Date:** 2025-08-24
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To remove the dependency on external image hosting services by creating a self-hosted image proxy within the plugin.
+
+### Outcome
+- Created a new `ImageProxyController` that exposes a public endpoint at `/Paperboy/Image` to serve images from the Jellyfin server to unauthenticated clients.
+- Decoupled the controller from Jellyfin internals by creating a new `IItemImageResolver` service, improving testability.
+- Registered the new service with Jellyfin's DI container using the `IPluginServiceRegistrator` interface.
+- Updated the plugin configuration to make the new "Paperboy Proxy" the default image hosting option.
+- Updated the `README.md` and design documents to reflect the new feature and provide guidance on reverse proxy configuration.
+- Added a full suite of unit tests for the new components.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy/Controllers/ImageProxyController.cs`
+- `Jellyfin.Plugin.Paperboy/Services/IItemImageResolver.cs`
+- `Jellyfin.Plugin.Paperboy/Services/ItemImageResolver.cs`
+- `Jellyfin.Plugin.Paperboy/ServiceRegistrator.cs`
+- `README.md`
+- `project/HIGH_LEVEL_DESIGN.md`
+- `project/LOW_LEVEL_DESIGN.md`
+
+---
+
 ## ACT-015: Core Logic Refactoring and Unit Testing
 
 **Date:** 2025-08-24

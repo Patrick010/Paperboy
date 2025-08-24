@@ -2,6 +2,32 @@
 
 ---
 
+## SES-005: Implement Self-Hosted Image Proxy
+
+**Date:** 2025-08-24
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To implement a self-hosted image proxy to remove the dependency on external image hosting services.
+
+### Outcome
+- Brainstormed and proposed a new "Image Proxy" feature to the user.
+- Investigated the feasibility of the feature by reviewing the existing codebase and Jellyfin plugin capabilities.
+- Implemented the `ImageProxyController` to serve images.
+- Refactored the controller to use a new `IItemImageResolver` service to improve testability, and registered this service with Jellyfin's DI container.
+- Updated the plugin configuration and `README.md` to include the new feature.
+- Wrote a full suite of unit tests for the new components and debugged several issues related to mocking Jellyfin's internal classes.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy/Controllers/ImageProxyController.cs`
+- `Jellyfin.Plugin.Paperboy/Services/IItemImageResolver.cs`
+- `Jellyfin.Plugin.Paperboy/Services/ItemImageResolver.cs`
+- `Jellyfin.Plugin.Paperboy/ServiceRegistrator.cs`
+- `README.md`
+
+---
+
 ## SES-004: Comprehensive Testing and Process Refinement
 
 **Date:** 2025-08-24
