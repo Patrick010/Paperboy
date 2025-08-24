@@ -18,6 +18,8 @@ using System.Linq;
 using MediaBrowser.Controller.Entities;
 using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
 using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using MediaBrowser.Model.Querying;
+using Jellyfin.Data.Enums;
 
 namespace Jellyfin.Plugin.Paperboy.Emails.EMAIL;
 

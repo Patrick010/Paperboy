@@ -16,6 +16,13 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
     /// </summary>
     public class EmailNewsletterTask : IScheduledTask
     {
+        private readonly ILibraryManager _libraryManager;
+
+        public EmailNewsletterTask(ILibraryManager libraryManager)
+        {
+            _libraryManager = libraryManager;
+        }
+
         /// <inheritdoc />
         public string Name => "Email Paperboy";
 
@@ -47,7 +54,7 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
             cancellationToken.ThrowIfCancellationRequested();
             progress.Report(0);
 
-            Smtp mySmtp = new Smtp();
+            Smtp mySmtp = new Smtp(_libraryManager);
             mySmtp.SendEmail();
             progress.Report(100);
             return Task.CompletedTask;
