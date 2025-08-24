@@ -2,6 +2,43 @@
 
 ---
 
+## ACT-014: Migrate to MailKit Email Library
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To replace the obsolete `System.Net.Mail` library with the modern, recommended `MailKit` library for sending emails.
+
+### Outcome
+- Added the `MailKit` NuGet package to the project.
+- Refactored `Smtp.cs` to use `MailKit.Net.Smtp.SmtpClient` and `MimeKit.MimeMessage`.
+- This resolves potential issues with the deprecated library and improves long-term maintainability.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy/Emails/smtp.cs`
+
+---
+
+## ACT-013: Fix Plugin Packaging Script
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To resolve runtime `FileNotFoundException` errors by ensuring all required dependencies are included in the final plugin package.
+
+### Outcome
+- Updated the `BuildScripts/package.sh` script to use the `dotnet publish` command.
+- The new script now correctly gathers the main plugin DLL and all of its dependencies (like `MailKit.dll` and `MimeKit.dll`) into the final zip archive.
+
+### Related Documents
+- `BuildScripts/package.sh`
+
+---
+
 ## ACT-012: Project Documentation Update
 
 **Date:** 2025-08-23

@@ -27,3 +27,23 @@ To execute on Phase 2 of the project's execution plan by refactoring the core lo
 - `tests/`
 - `Jellyfin.Plugin.Paperboy/Services/`
 - `Jellyfin.Plugin.Paperboy/Exceptions/`
+
+---
+
+## SES-003: Finalization and Modernization
+
+**Date:** 2025-08-23
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To address final user feedback regarding build processes and obsolete libraries.
+
+### Outcome
+*   **Email Library Modernized:** Replaced the obsolete `System.Net.Mail` library with the modern and recommended `MailKit` library.
+*   **Build Process Corrected:** Investigated and fixed a runtime dependency issue by correcting the plugin packaging script (`package.sh`) to use `dotnet publish` and correctly bundle all necessary DLLs.
+*   **Documentation Updated:** Updated all design documents and logs to reflect these final changes.
+
+### Related Documents
+- `BuildScripts/package.sh`
+- `Jellyfin.Plugin.Paperboy/Emails/smtp.cs`

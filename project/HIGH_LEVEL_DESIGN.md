@@ -19,7 +19,7 @@ The project aims to:
 4. **Scanner (`Scraper.cs`)**: An orchestrator class that uses other services to scan the Jellyfin library for new media items.
 5. **Persistence Services (`DataPersistenceService.cs`, `NewsletterDataService.cs`)**: A set of services responsible for all database interactions. `DataPersistenceService` handles low-level saving and checking of items, while `NewsletterDataService` handles higher-level queries for generating the newsletter.
 6. **Email Generation (`HtmlService.cs`)**: A service responsible for constructing the HTML for the email using user-provided templates and data from the persistence services.
-7. **Email Sending (`Smtp.cs`)**: An API controller that orchestrates the email generation and sending process.
+7. **Email Sending (`Smtp.cs`)**: An API controller that orchestrates the email generation and sending process. It uses the modern `MailKit` library to handle SMTP communication, replacing the obsolete `System.Net.Mail`.
 
 **Data Flow Example (Email Generation):**
 1. `EmailNewsletterTask` runs on its schedule.
@@ -40,7 +40,9 @@ The project aims to:
 The project will adopt a "living documentation" approach, where documentation is updated in lock-step with code changes to ensure accuracy.
 
 ## 6. Deployment Model
-- The plugin is deployed as a DLL file into the Jellyfin plugins directory.
+- The plugin is packaged using the `dotnet publish` command, which bundles the main DLL with all its dependencies (e.g., `MailKit.dll`, `MimeKit.dll`).
+- The `BuildScripts/package.sh` script automates this process, creating a zip file in the `RELEASES/` directory.
+- The entire contents of the `publish` directory (or the unzipped file) must be deployed to the Jellyfin plugins directory to ensure all dependencies are available at runtime.
 - It is configured through the Jellyfin web UI.
 
 ## 7. Risks & Mitigations
