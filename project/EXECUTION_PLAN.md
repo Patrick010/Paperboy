@@ -24,9 +24,9 @@ This document provides a detailed breakdown of the tasks required to fulfill the
 
 ## Phase 3: Feature Enhancements
 **Goal:** Implement new features based on the `FUTURE_ENHANCEMENTS.md` document.
-**Status:** ❌ Not Started
+**Status:** 🟡 In Progress
 **Steps:**
-- [ ] Add support for alternative image hosting services.
+- [x] Add support for alternative image hosting services.
 - [ ] Add pre-configured settings for popular email providers.
 - [ ] Improve the UI/UX of the plugin configuration page.
 - [ ] Optimize database queries for large libraries.

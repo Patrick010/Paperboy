@@ -40,7 +40,7 @@ The project aims to:
 ## 4. Non-Functional Requirements
 - **Test Coverage**: Increase unit test coverage to >80%.
 - **Performance**: Ensure library scanning does not significantly impact Jellyfin server performance.
-- **Security**: Securely handle user credentials (SMTP password, Imgur API key).
+- **Security**: Securely handle user credentials (SMTP password).
 - **Extensibility**: The architecture should allow for adding new image hosting providers or email services in the future.
 
 ## 5. Documentation Governance

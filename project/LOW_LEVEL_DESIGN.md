@@ -40,21 +40,23 @@ These services handle all interactions with the SQLite database.
 ### 2.3. Other Core Components
 
 *   **`Scraper.cs`**: Orchestrates the library scanning process. It uses the `DataPersistenceService` and `PosterImageHandler` to find new items, get their metadata, and save them to the database.
-*   **`PosterImageHandler.cs`**: Handles the logic for creating image URLs. It supports uploading to an external service (Imgur) or generating a URL for the internal Image Proxy service.
+*   **`PosterImageHandler.cs`**: Handles the logic for creating the relative URL for the internal Image Proxy service.
 
 ### 2.4. Image Proxy Service
 
 *   **`ImageProxyController.cs`**
-    *   **Purpose:** To provide a secure, self-hosted way to serve Jellyfin images to unauthenticated clients (e.g., email clients), removing the need for external image hosting services.
+    *   **Purpose:** To provide a secure, self-hosted way to serve Jellyfin images to unauthenticated clients (e.g., email clients).
     *   **Endpoint:** `GET /Paperboy/Image`
     *   **Parameters:** `id` (string, required) - The `ItemID` of the image to be served.
     *   **Logic:**
         1.  Receives a request with an `ItemID`.
-        2.  Uses the Jellyfin `ILibraryManager` to find the `BaseItem` associated with the `ItemID`.
-        3.  Gets the path to the primary image for that item.
-        4.  Reads the image file from disk.
-        5.  Streams the file back to the client with the appropriate `Content-Type` header (e.g., `image/jpeg`).
-    *   **Security:** This endpoint is public and does not require authentication. However, it only exposes images via their non-guessable `ItemID` (a GUID), which prevents casual browsing of the user's library. This is considered a safe trade-off for the convenience of self-hosted images.
+        2.  Uses the `IItemImageResolver` service to get the path to the primary image for that item.
+        3.  Reads the image file from disk and streams it back to the client with the appropriate `Content-Type` header.
+    *   **Security:** This endpoint is public and does not require authentication. It only exposes images via their non-guessable `ItemID` (a GUID), which prevents casual browsing of the user's library.
+
+*   **`IItemImageResolver.cs` / `ItemImageResolver.cs`**
+    *   **Purpose:** To abstract the logic of retrieving an image path from a Jellyfin `BaseItem`. This decouples the `ImageProxyController` from the Jellyfin `ILibraryManager` and improves testability.
+    *   **`GetPrimaryImagePath(Guid itemId)`**: Returns the path to the primary image for a given `ItemID`, or `null` if not found.
 
 ---
 
