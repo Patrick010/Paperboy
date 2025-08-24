@@ -89,30 +89,12 @@
                     </div>
                     <br>
 
-                    <!-- Scraper configuration Details -->
-                    <div id="HiddenDetails" name="ScraperConfig" class="DropdownSection">
-                        <details>
-                            <summary>Scraper Config</summary><br>
-                            <div class="selectContainer">
-                                <label class="selectLabel" for="HostingSelector">Poster Hosting Type:</label>
-                                <select is="emby-select" id="HostingSelector" name="HostingSelector" class="emby-select-withcolor emby-select">
-                                    <option value="PaperboyProxy">Paperboy Proxy (Default)</option>
-                                    <option value="JfHosting">Local JF Hosting</option>
-                                </select>
-                            </div>
-                            <hr>
-                            <div id="JfHosting" name="options" style="display:none">
-                                <div class="inputContainer" id="LocalHostname">
-                                    <label class="inputLabel inputLabelUnfocused" for="ApiKey">Hostname:</label>
-                                    <input id="Hostname" name="Hostname" type="text" is="emby-input" />
-                                    <div class="fieldDescription">
-                                        Hostname for your JF server that is accessible from outside your network. Ensure to include http[s]:// and port number (if applicable). <b>DO NOT include a trailing slash '/'</b>. 
-                                        <br><br>
-                                        I.e: https://myServerDNSName.com:8096
-                                    </div>
-                                </div>
-                            </div>
-                        </details>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="Hostname">Jellyfin Hostname:</label>
+                        <input id="Hostname" name="Hostname" type="text" is="emby-input" />
+                        <div class="fieldDescription">
+                            The public-facing URL for your Jellyfin server (e.g., https://jellyfin.example.com). This is required for the self-hosted image proxy to work.
+                        </div>
                     </div>
 
                     <br>
@@ -176,19 +158,6 @@
                 pluginUniqueId: '60f478ab-2dd6-4ea0-af10-04d033f75979'
             };
 
-            function hideScraperConfig() {
-                let options = document.getElementsByName("options");
-                options.forEach((option) => {
-                    option.style.display = 'none';
-                });
-            }
-
-            function showScraperConfig(id) {
-                if (id === 'JfHosting' || id === 'PaperboyProxy') {
-                    document.getElementById('JfHosting').style.display = 'block';
-                }
-            }
-            
             function saveConfig() {
                 //console.log("test");
                 ApiClient.getPluginConfiguration(PaperboyConfig.pluginUniqueId).then(function (config) {
@@ -208,10 +177,7 @@
                     //librariesEnabled
                     config.SeriesEnabled = document.querySelector('#SeriesEnabled').checked;
                     config.MoviesEnabled = document.querySelector('#MoviesEnabled').checked;
-                    //scraperConfig
-                    //hosting options
-                    config.PHType = document.querySelector('#HostingSelector').value;
-                    config.ApiKey = document.querySelector('#ApiKey').value;
+                    //hostname
                     config.Hostname = document.querySelector('#Hostname').value;
 
                     ApiClient.updatePluginConfiguration(PaperboyConfig.pluginUniqueId, config).then(function (result) {
@@ -241,12 +207,7 @@
                     //librariesEnabled
                     document.querySelector('#SeriesEnabled').checked = config.SeriesEnabled;
                     document.querySelector('#MoviesEnabled').checked = config.MoviesEnabled;
-                    //scraperConfig
-                    //hosting options
-                    document.querySelector('#HostingSelector').value = config.PHType;
-                    hideScraperConfig();
-                    showScraperConfig(config.PHType);
-                    document.querySelector('#ApiKey').value = config.ApiKey;
+                    //hostname
                     document.querySelector('#Hostname').value = config.Hostname;
 
                     Dashboard.hideLoadingMsg();
@@ -288,12 +249,6 @@
                 e.preventDefault();
                 alert("Test email sent!");
                 return false;
-            });
-
-            document.querySelector('#HostingSelector')
-                .addEventListener('change', function() {
-                hideScraperConfig();
-                showScraperConfig(this.value);
             });
 
         </script>

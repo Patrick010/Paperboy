@@ -40,16 +40,6 @@ public class PosterImageHandler
 
     public string FetchImagePoster(JsonFileObj item)
     {
-        // Check which config option for posters are selected
-        _logger.Debug($"HOSTING TYPE: {_config.PHType}");
-        switch (_config.PHType)
-        {
-            case "JfHosting":
-                return $"{_config.Hostname}/Items/{item.ItemID}/Images/Primary";
-            case "PaperboyProxy":
-                return $"/Paperboy/Image?id={item.ItemID}";
-            default:
-                return "Something Went Wrong";
-        }
+        return $"/Paperboy/Image?id={item.ItemID}";
     }
 }

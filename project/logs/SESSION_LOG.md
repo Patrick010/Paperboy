@@ -2,6 +2,28 @@
 
 ---
 
+## SES-006: Final Simplification and Bug Fixes
+
+**Date:** 2025-08-24
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To address the final round of user feedback by simplifying the configuration and fixing all remaining bugs.
+
+### Outcome
+- Simplified the configuration page by removing the "Scraper Config" section and the "Poster Hosting Type" dropdown.
+- Removed all code related to the Imgur integration.
+- Fixed a javascript bug that was causing the configuration page to hang.
+- Ensured all tests are passing after the final changes.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy/Configuration/configPage.html`
+- `Jellyfin.Plugin.Paperboy/Scanner/PosterImageHandler.cs`
+- `Jellyfin.Plugin.Paperboy/Configuration/PluginConfiguration.cs`
+
+---
+
 ## SES-005: Implement Self-Hosted Image Proxy
 
 **Date:** 2025-08-24

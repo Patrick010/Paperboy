@@ -53,7 +53,6 @@ public class PluginConfiguration : BasePluginConfiguration
         SeriesEnabled = true;
 
         // poster hosting
-        PHType = "PaperboyProxy";
         Hostname = string.Empty;
     }
 
@@ -116,11 +115,6 @@ public class PluginConfiguration : BasePluginConfiguration
     // -----------------------------------
 
     // Scraper Config
-
-    /// <summary>
-    /// Gets or sets a value indicating hosting type.
-    /// </summary>
-    public string PHType { get; set; }
 
     /// <summary>
     /// Gets or sets a value for JF hostname accessible outside of network.

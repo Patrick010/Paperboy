@@ -13,6 +13,7 @@ This work session has concluded with the completion of Phase 2 of the execution 
 *   **Error Handling Improved:** A custom exception hierarchy was implemented to provide more specific and traceable error handling.
 *   **Documentation Aligned:** All project design documents (HLD, LLD, Traceability Matrix, Changelog, Activity Log) and logs have been updated to be in full alignment with the current state of the codebase, per project standards.
 *   **Self-Hosted Image Proxy:** Implemented a new feature that allows the plugin to serve images directly from the Jellyfin server, removing the need for external image hosting services.
+*   **Configuration Simplified:** Removed the confusing "Scraper Config" section and the Imgur integration, resulting in a much simpler and more user-friendly configuration experience.
 
 ## 2. Known Issues & Blockers
 

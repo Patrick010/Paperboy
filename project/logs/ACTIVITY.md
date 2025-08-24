@@ -2,6 +2,28 @@
 
 ---
 
+## ACT-018: Simplify Configuration and Remove Imgur
+
+**Date:** 2025-08-24
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To simplify the plugin's configuration and remove the now-redundant Imgur integration.
+
+### Outcome
+- Removed the "Scraper Config" section from the configuration page, leaving only a single "Hostname" field for the Image Proxy.
+- Fixed a javascript bug that was causing the configuration page to hang.
+- Removed all Imgur-related code from the C# files and tests.
+- The plugin is now simpler, more robust, and easier to configure.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy/Configuration/configPage.html`
+- `Jellyfin.Plugin.Paperboy/Scanner/PosterImageHandler.cs`
+- `Jellyfin.Plugin.Paperboy/Configuration/PluginConfiguration.cs`
+
+---
+
 ## ACT-017: Final Fixes for Image Proxy and Test Mail
 
 **Date:** 2025-08-24
