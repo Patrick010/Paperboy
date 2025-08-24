@@ -49,6 +49,7 @@ public class PluginConfiguration : BasePluginConfiguration
         // default newsletter paths
         PaperboyFileName = string.Empty;
         PaperboyDir = string.Empty;
+        DbFileName = "paperboy.db";
 
         // default libraries
         MoviesEnabled = true;
@@ -186,6 +187,11 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets a string setting.
     /// </summary>
     public string PaperboyDir { get; set; }
+
+    /// <summary>
+    /// Gets or sets the database file name.
+    /// </summary>
+    public string DbFileName { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether Series should be scanned.

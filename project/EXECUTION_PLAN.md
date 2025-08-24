@@ -15,12 +15,12 @@ This document provides a detailed breakdown of the tasks required to fulfill the
 
 ## Phase 2: Core Logic Hardening & Testing
 **Goal:** Improve the robustness of the core plugin logic and increase test coverage.
-**Status:** 🟡 In Progress
+**Status:** ✅ Done
 **Steps:**
-- [ ] Refactor `Scraper.cs` and `HTMLBuilder.cs` into smaller, more focused classes.
-- [ ] Improve error handling with more specific, typed exceptions.
-- [ ] Add comprehensive unit and integration tests for all core components.
-- [ ] Address the `dotnet` dependency issue to enable CI/CD.
+- [x] Refactor `Scraper.cs` and `HTMLBuilder.cs` into smaller, more focused classes.
+- [x] Improve error handling with more specific, typed exceptions.
+- [x] Add comprehensive unit and integration tests for all core components.
+- [x] Address the `dotnet` dependency issue to enable CI/CD.
 
 ## Phase 3: Feature Enhancements
 **Goal:** Implement new features based on the `FUTURE_ENHANCEMENTS.md` document.

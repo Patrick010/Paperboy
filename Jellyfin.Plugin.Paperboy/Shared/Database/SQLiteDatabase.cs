@@ -30,7 +30,7 @@ public class SQLiteDatabase
             raw.sqlite3_enable_shared_cache(1);
 
             ThreadSafeMode = raw.sqlite3_threadsafe();
-            _dbFilePath = Path.Combine(config.DataPath, "Paperboy.db");
+            _dbFilePath = Path.Combine(config.DataPath, config.DbFileName);
             _dbLockPath = _dbFilePath + ".lock";
         }
 
@@ -150,14 +150,12 @@ public class SQLiteDatabase
             if (File.Exists(_dbLockPath)) // Database is locked
             {
                 _logger.Debug("Closing Database: " + _dbFilePath);
-                // _db.Close();
+                _db?.Dispose();
                 File.Delete(_dbLockPath);
-                // _logger.Debug("TYPE: " + conn.GetType());
-                // writeLock = true;
             }
             else
             {
-                _logger.Debug("Database lock file does not exist. Database is not use: " + _dbLockPath);
+                _logger.Debug("Database lock file does not exist. Database is not in use: " + _dbLockPath);
             }
         }
     }

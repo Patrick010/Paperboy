@@ -1,3 +1,12 @@
+# 0.7.0.0
+- Major architectural refactoring to improve maintainability and testability.
+- Replaced monolithic classes (`Scraper`, `HTMLBuilder`) with smaller, single-responsibility services (`DataPersistenceService`, `NewsletterDataService`, `HtmlService`).
+- Implemented dependency injection throughout the application to support unit testing.
+- Added a comprehensive unit test suite for all core services.
+- Replaced the obsolete `System.Net.Mail` library with `MailKit` for sending emails.
+- Improved error handling with specific, custom exceptions.
+- Fixed various bugs related to database operations, test isolation, and plugin packaging.
+
 # 0.6.4.0
 - Minor bug fix
 

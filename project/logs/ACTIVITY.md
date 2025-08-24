@@ -2,6 +2,33 @@
 
 ---
 
+## ACT-015: Core Logic Refactoring and Unit Testing
+
+**Date:** 2025-08-24
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To improve the robustness of the core plugin logic and increase test coverage, as per Phase 2 of the execution plan.
+
+### Outcome
+- Refactored the monolithic `Scraper.cs` and `HTMLBuilder.cs` classes into smaller, single-responsibility services (`DataPersistenceService`, `NewsletterDataService`, `HtmlService`).
+- Implemented dependency injection throughout the application to support unit testing.
+- Added a comprehensive unit test suite for `HtmlService`, `DataPersistenceService`, and `NewsletterDataService`. All tests are passing.
+- Improved error handling with specific, custom exceptions (`DatabaseException`, `ScraperException`).
+- Fixed various bugs related to database operations, test isolation, and plugin packaging.
+- Updated all relevant project documentation, including the HLD, LLD, Traceability Matrix, and Changelog.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy/Services/`
+- `tests/`
+- `project/HIGH_LEVEL_DESIGN.md`
+- `project/LOW_LEVEL_DESIGN.md`
+- `project/TRACEABILITY_MATRIX.md`
+- `CHANGELOG.md`
+
+---
+
 ## ACT-014: Migrate to MailKit Email Library
 
 **Date:** 2025-08-23
