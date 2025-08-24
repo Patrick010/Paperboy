@@ -11,41 +11,32 @@ This document is not a detailed task tracker. For a log of completed work, see [
 
 ---
 
-## 2. Phase 1: Foundational Setup & Rebranding
+## 2. Phase 1: Core Platform Stability & Security (Done)
 
-This phase focused on establishing a clean, rebranded project skeleton and configuring basic tooling.
+This phase focused on refactoring the core architecture, resolving critical regressions, and hardening the platform's security and observability features.
 
--   **Project Renaming:** Rename project files and namespaces from "Newsletters" to "Paperboy".
--   **Documentation Update:** Update all documentation and configuration files with new names and URLs.
--   **Build Script Simplification:** Simplify build scripts for the current execution environment.
-
----
-
-## 3. Phase 2: Core Logic Hardening & Testing
-
-This phase focused on improving the robustness of the core plugin logic and increasing test coverage.
-
--   **Core Logic Refactoring:** Refactor `Scraper.cs` and `HTMLBuilder.cs` into smaller, more focused classes.
--   **Error Handling Improvement:** Improve error handling with more specific, typed exceptions.
--   **Test Coverage Expansion:** Add comprehensive unit tests for all core components.
--   **Dependency Issue Resolution:** Address the `dotnet` dependency issue to enable CI/CD.
+-   **Core Logic Refactoring:** (Done)
+-   **Modernize Email Library:** (Done)
+-   **Improved Error Handling:** (Done)
+-   **Expanded Test Coverage:** (Done)
+-   **Comprehensive Documentation Overhaul:** (Done)
 
 ---
 
-## 4. Phase 3: Feature Enhancements
+## 3. Phase 2: Feature Enhancements (In Progress)
 
-This next major phase of work focuses on implementing new features.
+This next major phase of work focuses on making the platform truly extensible, allowing the community or other teams to build and share new functionality.
 
--   **Self-Hosted Image Proxy:** Implement a self-hosted image proxy to remove the dependency on external image hosting services.
--   **Email Provider Presets:** Add pre-configured settings for popular email providers.
--   **UI/UX Improvements:** Improve the UI/UX of the plugin configuration page.
--   **Performance Optimizations:** Optimize database queries for large libraries.
+-   **Alternative Image Hosting:** (Done)
+-   **Email Provider Presets:** (To Do)
+-   **UI/UX Improvements:** (To Do)
+-   **Performance Optimizations:** (To Do)
 
 ---
 
-## 5. Future Vision
+## 4. Future Vision
 
 Beyond the next major phase, development will focus on expanding the core feature set and improving the user experience.
 
--   **Advanced API Governance:** Introduce rate limiting, usage quotas, and more sophisticated security controls.
--   **Enhanced User Interface:** Develop a more feature-rich web UI for managing all aspects of the platform.
+-   **Advanced API Governance:** (To Do)
+-   **Enhanced User Interface:** (To Do)

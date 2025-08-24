@@ -23,7 +23,7 @@ This document provides a detailed breakdown of the tasks required to fulfill the
 - [x] Address the `dotnet` dependency issue to enable CI/CD.
 
 ## Phase 3: Feature Enhancements
-**Goal:** Implement new features based on the `FUTURE_ENHANCEMENTS.md` document.
+**Goal:** Implement new features based on the `ROADMAP.md` document.
 **Status:** 🟡 In Progress
 **Steps:**
 - [x] Add support for alternative image hosting services.
