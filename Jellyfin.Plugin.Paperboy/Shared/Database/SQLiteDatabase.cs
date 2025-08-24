@@ -167,4 +167,14 @@ public class SQLiteDatabase
                 _logger.Debug("Database lock file does not exist. Database is not in use: " + _dbLockPath);
             }
         }
+
+        public void DeleteDatabase()
+        {
+            CloseConnection();
+            if (File.Exists(_dbFilePath))
+            {
+                _logger.Info("Deleting database file.");
+                File.Delete(_dbFilePath);
+            }
+        }
     }

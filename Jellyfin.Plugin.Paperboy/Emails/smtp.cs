@@ -37,6 +37,7 @@ public class Smtp : ControllerBase
     private readonly HtmlService _htmlService;
     private readonly ILibraryManager _libraryManager;
     private readonly PosterImageHandler _imageHandler;
+    private readonly DataPersistenceService _persistenceService;
 
     public Smtp(ILibraryManager libraryManager)
     {
@@ -44,6 +45,7 @@ public class Smtp : ControllerBase
         _logger = new Logger(_config);
         var db = new Jellyfin.Plugin.Paperboy.Shared.DATA.SQLiteDatabase(_config, _logger);
         var jsonHelper = new Jellyfin.Plugin.Paperboy.Scripts.ENTITIES.JsonFileObj();
+        _persistenceService = new DataPersistenceService(db, _logger);
         _newsletterDataService = new NewsletterDataService(db, _logger, jsonHelper);
         _htmlService = new HtmlService(_newsletterDataService, _config, _logger);
         _libraryManager = libraryManager;
@@ -116,6 +118,20 @@ public class Smtp : ControllerBase
         catch (Exception e)
         {
             _logger.Error($"An unexpected error occurred while sending test email: {e}");
+        }
+    }
+
+    [HttpPost("ResetDatabase")]
+    public void ResetDatabase()
+    {
+        try
+        {
+            _logger.Info("Resetting database.");
+            _persistenceService.ResetDatabase();
+        }
+        catch (Exception e)
+        {
+            _logger.Error($"An unexpected error occurred while resetting the database: {e}");
         }
     }
 

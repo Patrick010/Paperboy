@@ -132,6 +132,12 @@
                         <button is="emby-button" type="submit" class="raised button-submit block emby-button">
                             <span>Save</span>
                         </button>
+                        <button id="resetDatabaseButton" is="emby-button" type="button" class="raised block emby-button">
+                            <span>Reset Database</span>
+                        </button>
+                        <div class="fieldDescription">
+                            Warning: This will delete all scan history and the plugin will rescan your entire library.
+                        </div>
                     </div>
                 </form>
             </div>
@@ -249,6 +255,17 @@
                 e.preventDefault();
                 alert("Test email sent!");
                 return false;
+            });
+
+            document.querySelector('#resetDatabaseButton')
+                .addEventListener('click', function(e) {
+                if (confirm("Are you sure you want to reset the database? This will delete all scan history.")) {
+                    Dashboard.showLoadingMsg();
+                    let url = ApiClient.getUrl('Smtp/ResetDatabase');
+                    ApiClient.ajax({ type: 'POST', url });
+                    Dashboard.hideLoadingMsg();
+                    alert("Database has been reset.");
+                }
             });
 
         </script>

@@ -43,6 +43,18 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
+        public void ResetDatabase()
+        {
+            try
+            {
+                _db.DeleteDatabase();
+            }
+            catch (Exception e)
+            {
+                throw new DatabaseException("Failed to reset database.", e);
+            }
+        }
+
         public bool IsInDatabase(string tableName, string fileName)
         {
             try

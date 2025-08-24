@@ -11,6 +11,9 @@ using Jellyfin.Plugin.Paperboy.Services;
 
 namespace Jellyfin.Plugin.Paperboy.Controllers
 {
+    /// <summary>
+    /// Controller for the image proxy.
+    /// </summary>
     [ApiController]
     [Route("Paperboy/Image")]
     public class ImageProxyController : ControllerBase
@@ -19,6 +22,11 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
         private readonly ILogger<ImageProxyController> _logger;
         private readonly FileExtensionContentTypeProvider _contentTypeProvider;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ImageProxyController"/> class.
+        /// </summary>
+        /// <param name="imageResolver">Instance of the <see cref="IItemImageResolver"/> interface.</param>
+        /// <param name="logger">Instance of the <see cref="ILogger"/> interface.</param>
         public ImageProxyController(IItemImageResolver imageResolver, ILogger<ImageProxyController> logger)
         {
             _imageResolver = imageResolver;
@@ -26,6 +34,11 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
             _contentTypeProvider = new FileExtensionContentTypeProvider();
         }
 
+        /// <summary>
+        /// Gets an image from the library.
+        /// </summary>
+        /// <param name="id">The id of the item to get the image for.</param>
+        /// <returns>An <see cref="ActionResult"/> with the image stream.</returns>
         [HttpGet]
         [ProducesResponseType(200)]
         [ProducesResponseType(404)]
