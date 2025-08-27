@@ -40,13 +40,6 @@ public class PosterImageHandler
 
     public string FetchImagePoster(JsonFileObj item)
     {
-        if (string.IsNullOrWhiteSpace(_config.Hostname))
-        {
-            _logger.Warn("Hostname is not configured. Cannot generate absolute URL for image proxy.");
-            return string.Empty;
-        }
-
-        var hostname = _config.Hostname.TrimEnd('/');
-        return $"{hostname}/Paperboy/Image?id={item.ItemID}";
+        return $"/Paperboy/Image?id={item.ItemID}";
     }
 }
