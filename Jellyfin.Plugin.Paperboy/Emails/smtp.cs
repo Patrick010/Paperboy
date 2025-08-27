@@ -1,24 +1,25 @@
 #pragma warning disable 1591
 using System;
 using System.Globalization;
-using System.Linq;
 using System.Text.RegularExpressions;
-using Jellyfin.Data.Enums;
 using Jellyfin.Plugin.Paperboy.Configuration;
+using Jellyfin.Plugin.Paperboy.Emails;
 using Jellyfin.Plugin.Paperboy.Exceptions;
 using Jellyfin.Plugin.Paperboy.LOGGER;
-using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
-using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
-using MailKit.Net.Smtp;
-using MailKit.Security;
 using MediaBrowser.Common.Api;
-using MediaBrowser.Controller.Entities;
-using MediaBrowser.Controller.Library;
-using MediaBrowser.Model.Querying;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MimeKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using MediaBrowser.Controller.Library;
+using System.Linq;
+using MediaBrowser.Controller.Entities;
+using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
+using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using MediaBrowser.Model.Querying;
+using Jellyfin.Data.Enums;
 
 namespace Jellyfin.Plugin.Paperboy.Emails.EMAIL;
 
@@ -58,11 +59,11 @@ public class Smtp : ControllerBase
         {
             _logger.Debug("Sending out test mail!");
             var message = new MimeMessage();
-            message.From.Add(new MailboxAddress(string.Empty, _config.FromAddr));
+            message.From.Add(new MailboxAddress("", _config.FromAddr));
 
             foreach (string email in _config.ToAddr.Split(','))
             {
-                message.Bcc.Add(new MailboxAddress(string.Empty, email.Trim()));
+                message.Bcc.Add(new MailboxAddress("", email.Trim()));
             }
 
             message.Subject = "Jellyfin Paperboy - Test";
@@ -83,10 +84,19 @@ public class Smtp : ControllerBase
                     PosterPath = mostRecentItem.PrimaryImagePath
                 };
                 var imageUrl = _imageHandler.FetchImagePoster(item);
+                string fullImageUrl;
+                if (imageUrl.StartsWith("/"))
+                {
+                    fullImageUrl = $"{_config.Hostname}{imageUrl}";
+                }
+                else
+                {
+                    fullImageUrl = imageUrl;
+                }
 
                 message.Body = new TextPart("html")
                 {
-                    Text = $"<h1>Success!</h1><p>You have properly configured your email notification settings.</p><p>Here is an image from your library to test the Image Proxy:</p><img src=\"{imageUrl}\" />"
+                    Text = $"<h1>Success!</h1><p>You have properly configured your email notification settings.</p><p>Here is an image from your library to test the Image Proxy:</p><img src=\"{fullImageUrl}\" />"
                 };
             }
             else
@@ -140,11 +150,11 @@ public class Smtp : ControllerBase
                 finalBody = finalBody.Replace("{Date}", currDate, StringComparison.Ordinal);
 
                 var message = new MimeMessage();
-                message.From.Add(new MailboxAddress(string.Empty, _config.FromAddr));
+                message.From.Add(new MailboxAddress("", _config.FromAddr));
 
                 foreach (string email in _config.ToAddr.Split(','))
                 {
-                    message.Bcc.Add(new MailboxAddress(string.Empty, email.Trim()));
+                    message.Bcc.Add(new MailboxAddress("", email.Trim()));
                 }
 
                 message.Subject = _config.Subject;

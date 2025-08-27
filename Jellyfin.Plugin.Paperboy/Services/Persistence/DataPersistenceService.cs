@@ -2,34 +2,23 @@ using System;
 using System.Globalization;
 using Jellyfin.Plugin.Paperboy.Exceptions;
 using Jellyfin.Plugin.Paperboy.LOGGER;
+using SQLitePCL;
 using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 using Jellyfin.Plugin.Paperboy.Shared.DATA;
-using SQLitePCL;
 
 namespace Jellyfin.Plugin.Paperboy.Services.Persistence
 {
-    /// <summary>
-    /// A service for persisting and retrieving data from the database.
-    /// </summary>
     public class DataPersistenceService
     {
         private readonly SQLiteDatabase _db;
         private readonly Logger _logger;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DataPersistenceService"/> class.
-        /// </summary>
-        /// <param name="db">The SQLite database.</param>
-        /// <param name="logger">The logger.</param>
         public DataPersistenceService(SQLiteDatabase db, Logger logger)
         {
             _db = db;
             _logger = logger;
         }
 
-        /// <summary>
-        /// Opens the database connection.
-        /// </summary>
         public void OpenConnection()
         {
             try
@@ -42,9 +31,6 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
-        /// <summary>
-        /// Closes the database connection.
-        /// </summary>
         public void CloseConnection()
         {
             try
@@ -57,9 +43,6 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
-        /// <summary>
-        /// Resets the database by deleting and recreating it.
-        /// </summary>
         public void ResetDatabase()
         {
             try
@@ -72,12 +55,6 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
-        /// <summary>
-        /// Checks if a file is already in the specified database table.
-        /// </summary>
-        /// <param name="tableName">The name of the table.</param>
-        /// <param name="fileName">The name of the file.</param>
-        /// <returns><c>true</c> if the file is in the database; otherwise, <c>false</c>.</returns>
         public bool IsInDatabase(string tableName, string fileName)
         {
             try
@@ -91,7 +68,6 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
                         return true;
                     }
                 }
-
                 return false;
             }
             catch (Exception e)
@@ -100,10 +76,6 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
-        /// <summary>
-        /// Saves a media item to the database.
-        /// </summary>
-        /// <param name="item">The item to save.</param>
         public void SaveItem(JsonFileObj item)
         {
             try
@@ -134,9 +106,6 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
-        /// <summary>
-        /// Copies data from the current run table to the main data table.
-        /// </summary>
         public void CopyCurrRunDataToPaperboyData()
         {
             try
@@ -159,12 +128,7 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             return "'" + unsanitizedString.Replace("'", "''", StringComparison.Ordinal) + "'";
         }
 
-        /// <summary>
-        /// Finds an existing image URL for a given title to avoid re-uploading.
-        /// </summary>
-        /// <param name="title">The title to search for.</param>
-        /// <returns>The existing image URL, or null if not found.</returns>
-        public string? FindImageURL(string title)
+        public string FindImageURL(string title)
         {
             try
             {
@@ -184,7 +148,6 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
                         }
                     }
                 }
-
                 return null;
             }
             catch (Exception e)

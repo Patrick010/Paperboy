@@ -119,7 +119,7 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>
     /// Gets or sets a value for JF hostname accessible outside of network.
     /// </summary>
-    public string? Hostname { get; set; }
+    public string Hostname { get; set; }
 
     // -----------------------------------
 

@@ -38,7 +38,7 @@ public class SQLiteDatabase
 
         public void CreateConnection()
         {
-            if (!File.Exists(_dbLockPath)) // Database is not locked
+            if (_db == null && !File.Exists(_dbLockPath)) // Database is not locked
             {
                 _logger.Debug("Opening Database: " + _dbFilePath);
                 _db = SQLite3.Open(_dbFilePath);
@@ -160,6 +160,7 @@ public class SQLiteDatabase
             {
                 _logger.Debug("Closing Database: " + _dbFilePath);
                 _db?.Dispose();
+                _db = null;
                 File.Delete(_dbLockPath);
             }
             else
@@ -171,10 +172,17 @@ public class SQLiteDatabase
         public void DeleteDatabase()
         {
             CloseConnection();
-            if (File.Exists(_dbFilePath))
+            try
             {
-                _logger.Info("Deleting database file.");
-                File.Delete(_dbFilePath);
+                if (File.Exists(_dbFilePath))
+                {
+                    _logger.Info("Deleting database file.");
+                    File.Delete(_dbFilePath);
+                }
+            }
+            catch (IOException e)
+            {
+                _logger.Error($"Error deleting database file: {e.Message}");
             }
         }
     }

@@ -31,7 +31,7 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
         private int _totalLibCount;
         private int _currCount;
 
-        public Scraper(ILibraryManager libraryManager, IProgress<double> passedProgress, PluginConfiguration config, DataPersistenceService persistenceService, Logger logger, CancellationToken cancellationToken)
+        public Scraper(ILibraryManager libraryManager, IProgress<double> passedProgress, CancellationToken cancellationToken, PluginConfiguration config, DataPersistenceService persistenceService, Logger logger)
         {
             _logger = logger;
             _progress = passedProgress;
@@ -118,10 +118,7 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
                 try
                 {
                     var fileObj = ParseItem(item, type);
-                    if (fileObj != null)
-                    {
-                        _persistenceService.SaveItem(fileObj);
-                    }
+                    _persistenceService.SaveItem(fileObj);
                 }
                 catch (ScraperException e)
                 {
@@ -138,7 +135,7 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
             }
         }
 
-        private JsonFileObj? ParseItem(BaseItem item, string type)
+        private JsonFileObj ParseItem(BaseItem item, string type)
         {
             BaseItem episode, season, series;
 
@@ -160,15 +157,15 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
 
             var currFileObj = new JsonFileObj
             {
-                Filename = episode.Path ?? string.Empty,
-                Title = series.Name ?? string.Empty,
+                Filename = episode.Path,
+                Title = series.Name,
                 Type = type,
                 RunTime = (int)((float)(episode.RunTimeTicks ?? 0) / 10000 / 60000),
-                OfficialRating = series.OfficialRating ?? string.Empty,
+                OfficialRating = series.OfficialRating,
                 CommunityRating = series.CommunityRating,
-                SeriesOverview = series.Overview ?? string.Empty,
+                SeriesOverview = series.Overview,
                 ItemID = series.Id.ToString("N"),
-                PosterPath = (series.PrimaryImagePath ?? episode.PrimaryImagePath) ?? string.Empty
+                PosterPath = series.PrimaryImagePath ?? episode.PrimaryImagePath
             };
 
             if (series.PremiereDate.HasValue)
@@ -192,28 +189,21 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
 
             if (!string.IsNullOrEmpty(currFileObj.PosterPath))
             {
-                string? url = GetImageURL(currFileObj);
-                if (url == null)
+                string url = GetImageURL(currFileObj);
+                if (url == "429" || url == "ERR")
                 {
-                    // If we couldn't get a URL (e.g. hostname not configured), just leave it blank.
+                    _logger.Debug("URL is not attainable at this time. Stopping scan.. Will resume during next scan.");
+                    return null; // Or handle error appropriately
                 }
-                else if (url == "429" || url == "ERR")
-                {
-                    _logger.Debug("URL is not attainable at this time. Will resume during next scan.");
-                    return null; // Stop processing this item for now
-                }
-                else
-                {
-                    currFileObj.ImageURL = url;
-                }
+                currFileObj.ImageURL = url;
             }
 
             return NoNull(currFileObj);
         }
 
-        private string? GetImageURL(JsonFileObj currObj)
+        private string GetImageURL(JsonFileObj currObj)
         {
-            string? existingUrl = _persistenceService.FindImageURL(currObj.Title);
+            string existingUrl = _persistenceService.FindImageURL(currObj.Title);
             if (!string.IsNullOrEmpty(existingUrl))
             {
                 return existingUrl;
