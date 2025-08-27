@@ -40,10 +40,11 @@ The development environment has presented two significant, recurring challenges 
 ## 5. Recommended Next Steps (Phase 2)
 The next phase of work is clearly defined in `project/EXECUTION_PLAN.md`. The goals are to refactor the core logic and improve test coverage. I had proposed the following plan, which you can use as a starting point:
 
-1.  **Refactor `Scraper.cs`:** Break this large class into smaller, single-responsibility services (e.g., `JellyfinQueryService`, `ItemParser`, `DataPersistenceService`).
-2.  **Refactor `HTMLBuilder.cs`:** Separate the data retrieval logic from the HTML template processing.
-3.  **Improve Error Handling:** Replace generic `try-catch` blocks with specific, custom exception types.
-4.  **Add Unit Tests:** Create a test project and write unit tests for the new, refactored service classes.
+1.  **Install .NET SDK**
+2.  **Refactor `Scraper.cs`:** Break this large class into smaller, single-responsibility services (e.g., `JellyfinQueryService`, `ItemParser`, `DataPersistenceService`).
+3.  **Refactor `HTMLBuilder.cs`:** Separate the data retrieval logic from the HTML template processing.
+4.  **Improve Error Handling:** Replace generic `try-catch` blocks with specific, custom exception types.
+5.  **Add Unit Tests:** Create a test project and write unit tests for the new, refactored service classes.
 
 ## 6. How to Get Started
 To get up to speed, please follow the instructions in **`project/ONBOARDING.md`**. It provides a recommended reading order for all the key project documents and will give you a complete picture of the project's architecture, status, and processes.
