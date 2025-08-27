@@ -158,10 +158,13 @@ public class Smtp : ControllerBase
                 }
 
                 message.Subject = _config.Subject;
-                message.Body = new TextPart("html")
+                var body = new TextPart("html")
                 {
                     Text = Regex.Replace(finalBody, "{[A-za-z]*}", " ") // Final cleanup
                 };
+                body.ContentTransferEncoding = ContentEncoding.EightBit;
+
+                message.Body = body;
 
                 using (var client = new SmtpClient())
                 {
