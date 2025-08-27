@@ -5,6 +5,7 @@ using Jellyfin.Plugin.Paperboy.Emails;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 using System.Collections.Generic;
+using Jellyfin.Plugin.Paperboy.Shared.DATA;
 
 namespace Jellyfin.Plugin.Paperboy.Tests
 {
@@ -24,8 +25,10 @@ namespace Jellyfin.Plugin.Paperboy.Tests
                 LogDirectoryPath = "logs", // Use a relative path for test environment
                 PaperboyDir = "temp/paperboy"
             };
-            _mockDataService = new Mock<NewsletterDataService>(null, null, null); // Pass nulls as dependencies will be mocked
             _mockLogger = new Mock<Jellyfin.Plugin.Paperboy.LOGGER.Logger>(_config);
+            var mockDb = new Mock<SQLiteDatabase>(_config, _mockLogger.Object);
+            var mockJsonHelper = new Mock<JsonFileObj>();
+            _mockDataService = new Mock<NewsletterDataService>(mockDb.Object, _mockLogger.Object, mockJsonHelper.Object);
         }
 
         [Fact]

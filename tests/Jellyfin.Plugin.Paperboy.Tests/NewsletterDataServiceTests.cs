@@ -98,7 +98,7 @@ namespace Jellyfin.Plugin.Paperboy.Tests
             SeedDatabase(items);
 
             // Act
-            var result = _service.GetNewsletterItems();
+            var result = _service.GetNewsletterItems().ToList();
 
             // Assert
             Assert.Equal(2, result.Count);

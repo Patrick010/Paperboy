@@ -16,7 +16,6 @@ namespace Jellyfin.Plugin.Paperboy.Emails
         private readonly Logger _logger;
         private readonly string _paperboyHTMLFile;
 
-
         public HtmlService(NewsletterDataService newsletterDataService, PluginConfiguration config, Logger logger)
         {
             _logger = logger;
@@ -46,7 +45,10 @@ namespace Jellyfin.Plugin.Paperboy.Emails
 
             foreach (var item in newsletterItems)
             {
-                if (completedTitles.Contains(item.Title)) continue;
+                if (completedTitles.Contains(item.Title))
+                {
+                    continue;
+                }
 
                 var seaEpsHtml = item.Type == "Series" ? _newsletterDataService.GetSeriesSummary(item) : string.Empty;
                 var tmp_entry = _config.Entry;
@@ -76,12 +78,19 @@ namespace Jellyfin.Plugin.Paperboy.Emails
             return finalHtml;
         }
 
-        private string TemplateReplace(string htmlObj, string replaceKey, object replaceValue)
+        private string TemplateReplace(string htmlObj, string replaceKey, object? replaceValue)
         {
-            if (replaceValue is null) return htmlObj;
-            if (replaceKey == "{RunTime}" && (int)replaceValue == 0) return htmlObj;
+            if (replaceValue is null)
+            {
+                return htmlObj;
+            }
 
-            return htmlObj.Replace(replaceKey, replaceValue.ToString(), StringComparison.Ordinal);
+            if (replaceKey == "{RunTime}" && (int)replaceValue == 0)
+            {
+                return htmlObj;
+            }
+
+            return htmlObj.Replace(replaceKey, replaceValue.ToString() ?? string.Empty, StringComparison.Ordinal);
         }
     }
 }

@@ -54,12 +54,20 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
             cancellationToken.ThrowIfCancellationRequested();
             progress.Report(0);
 
-            var config = Plugin.Instance.Configuration;
-            var logger = Plugin.Instance.Logger;
+            var plugin = Plugin.Instance;
+            if (plugin == null)
+            {
+                // This should not happen, but we need to guard against it.
+                // A logger isn't available here if the plugin instance is null.
+                return Task.CompletedTask;
+            }
+
+            var config = plugin.Configuration;
+            var logger = plugin.Logger;
             var db = new Jellyfin.Plugin.Paperboy.Shared.DATA.SQLiteDatabase(config, logger);
             var persistenceService = new Jellyfin.Plugin.Paperboy.Services.Persistence.DataPersistenceService(db, logger);
 
-            Scraper myScraper = new Scraper(_libraryManager, progress, cancellationToken, config, persistenceService, logger);
+            Scraper myScraper = new Scraper(_libraryManager, progress, config, persistenceService, logger, cancellationToken);
             return myScraper.GetSeriesData();
         }
     }

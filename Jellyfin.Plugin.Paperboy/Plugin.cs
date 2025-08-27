@@ -16,7 +16,15 @@ namespace Jellyfin.Plugin.Paperboy;
 /// </summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
+    /// <summary>
+    /// Gets the logger instance for the plugin.
+    /// </summary>
     public Logger Logger { get; private set; }
+
+    /// <summary>
+    /// Gets the current plugin instance.
+    /// </summary>
+    public static Plugin? Instance { get; private set; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Plugin"/> class.
@@ -28,24 +36,18 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     {
         Instance = this;
 
-        void SetConfigPaths(IApplicationPaths dataPaths)
-        {
-            // custom code
-            // IApplication Paths
-            PluginConfiguration config = Plugin.Instance!.Configuration;
-            config.DataPath = dataPaths.DataPath;
-            config.TempDirectory = dataPaths.TempDirectory;
-            config.PluginsPath = dataPaths.PluginsPath;
-            config.ProgramDataPath = dataPaths.ProgramDataPath;
-            config.ProgramSystemPath = dataPaths.ProgramSystemPath;
-            config.SystemConfigurationFilePath = dataPaths.SystemConfigurationFilePath;
-            config.LogDirectoryPath = dataPaths.LogDirectoryPath;
+        // Set paths from the application host.
+        Configuration.DataPath = applicationPaths.DataPath;
+        Configuration.TempDirectory = applicationPaths.TempDirectory;
+        Configuration.PluginsPath = applicationPaths.PluginsPath;
+        Configuration.ProgramDataPath = applicationPaths.ProgramDataPath;
+        Configuration.ProgramSystemPath = applicationPaths.ProgramSystemPath;
+        Configuration.SystemConfigurationFilePath = applicationPaths.SystemConfigurationFilePath;
+        Configuration.LogDirectoryPath = applicationPaths.LogDirectoryPath;
 
-            // Custom Paths
-            config.PaperboyDir = $"{config.TempDirectory}/Paperboy/";
-        }
+        // Custom Paths
+        Configuration.PaperboyDir = $"{Configuration.TempDirectory}/Paperboy/";
 
-        SetConfigPaths(applicationPaths);
         Logger = new Logger(this.Configuration);
     }
 
@@ -54,11 +56,6 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     /// <inheritdoc />
     public override Guid Id => Guid.Parse("60f478ab-2dd6-4ea0-af10-04d033f75979");
-
-    /// <summary>
-    /// Gets the current plugin instance.
-    /// </summary>
-    public static Plugin? Instance { get; private set; }
 
     /// <inheritdoc />
     public IEnumerable<PluginPageInfo> GetPages()

@@ -1,13 +1,13 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using Jellyfin.Plugin.Paperboy.Services;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.IO;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using MediaBrowser.Model.Entities;
 using Microsoft.AspNetCore.StaticFiles;
-using Jellyfin.Plugin.Paperboy.Services;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Controllers
 {
@@ -42,7 +42,8 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
         [HttpGet]
         [ProducesResponseType(200)]
         [ProducesResponseType(404)]
-        public ActionResult GetImage([FromQuery] string id)
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA3003:Review code for file path injection vulnerabilities", Justification = "Input 'id' is parsed as a Guid, which prevents path traversal attacks.")]
+        public ActionResult GetImage([FromQuery] string? id)
         {
             _logger.LogInformation("Image proxy request received. Full query string: {QueryString}", HttpContext.Request.QueryString.Value);
             _logger.LogInformation("Attempting to bind id parameter. Received value: {Id}", id);
