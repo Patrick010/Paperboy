@@ -59,8 +59,9 @@ namespace Jellyfin.Plugin.Paperboy.Emails
                     }
                 }
 
+                var hostname = _config.Hostname?.TrimEnd('/') ?? string.Empty;
                 builtHTMLString += tmp_entry.Replace("{SeasonEpsInfo}", seaEpsHtml, StringComparison.Ordinal)
-                                            .Replace("{ServerURL}", _config.Hostname, StringComparison.Ordinal);
+                                            .Replace("{ServerURL}", hostname, StringComparison.Ordinal);
                 completedTitles.Add(item.Title);
             }
 
