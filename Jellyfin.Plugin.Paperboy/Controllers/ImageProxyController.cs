@@ -44,8 +44,12 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
         [ProducesResponseType(404)]
         public ActionResult GetImage([FromQuery] string id)
         {
+            _logger.LogInformation("Image proxy request received. Full query string: {QueryString}", HttpContext.Request.QueryString.Value);
+            _logger.LogInformation("Attempting to bind id parameter. Received value: {Id}", id);
+
             if (string.IsNullOrEmpty(id))
             {
+                _logger.LogWarning("id parameter was null or empty after model binding.");
                 return NotFound();
             }
 
