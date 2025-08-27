@@ -50,6 +50,11 @@ namespace Jellyfin.Plugin.Paperboy.Emails
                     continue;
                 }
 
+                // START DEBUGGING HACK
+                var imageHandler = new Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler.PosterImageHandler(_config, _logger);
+                item.ImageURL = imageHandler.FetchImagePoster(item);
+                // END DEBUGGING HACK
+
                 var seaEpsHtml = item.Type == "Series" ? _newsletterDataService.GetSeriesSummary(item) : string.Empty;
                 var tmp_entry = _config.Entry;
 
