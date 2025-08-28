@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using MediaBrowser.Model.Plugins;
 
@@ -49,8 +50,7 @@ public class PluginConfiguration : BasePluginConfiguration
         DbFileName = "paperboy.db";
 
         // default libraries
-        MoviesEnabled = true;
-        SeriesEnabled = true;
+        MonitoredLibraryIds = new List<string>();
 
         // poster hosting
         Hostname = string.Empty;
@@ -180,14 +180,9 @@ public class PluginConfiguration : BasePluginConfiguration
     public string DbFileName { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether Series should be scanned.
+    /// Gets or sets the list of library IDs to monitor.
     /// </summary>
-    public bool SeriesEnabled { get; set; }
-
-    /// <summary>
-    /// Gets or sets a value indicating whether Movies should be scanned.
-    /// </summary>
-    public bool MoviesEnabled { get; set; }
+    public List<string> MonitoredLibraryIds { get; set; }
 
     private static string LoadEmbeddedResource(string resourcePath)
     {

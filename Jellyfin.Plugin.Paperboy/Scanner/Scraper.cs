@@ -2,9 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
+using MediaBrowser.Controller.Entities.Movies;
+using MediaBrowser.Controller.Entities.TV;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Exceptions;
 using Jellyfin.Plugin.Paperboy.LOGGER;
@@ -70,28 +73,25 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
 
         private void BuildJsonObjsToCurrScanfile()
         {
-            if (!_config.SeriesEnabled && !_config.MoviesEnabled)
+            if (_config.MonitoredLibraryIds == null || !_config.MonitoredLibraryIds.Any())
             {
-                _logger.Info("No Libraries Enabled In Config!");
+                _logger.Info("No libraries are configured for monitoring.");
                 return;
             }
 
-            if (_config.SeriesEnabled)
+            var query = new InternalItemsQuery
             {
-                var seriesQuery = new InternalItemsQuery { IncludeItemTypes = new[] { BaseItemKind.Episode } };
-                BuildObjs(_libManager.GetItemList(seriesQuery), "Series");
-            }
+                IncludeItemTypes = new[] { BaseItemKind.Movie, BaseItemKind.Episode },
+                Recursive = true,
+                AncestorIds = _config.MonitoredLibraryIds.Select(id => Guid.Parse(id)).ToArray()
+            };
 
-            if (_config.MoviesEnabled)
-            {
-                var movieQuery = new InternalItemsQuery { IncludeItemTypes = new[] { BaseItemKind.Movie } };
-                BuildObjs(_libManager.GetItemList(movieQuery), "Movie");
-            }
+            BuildObjs(_libManager.GetItemList(query));
         }
 
-        public void BuildObjs(List<BaseItem> items, string type)
+        public void BuildObjs(List<BaseItem> items)
         {
-            _logger.Info($"Parsing {type}..");
+            _logger.Info("Parsing items...");
             _totalLibCount = items.Count;
             _logger.Info($"Scan Size: {_totalLibCount}");
 
@@ -117,8 +117,11 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
 
                 try
                 {
-                    var fileObj = ParseItem(item, type);
-                    _persistenceService.SaveItem(fileObj);
+                    var fileObj = ParseItem(item);
+                    if (fileObj != null)
+                    {
+                        _persistenceService.SaveItem(fileObj);
+                    }
                 }
                 catch (ScraperException e)
                 {
@@ -135,19 +138,27 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
             }
         }
 
-        private JsonFileObj ParseItem(BaseItem item, string type)
+        private JsonFileObj ParseItem(BaseItem item)
         {
             BaseItem episode, season, series;
+            string type;
 
-            if (type == "Series")
+            if (item is Episode)
             {
+                type = "Series";
                 episode = item;
                 season = item.GetParent();
                 series = season?.GetParent();
             }
+            else if (item is Movie)
+            {
+                type = "Movie";
+                episode = season = series = item;
+            }
             else
             {
-                episode = season = series = item;
+                _logger.Debug($"Item '{item.Name}' is not a Movie or Episode, skipping.");
+                return null;
             }
 
             if (series == null)

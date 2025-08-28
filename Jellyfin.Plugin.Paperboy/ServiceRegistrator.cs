@@ -1,8 +1,10 @@
+using Jellyfin.Plugin.Paperboy.Controllers;
 using Jellyfin.Plugin.Paperboy.Services;
+using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using MediaBrowser.Common.Plugins;
+using MediaBrowser.Controller;
 using MediaBrowser.Controller.Plugins;
 using Microsoft.Extensions.DependencyInjection;
-using MediaBrowser.Controller;
 
 namespace Jellyfin.Plugin.Paperboy
 {
@@ -11,6 +13,9 @@ namespace Jellyfin.Plugin.Paperboy
         public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
         {
             serviceCollection.AddSingleton<IItemImageResolver, ItemImageResolver>();
+            serviceCollection.AddSingleton<DataPersistenceService>();
+
+            serviceCollection.AddScoped<ConfigController>();
         }
     }
 }
