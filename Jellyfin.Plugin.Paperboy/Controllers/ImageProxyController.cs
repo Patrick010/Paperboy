@@ -49,7 +49,7 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
                 return NotFound();
             }
 
-            var imagePath = _imageResolver.GetPrimaryImagePath(new Guid(id));
+            var imagePath = _imageResolver.GetPrimaryImagePath(Guid.Parse(id));
 
             if (string.IsNullOrEmpty(imagePath) || !System.IO.File.Exists(imagePath))
             {
