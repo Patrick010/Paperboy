@@ -40,6 +40,7 @@ public class PosterImageHandler
 
     public string FetchImagePoster(JsonFileObj item)
     {
-        return $"/Paperboy/Image?id={item.ItemID}";
+        var host = _config.Hostname.TrimEnd('/');
+        return $"{host}/Paperboy/Image?id={item.ItemID}";
     }
 }

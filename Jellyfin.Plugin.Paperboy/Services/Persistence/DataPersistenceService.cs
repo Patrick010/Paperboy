@@ -76,12 +76,12 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
-        public void SaveItem(JsonFileObj item)
+        public void SaveItem(JsonFileObj item, string tableName = "CurrRunData")
         {
             try
             {
-                _logger.Debug("Adding to CurrRunData DB...");
-                var sql = "INSERT INTO CurrRunData (Filename, Title, Season, Episode, SeriesOverview, ImageURL, ItemID, PosterPath, Type, PremiereYear, RunTime, OfficialRating, CommunityRating) " +
+                _logger.Debug($"Adding to {tableName} DB...");
+                var sql = $"INSERT INTO {tableName} (Filename, Title, Season, Episode, SeriesOverview, ImageURL, ItemID, PosterPath, Type, PremiereYear, RunTime, OfficialRating, CommunityRating) " +
                           "VALUES (" +
                               $"{SanitizeDbItem(item.Filename)}," +
                               $"{SanitizeDbItem(item.Title)}," +

@@ -64,7 +64,7 @@ namespace Jellyfin.Plugin.Paperboy.Services
                     PremiereYear = item.ProductionYear?.ToString(CultureInfo.InvariantCulture),
                     Type = item.GetType().Name
                 };
-                persistenceService.SaveItem(paperboyItem);
+                persistenceService.SaveItem(paperboyItem, "ArchivePaperboyData");
             }
 
             return Task.FromResult($"{items.Count()} items have been marked as 'seen'.");
