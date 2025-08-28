@@ -54,20 +54,23 @@ namespace Jellyfin.Plugin.Paperboy.Services
 
             var items = _libraryManager.GetItemList(query);
 
-            foreach (var item in items)
+            try
             {
-                var paperboyItem = new JsonFileObj
+                persistenceService.OpenConnection();
+                foreach (var item in items)
                 {
-                    ItemID = item.Id.ToString("N"),
-                    Title = item.Name,
-                    Filename = item.Path,
-                    PremiereYear = item.ProductionYear?.ToString(CultureInfo.InvariantCulture),
-                    Type = item.GetType().Name
-                };
-                persistenceService.SaveItem(paperboyItem, "ArchivePaperboyData");
+                    if (item.Path != null)
+                    {
+                        persistenceService.MarkItemAsScanned(item.Id.ToString("N"), item.Path);
+                    }
+                }
+            }
+            finally
+            {
+                persistenceService.CloseConnection();
             }
 
-            return Task.FromResult($"{items.Count()} items have been marked as 'seen'.");
+            return Task.FromResult($"{items.Count} items have been marked as 'seen'.");
         }
     }
 }

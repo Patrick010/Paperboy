@@ -1,4 +1,4 @@
-#pragma warning disable 1591, CA1002, SA1005 // remove SA1005 to clean code
+#pragma warning disable 1591, CA1002, SA1005
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -31,9 +31,6 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
         private readonly IProgress<double> _progress;
         private readonly CancellationToken _cancelToken;
 
-        private int _totalLibCount;
-        private int _currCount;
-
         public Scraper(ILibraryManager libraryManager, IProgress<double> passedProgress, CancellationToken cancellationToken, PluginConfiguration config, DataPersistenceService persistenceService, Logger logger)
         {
             _logger = logger;
@@ -41,101 +38,89 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
             _cancelToken = cancellationToken;
             _config = config;
             _libManager = libraryManager;
-
             _persistenceService = persistenceService;
             _imageHandler = new PosterImageHandler(config, logger);
         }
 
-        public Task GetSeriesData()
+        public Task<List<JsonFileObj>> ScanForNewItems()
         {
-            _logger.Info("Gathering Data...");
+            var newItems = new List<JsonFileObj>();
+            _logger.Info("Starting scan for new items...");
+
             try
             {
                 _persistenceService.OpenConnection();
-                BuildJsonObjsToCurrScanfile();
-                _persistenceService.CopyCurrRunDataToPaperboyData();
-            }
-            catch (DatabaseException e)
-            {
-                _logger.Error($"A database error occurred: {e.Message}");
+
+                if (_config.MonitoredLibraryIds == null || !_config.MonitoredLibraryIds.Any())
+                {
+                    _logger.Info("No libraries are configured for monitoring.");
+                    return Task.FromResult(newItems);
+                }
+
+                var query = new InternalItemsQuery
+                {
+                    IncludeItemTypes = new[] { BaseItemKind.Movie, BaseItemKind.Episode },
+                    Recursive = true,
+                    AncestorIds = _config.MonitoredLibraryIds.Select(id => Guid.Parse(id)).ToArray()
+                };
+
+                var allItems = _libManager.GetItemList(query);
+                var totalItems = allItems.Count;
+                var processedCount = 0;
+
+                _logger.Info($"Found {totalItems} total items to check.");
+
+                foreach (var item in allItems)
+                {
+                    _cancelToken.ThrowIfCancellationRequested();
+                    processedCount++;
+                    _progress.Report((double)processedCount / totalItems * 100);
+
+                    if (item?.Path == null || item.LocationType == LocationType.Virtual)
+                    {
+                        _logger.Debug("Item has no physical path, skipping.");
+                        continue;
+                    }
+
+                    if (_persistenceService.IsItemScanned(item.Path))
+                    {
+                        _logger.Debug($"'{item.Path}' has already been processed, skipping.");
+                        continue;
+                    }
+
+                    // This is a new item
+                    _logger.Info($"Found new item: '{item.Path}'");
+                    try
+                    {
+                        var fileObj = ParseItem(item);
+                        if (fileObj != null)
+                        {
+                            newItems.Add(fileObj);
+                            _persistenceService.MarkItemAsScanned(item.Id.ToString("N"), item.Path);
+                            _logger.Debug($"Successfully processed and marked '{item.Path}' as scanned.");
+                        }
+                    }
+                    catch (ScraperException e)
+                    {
+                        _logger.Warn($"Skipping item due to scraping error: {e.Message}");
+                    }
+                    catch (Exception e)
+                    {
+                        _logger.Error($"An unexpected error occurred while processing new item '{item.Path}': {e}");
+                    }
+                }
             }
             catch (Exception e)
             {
-                _logger.Error($"An unexpected error has occured: {e}");
+                _logger.Error($"A critical error occurred during the scan: {e}");
             }
             finally
             {
                 _persistenceService.CloseConnection();
+                _logger.Info($"Scan complete. Found {newItems.Count} new items.");
             }
 
-            return Task.CompletedTask;
-        }
-
-        private void BuildJsonObjsToCurrScanfile()
-        {
-            if (_config.MonitoredLibraryIds == null || !_config.MonitoredLibraryIds.Any())
-            {
-                _logger.Info("No libraries are configured for monitoring.");
-                return;
-            }
-
-            var query = new InternalItemsQuery
-            {
-                IncludeItemTypes = new[] { BaseItemKind.Movie, BaseItemKind.Episode },
-                Recursive = true,
-                AncestorIds = _config.MonitoredLibraryIds.Select(id => Guid.Parse(id)).ToArray()
-            };
-
-            BuildObjs(_libManager.GetItemList(query));
-        }
-
-        public void BuildObjs(List<BaseItem> items)
-        {
-            _logger.Info("Parsing items...");
-            _totalLibCount = items.Count;
-            _logger.Info($"Scan Size: {_totalLibCount}");
-
-            foreach (BaseItem item in items)
-            {
-                _cancelToken.ThrowIfCancellationRequested();
-                _currCount++;
-                _progress.Report((double)_currCount / _totalLibCount * 100);
-
-                if (item?.Path == null || item.LocationType == LocationType.Virtual)
-                {
-                    _logger.Debug($"Item has no physical path, skipping.");
-                    continue;
-                }
-
-                if (_persistenceService.IsInDatabase("CurrRunData", item.Path) ||
-                    _persistenceService.IsInDatabase("CurrPaperboyData", item.Path) ||
-                    _persistenceService.IsInDatabase("ArchivePaperboyData", item.Path))
-                {
-                    _logger.Debug($"'{item.Path}' has already been processed.");
-                    continue;
-                }
-
-                try
-                {
-                    var fileObj = ParseItem(item);
-                    if (fileObj != null)
-                    {
-                        _persistenceService.SaveItem(fileObj);
-                    }
-                }
-                catch (ScraperException e)
-                {
-                    _logger.Warn($"Skipping item due to scraping error: {e.Message}");
-                }
-                catch (DatabaseException e)
-                {
-                    _logger.Error($"Failed to save item '{item.Path}' to database: {e.Message}");
-                }
-                catch (Exception e)
-                {
-                    _logger.Error($"An unexpected error occurred while processing item '{item.Path}': {e}");
-                }
-            }
+            return Task.FromResult(newItems);
         }
 
         private JsonFileObj ParseItem(BaseItem item)
@@ -171,12 +156,12 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
                 Filename = episode.Path,
                 Title = series.Name,
                 Type = type,
-                RunTime = (int)((float)(episode.RunTimeTicks ?? 0) / 10000 / 60000),
+                RunTime = (int)((episode.RunTimeTicks ?? 0) / 600000000.0), // Ticks to minutes
                 OfficialRating = series.OfficialRating,
                 CommunityRating = series.CommunityRating,
                 SeriesOverview = series.Overview,
                 ItemID = series.Id.ToString("N"),
-                PosterPath = series.PrimaryImagePath ?? episode.PrimaryImagePath
+                PosterPath = series.PrimaryImagePath ?? string.Empty
             };
 
             if (series.PremiereDate.HasValue)
@@ -200,28 +185,15 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
 
             if (!string.IsNullOrEmpty(currFileObj.PosterPath))
             {
-                string url = GetImageURL(currFileObj);
-                if (url == "429" || url == "ERR")
-                {
-                    _logger.Debug("URL is not attainable at this time. Stopping scan.. Will resume during next scan.");
-                    return null; // Or handle error appropriately
-                }
-                currFileObj.ImageURL = url;
+                currFileObj.ImageURL = _imageHandler.FetchImagePoster(currFileObj);
+            }
+            else
+            {
+                // Provide a fallback image for items without a poster
+                currFileObj.ImageURL = "https://raw.githubusercontent.com/jellyfin/jellyfin-web/master/src/assets/img/icon-transparent.png";
             }
 
             return NoNull(currFileObj);
-        }
-
-        private string GetImageURL(JsonFileObj currObj)
-        {
-            string existingUrl = _persistenceService.FindImageURL(currObj.Title);
-            if (!string.IsNullOrEmpty(existingUrl))
-            {
-                return existingUrl;
-            }
-
-            _logger.Debug("Uploading poster...");
-            return _imageHandler.FetchImagePoster(currObj);
         }
 
         private JsonFileObj NoNull(JsonFileObj currFileObj)
@@ -229,7 +201,7 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
             currFileObj.Filename ??= string.Empty;
             currFileObj.Title ??= string.Empty;
             currFileObj.SeriesOverview ??= string.Empty;
-            currFileObj.ImageURL ??= string.Empty;
+            // ImageURL is now guaranteed to be set in ParseItem
             currFileObj.ItemID ??= string.Empty;
             currFileObj.PosterPath ??= string.Empty;
             currFileObj.Type ??= string.Empty;

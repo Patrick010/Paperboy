@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Jellyfin.Plugin.Paperboy.Emails;
 using Jellyfin.Plugin.Paperboy.Scripts.SCRAPER;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Globalization;
@@ -49,7 +50,7 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
         }
 
         /// <inheritdoc />
-        public Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)
+        public async Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
             progress.Report(0);
@@ -59,8 +60,26 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
             var db = new Jellyfin.Plugin.Paperboy.Shared.DATA.SQLiteDatabase(config, logger);
             var persistenceService = new Jellyfin.Plugin.Paperboy.Services.Persistence.DataPersistenceService(db, logger);
 
-            Scraper myScraper = new Scraper(_libraryManager, progress, cancellationToken, config, persistenceService, logger);
-            return myScraper.GetSeriesData();
+            var scraper = new Scraper(_libraryManager, progress, cancellationToken, config, persistenceService, logger);
+
+            var newItems = await scraper.ScanForNewItems();
+
+            if (newItems.Count > 0)
+            {
+                logger.Info("Found new items, proceeding to generate and send email.");
+                var htmlService = new HtmlService(config, logger);
+                var emailBody = htmlService.BuildNewsletterHtml(newItems);
+
+                var smtp = new Smtp(config, logger);
+                await smtp.SendMail(emailBody);
+                logger.Info("Email sent successfully.");
+            }
+            else
+            {
+                logger.Info("No new items found. No email will be sent.");
+            }
+
+            progress.Report(100);
         }
     }
 }

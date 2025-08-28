@@ -66,75 +66,18 @@ public class SQLiteDatabase
 
         private void InitDatabaase()
         {
-            // Filename = string.Empty;
-            // Title = string.Empty;
-            // Season = 0;
-            // Episode = 0;
-            // SeriesOverview = string.Empty;
-            // ImageURL = string.Empty;
-            // ItemID = string.Empty;
-            // PosterPath = string.Empty;
+            _logger.Debug("Initializing database schema...");
 
-            _logger.Debug("Creating Tables...");
-            string[] tableNames = { "CurrRunData", "CurrPaperboyData", "ArchivePaperboyData" };
-            CreateTables(tableNames);
-            _logger.Debug("Done Init of tables");
-        }
+            const string createTableSql = "CREATE TABLE IF NOT EXISTS ScannedItems (" +
+                                          "ItemId TEXT PRIMARY KEY, " +
+                                          "ItemPath TEXT NOT NULL);";
 
-        private void CreateTables(string[] tables)
-        {
-            foreach (string table in tables)
-            {
-                ExecuteSQL("create table if not exists " + table + " (" +
-                                "Filename TEXT NOT NULL," +
-                                "Title TEXT," +
-                                "Season INT," +
-                                "Episode INT," +
-                                "SeriesOverview TEXT," +
-                                "ImageURL TEXT," +
-                                "ItemID TEXT," +
-                                "PosterPath TEXT," +
-                                "Type TEXT," +
-                                // "PremiereYear TEXT" +
-                                // "RunTime INT" +
-                                // "OfficialRating TEXT" +
-                                // "CommunityRating REAL" +
-                                "PRIMARY KEY (Filename)" +
-                            ");");
+            const string createIndexSql = "CREATE UNIQUE INDEX IF NOT EXISTS idx_itempath ON ScannedItems (ItemPath);";
 
-                // ExecuteSQL("ALTER TABLE " + table + " ADD COLUMN Type TEXT;");
-                // _logger.Debug("Altering Table not needed since V0.6.2.0");
-                // continue;
-                _logger.Info($"Altering DB table: {table}");
-                // <TABLE_NAME, DATA_TYPE>
-                Dictionary<string, string> new_cols = new Dictionary<string, string>();
-                new_cols.Add("PremiereYear", "TEXT");
-                new_cols.Add("RunTime", "INT");
-                new_cols.Add("OfficialRating", "TEXT");
-                new_cols.Add("CommunityRating", "REAL");
+            ExecuteSQL(createTableSql);
+            ExecuteSQL(createIndexSql);
 
-                var existingColumns = new HashSet<string>();
-                foreach (var row in Query($"PRAGMA table_info({table});"))
-                {
-                    existingColumns.Add(row[1].ToString());
-                }
-
-                foreach (KeyValuePair<string, string> col in new_cols)
-                {
-                    if (!existingColumns.Contains(col.Key))
-                    {
-                        try
-                        {
-                            _logger.Info($"Adding column {col.Key} to table {table}.");
-                            ExecuteSQL($"ALTER TABLE {table} ADD COLUMN {col.Key} {col.Value};");
-                        }
-                        catch (SQLiteException sle)
-                        {
-                            _logger.Warn(sle);
-                        }
-                    }
-                }
-            }
+            _logger.Debug("Database schema initialized.");
         }
 
         public IEnumerable<IReadOnlyList<ResultSetValue>> Query(string query)

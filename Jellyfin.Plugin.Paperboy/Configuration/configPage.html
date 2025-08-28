@@ -236,13 +236,14 @@
             document.querySelector('#testButton').addEventListener('click', function (e) {
                 Dashboard.showLoadingMsg();
                 console.log("Test mail button pressed!");
-                ApiClient.getPluginConfiguration(PaperboyConfig.pluginUniqueId).then(function (config) {
-                    let url = ApiClient.getUrl('Smtp/SendTestMail');
-                    let data = JSON.stringify(config);
-                    ApiClient.ajax({ type: 'POST', url, data, contentType: 'application/json' });
+                let url = ApiClient.getUrl('Paperboy/Configuration/Test');
+                ApiClient.ajax({ type: 'POST', url }).then(function () {
+                    Dashboard.hideLoadingMsg();
+                    alert("Test email sent!");
+                }, function () {
+                    Dashboard.hideLoadingMsg();
+                    alert("Failed to send test email. Check server logs for details.");
                 });
-                Dashboard.hideLoadingMsg();
-                alert("Test email sent!");
                 e.preventDefault();
                 return false;
             });
@@ -250,10 +251,14 @@
             document.querySelector('#resetDatabaseButton').addEventListener('click', function (e) {
                 if (confirm("Are you sure you want to reset the database? This will delete all scan history.")) {
                     Dashboard.showLoadingMsg();
-                    let url = ApiClient.getUrl('Smtp/ResetDatabase');
-                    ApiClient.ajax({ type: 'POST', url });
-                    Dashboard.hideLoadingMsg();
-                    alert("Database has been reset.");
+                    let url = ApiClient.getUrl('Paperboy/Configuration/Reset');
+                    ApiClient.ajax({ type: 'POST', url }).then(function () {
+                        Dashboard.hideLoadingMsg();
+                        alert("Database has been reset.");
+                    }, function () {
+                        Dashboard.hideLoadingMsg();
+                        alert("Failed to reset database. Check server logs for details.");
+                    });
                 }
             });
 

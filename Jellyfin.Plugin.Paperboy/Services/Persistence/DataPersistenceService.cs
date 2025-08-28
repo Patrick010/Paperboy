@@ -1,9 +1,6 @@
 using System;
-using System.Globalization;
 using Jellyfin.Plugin.Paperboy.Exceptions;
 using Jellyfin.Plugin.Paperboy.LOGGER;
-using SQLitePCL;
-using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 using Jellyfin.Plugin.Paperboy.Shared.DATA;
 
 namespace Jellyfin.Plugin.Paperboy.Services.Persistence
@@ -55,16 +52,16 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
-        public bool IsInDatabase(string tableName, string fileName)
+        public bool IsItemScanned(string itemPath)
         {
             try
             {
-                var sanitizedFileName = SanitizeDbItem(fileName);
-                foreach (var row in _db.Query($"SELECT COUNT(*) FROM {tableName} WHERE Filename={sanitizedFileName};"))
+                var sanitizedPath = SanitizeDbItem(itemPath);
+                var query = $"SELECT COUNT(*) FROM ScannedItems WHERE ItemPath = {sanitizedPath};";
+                foreach (var row in _db.Query(query))
                 {
-                    if (row != null && int.Parse(row[0].ToString(), CultureInfo.CurrentCulture) > 0)
+                    if (row != null && row[0].ToInt() > 0)
                     {
-                        _logger.Debug($"{tableName} has {row[0]} entries for {fileName}");
                         return true;
                     }
                 }
@@ -72,50 +69,24 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
             catch (Exception e)
             {
-                throw new DatabaseException($"Failed to query table {tableName} for file {fileName}.", e);
+                throw new DatabaseException($"Failed to query ScannedItems for path {itemPath}.", e);
             }
         }
 
-        public void SaveItem(JsonFileObj item, string tableName = "CurrRunData")
+        public void MarkItemAsScanned(string itemId, string itemPath)
         {
             try
             {
-                _logger.Debug($"Adding to {tableName} DB...");
-                var sql = $"INSERT INTO {tableName} (Filename, Title, Season, Episode, SeriesOverview, ImageURL, ItemID, PosterPath, Type, PremiereYear, RunTime, OfficialRating, CommunityRating) " +
-                          "VALUES (" +
-                              $"{SanitizeDbItem(item.Filename)}," +
-                              $"{SanitizeDbItem(item.Title)}," +
-                              $"{item.Season}," +
-                              $"{item.Episode}," +
-                              $"{SanitizeDbItem(item.SeriesOverview)}," +
-                              $"{SanitizeDbItem(item.ImageURL)}," +
-                              $"{SanitizeDbItem(item.ItemID)}," +
-                              $"{SanitizeDbItem(item.PosterPath)}," +
-                              $"{SanitizeDbItem(item.Type)}," +
-                              $"{SanitizeDbItem(item.PremiereYear)}," +
-                              $"{item.RunTime}," +
-                              $"{SanitizeDbItem(item.OfficialRating)}," +
-                              $"{item.CommunityRating ?? 0.0f}" +
-                          ");";
+                var sanitizedId = SanitizeDbItem(itemId);
+                var sanitizedPath = SanitizeDbItem(itemPath);
+
+                var sql = $"INSERT OR IGNORE INTO ScannedItems (ItemId, ItemPath) VALUES ({sanitizedId}, {sanitizedPath});";
+
                 _db.ExecuteSQL(sql);
-                _logger.Debug("Complete!");
             }
             catch (Exception e)
             {
-                throw new DatabaseException($"Failed to save item {item.Filename} to database.", e);
-            }
-        }
-
-        public void CopyCurrRunDataToPaperboyData()
-        {
-            try
-            {
-                _db.ExecuteSQL("INSERT INTO CurrPaperboyData SELECT * FROM CurrRunData;");
-                _db.ExecuteSQL("DELETE FROM CurrRunData;");
-            }
-            catch (Exception e)
-            {
-                throw new DatabaseException("Failed to archive newsletter data.", e);
+                throw new DatabaseException($"Failed to save item {itemId} to database.", e);
             }
         }
 
@@ -126,34 +97,6 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
                 return "''";
             }
             return "'" + unsanitizedString.Replace("'", "''", StringComparison.Ordinal) + "'";
-        }
-
-        public string FindImageURL(string title)
-        {
-            try
-            {
-                var sanitizedTitle = SanitizeDbItem(title);
-                var tables = new[] { "CurrRunData", "CurrPaperboyData", "ArchivePaperboyData" };
-
-                foreach (var table in tables)
-                {
-                    var query = $"SELECT ImageURL FROM {table} WHERE Title = {sanitizedTitle} AND ImageURL IS NOT NULL AND ImageURL != '' LIMIT 1";
-                    foreach (var row in _db.Query(query))
-                    {
-                        if (row != null && row.Count > 0 && row[0].SQLiteType != SQLitePCL.pretty.SQLiteType.Null && !string.IsNullOrEmpty(row[0].ToString()))
-                        {
-                            var imageUrl = row[0].ToString();
-                            _logger.Debug($"Found existing ImageURL in {table} for {title}: {imageUrl}");
-                            return imageUrl;
-                        }
-                    }
-                }
-                return null;
-            }
-            catch (Exception e)
-            {
-                throw new DatabaseException($"Failed to find image URL for title {title}.", e);
-            }
         }
     }
 }

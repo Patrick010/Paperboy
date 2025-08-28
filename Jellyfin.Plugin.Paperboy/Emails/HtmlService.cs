@@ -2,56 +2,44 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.LOGGER;
 using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
-using Jellyfin.Plugin.Paperboy.Services.Persistence;
 
 namespace Jellyfin.Plugin.Paperboy.Emails
 {
     public class HtmlService
     {
         private readonly PluginConfiguration _config;
-        private readonly NewsletterDataService _newsletterDataService;
         private readonly Logger _logger;
-        private readonly string _paperboyHTMLFile;
 
-
-        public HtmlService(NewsletterDataService newsletterDataService, PluginConfiguration config, Logger logger)
+        public HtmlService(PluginConfiguration config, Logger logger)
         {
             _logger = logger;
             _config = config;
-            _newsletterDataService = newsletterDataService;
-
-            var paperboyDir = _config.PaperboyDir;
-            Directory.CreateDirectory(paperboyDir);
-
-            if (string.IsNullOrEmpty(_config.PaperboyFileName) || !File.Exists(Path.Combine(paperboyDir, _config.PaperboyFileName)))
-            {
-                string currDate = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-                _paperboyHTMLFile = Path.Combine(paperboyDir, $"{currDate}_Paperboy.html");
-            }
-            else
-            {
-                _paperboyHTMLFile = Path.Combine(paperboyDir, _config.PaperboyFileName);
-            }
-            _logger.Info($"Paperboy HTML will be saved to: {_paperboyHTMLFile}");
         }
 
-        public string BuildNewsletterHtml()
+        public string BuildNewsletterHtml(List<JsonFileObj> newItems)
         {
-            var newsletterItems = _newsletterDataService.GetNewsletterItems();
             var builtHTMLString = string.Empty;
-            var completedTitles = new HashSet<string>();
 
-            foreach (var item in newsletterItems)
+            var groupedByTitle = newItems.GroupBy(item => item.Title);
+
+            foreach (var group in groupedByTitle)
             {
-                if (completedTitles.Contains(item.Title)) continue;
+                var firstItem = group.First(); // Use the first item for common details
+                var seaEpsHtml = string.Empty;
 
-                var seaEpsHtml = item.Type == "Series" ? _newsletterDataService.GetSeriesSummary(item) : string.Empty;
+                if (firstItem.Type == "Series")
+                {
+                    seaEpsHtml = GetSeriesSummary(group.ToList());
+                }
+
                 var tmp_entry = _config.Entry;
 
-                foreach (KeyValuePair<string, object?> ele in item.GetReplaceDict())
+                // Use the first item for replacements common to the series/movie
+                foreach (KeyValuePair<string, object?> ele in firstItem.GetReplaceDict())
                 {
                     if (ele.Value != null)
                     {
@@ -59,21 +47,53 @@ namespace Jellyfin.Plugin.Paperboy.Emails
                     }
                 }
 
+                // Add the specific episode summary
+                var host = _config.Hostname.TrimEnd('/');
                 builtHTMLString += tmp_entry.Replace("{SeasonEpsInfo}", seaEpsHtml, StringComparison.Ordinal)
-                                            .Replace("{ServerURL}", _config.Hostname, StringComparison.Ordinal);
-                completedTitles.Add(item.Title);
+                                            .Replace("{ServerURL}", host, StringComparison.Ordinal);
             }
 
             var finalHtml = _config.Body.Replace("{EntryData}", builtHTMLString, StringComparison.Ordinal);
 
-            // Final cleanup and save
-            File.WriteAllText(_paperboyHTMLFile, finalHtml);
-            _logger.Info("Saving HTML file");
-
-            // This seems like it should belong to the data service or a higher-level orchestrator
-            // CopyPaperboyDataToArchive();
+            // Save the final HTML to a file for debugging/archiving
+            var paperboyDir = _config.PaperboyDir;
+            Directory.CreateDirectory(paperboyDir);
+            string currDate = DateTime.Today.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture);
+            var paperboyHTMLFile = Path.Combine(paperboyDir, $"{currDate}_Paperboy.html");
+            File.WriteAllText(paperboyHTMLFile, finalHtml);
+            _logger.Info($"Newsletter HTML saved to: {paperboyHTMLFile}");
 
             return finalHtml;
+        }
+
+        private string GetSeriesSummary(List<JsonFileObj> seriesItems)
+        {
+            var groupedSeasons = seriesItems.GroupBy(d => d.Season).OrderBy(g => g.Key);
+            var seasonSummaries = new List<string>();
+
+            foreach (var seasonGroup in groupedSeasons)
+            {
+                var episodes = seasonGroup.Select(e => e.Episode).OrderBy(e => e).Distinct().ToList();
+                if (episodes.Count == 0) continue;
+
+                var episodeRanges = new List<string>();
+                int startRange = episodes[0];
+                int prevEp = episodes[0];
+
+                for (int i = 1; i < episodes.Count; i++)
+                {
+                    if (episodes[i] != prevEp + 1)
+                    {
+                        episodeRanges.Add(startRange == prevEp ? $"{startRange}" : $"{startRange}-{prevEp}");
+                        startRange = episodes[i];
+                    }
+                    prevEp = episodes[i];
+                }
+                episodeRanges.Add(startRange == prevEp ? $"{startRange}" : $"{startRange}-{prevEp}");
+
+                seasonSummaries.Add($"Season {seasonGroup.Key} - Eps. {string.Join(", ", episodeRanges)}");
+            }
+            return string.Join("<br>", seasonSummaries);
         }
 
         private string TemplateReplace(string htmlObj, string replaceKey, object replaceValue)

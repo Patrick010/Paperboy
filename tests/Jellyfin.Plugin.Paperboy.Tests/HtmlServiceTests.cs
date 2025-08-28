@@ -2,7 +2,6 @@ using Xunit;
 using Moq;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Emails;
-using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 using System.Collections.Generic;
 
@@ -10,7 +9,6 @@ namespace Jellyfin.Plugin.Paperboy.Tests
 {
     public class HtmlServiceTests
     {
-        private readonly Mock<NewsletterDataService> _mockDataService;
         private readonly Mock<Jellyfin.Plugin.Paperboy.LOGGER.Logger> _mockLogger;
         private readonly PluginConfiguration _config;
 
@@ -21,10 +19,9 @@ namespace Jellyfin.Plugin.Paperboy.Tests
                 Entry = "<div>{Title}</div>",
                 Body = "<body>{EntryData}</body>",
                 Hostname = "http://test.com",
-                LogDirectoryPath = "logs", // Use a relative path for test environment
-                PaperboyDir = "temp/paperboy"
+                LogDirectoryPath = Path.GetTempPath(),
+                PaperboyDir = Path.Combine(Path.GetTempPath(), "paperboy")
             };
-            _mockDataService = new Mock<NewsletterDataService>(null, null, null); // Pass nulls as dependencies will be mocked
             _mockLogger = new Mock<Jellyfin.Plugin.Paperboy.LOGGER.Logger>(_config);
         }
 
@@ -36,12 +33,11 @@ namespace Jellyfin.Plugin.Paperboy.Tests
             {
                 new JsonFileObj { Title = "Test Movie", Type = "Movie" }
             };
-            _mockDataService.Setup(s => s.GetNewsletterItems()).Returns(testItems);
 
-            var htmlService = new HtmlService(_mockDataService.Object, _config, _mockLogger.Object);
+            var htmlService = new HtmlService(_config, _mockLogger.Object);
 
             // Act
-            var result = htmlService.BuildNewsletterHtml();
+            var result = htmlService.BuildNewsletterHtml(testItems);
 
             // Assert
             Assert.Contains("<div>Test Movie</div>", result);
@@ -50,27 +46,25 @@ namespace Jellyfin.Plugin.Paperboy.Tests
         }
 
         [Fact]
-        public void BuildNewsletterHtml_WithSeriesItem_CallsGetSeriesSummary()
+        public void BuildNewsletterHtml_WithSeriesItem_GeneratesSeriesSummary()
         {
             // Arrange
             var testItems = new List<JsonFileObj>
             {
-                new JsonFileObj { Title = "Test Series", Type = "Series" }
+                new JsonFileObj { Title = "Test Series", Type = "Series", Season = 1, Episode = 1 },
+                new JsonFileObj { Title = "Test Series", Type = "Series", Season = 1, Episode = 2 },
+                new JsonFileObj { Title = "Test Series", Type = "Series", Season = 2, Episode = 5 }
             };
-            var seriesSummary = "Season 1 - Eps. 1-2";
 
-            _mockDataService.Setup(s => s.GetNewsletterItems()).Returns(testItems);
-            _mockDataService.Setup(s => s.GetSeriesSummary(testItems[0])).Returns(seriesSummary);
-            _config.Entry = "<div>{Title} {SeasonEpsInfo}</div>";
+            _config.Entry = "<div>{Title} - {SeasonEpsInfo}</div>";
 
-            var htmlService = new HtmlService(_mockDataService.Object, _config, _mockLogger.Object);
+            var htmlService = new HtmlService(_config, _mockLogger.Object);
 
             // Act
-            var result = htmlService.BuildNewsletterHtml();
+            var result = htmlService.BuildNewsletterHtml(testItems);
 
             // Assert
-            _mockDataService.Verify(s => s.GetSeriesSummary(testItems[0]), Times.Once);
-            Assert.Contains("<div>Test Series Season 1 - Eps. 1-2</div>", result);
+            Assert.Contains("<div>Test Series - Season 1 - Eps. 1-2<br>Season 2 - Eps. 5</div>", result);
         }
 
         [Fact]
@@ -82,13 +76,13 @@ namespace Jellyfin.Plugin.Paperboy.Tests
                 new JsonFileObj { Title = "Movie 1", Type = "Movie" },
                 new JsonFileObj { Title = "Movie 2", Type = "Movie" }
             };
-            _mockDataService.Setup(s => s.GetNewsletterItems()).Returns(testItems);
+
             _config.Entry = "<div>{Title}</div>";
 
-            var htmlService = new HtmlService(_mockDataService.Object, _config, _mockLogger.Object);
+            var htmlService = new HtmlService(_config, _mockLogger.Object);
 
             // Act
-            var result = htmlService.BuildNewsletterHtml();
+            var result = htmlService.BuildNewsletterHtml(testItems);
 
             // Assert
             Assert.Contains("<div>Movie 1</div>", result);
