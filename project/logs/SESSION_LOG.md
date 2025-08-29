@@ -2,6 +2,39 @@
 
 ---
 
+## SES-007: Major Refactoring and Bug Fixes
+
+**Date:** 2025-08-29
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To address critical bugs reported by the user, including incorrect email content, UI display errors, and application crashes. This required a complete overhaul of the plugin's core architecture.
+
+### Summary of activities:
+
+1.  **Initial Bug Investigation:** Started by investigating user reports of broken images and a non-functional plugin. Initial diagnosis pointed to environmental issues (.NET SDK missing) and stale deployment artifacts.
+2.  **First Fix Attempt & Regressions:** Implemented several features (library selection, catch-up button) and fixes for image URLs. However, this submission was a failure, introducing new bugs:
+    *   Broken image links persisted.
+    *   Library names displayed incorrectly on the config page.
+    *   The "Catch Up" logic was flawed, causing the entire library to be emailed.
+    *   Application crashed due to `FormatException: Unrecognized Guid format`.
+3.  **Root Cause Analysis & User Guidance:** After receiving detailed logs and expert guidance from the user, the true root cause was identified: the application was storing and attempting to parse library names as GUIDs. The core workflow and database design were also identified as fundamentally flawed.
+4.  **Major Architectural Refactoring:** Based on the user's prescriptive feedback, a complete overhaul was performed:
+    *   **Database Redesign:** Replaced the confusing multi-table system with a clean two-table design: `ScannedHistory` (for permanent ID tracking) and `PendingNewsletter` (as a queue for new items).
+    *   **Two-Task Workflow:** Restored and correctly implemented the separate scanning and emailing tasks. The scanner now populates the `PendingNewsletter` queue, and the emailer processes and clears it. This fixed the "full library email" bug.
+    *   **Code Hardening:** Implemented `Guid.TryParse` safety checks to prevent crashes from invalid configuration data.
+    *   **API & UI Fixes:** Created a `LibraryDto` to ensure a stable API contract, fixing the UI display bugs. Addressed all known URL generation issues (fallback images, double slashes).
+    *   **New Feature:** Added a "Random 10" button for easier testing, as requested.
+5.  **Testing & Verification:** Iteratively built the project and refactored the unit test suite until all 12 tests passed, confirming the stability of the new architecture.
+6.  **Documentation Overhaul:** Updated all project documentation (`README.md`, `CHANGELOG.md`, HLD, LLD, `ENDPOINTS.md`) to reflect the new design.
+7.  **Final Log Updates:** Updated `ACTIVITY.md` and this `SESSION_LOG.md` to provide a complete record of the work. Updated `CURRENT_STATE.md` to reflect the final stable state.
+
+### Outcome
+The plugin is now in a stable, tested, and robust state, with all known bugs addressed and all documentation updated.
+
+---
+
 ## SES-006: Final Simplification and Bug Fixes
 
 **Date:** 2025-08-24

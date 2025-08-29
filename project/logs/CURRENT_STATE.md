@@ -1,29 +1,29 @@
-# Project State as of 2025-08-24
+# Current State of the Paperboy Plugin
 
-**Status:** Live Document
+**Date:** 2025-08-29
+**Status:** Stable & Feature Complete
 
-## 1. Session Summary & Accomplishments
+This document reflects the current, stable state of the Paperboy plugin after a major architectural refactoring.
 
-This work session has concluded with the completion of Phase 2 of the execution plan.
+## Architecture
 
-*   **Core Logic Refactored:** The application was refactored into a modern, service-oriented architecture with proper dependency injection, making it more robust, maintainable, and testable.
-*   **Email Library Modernized:** The obsolete `System.Net.Mail` library was replaced with the recommended `MailKit` library, improving security and long-term viability.
-*   **Build & Deployment Fixed:** The build scripts were corrected to use `dotnet publish`, ensuring all required dependencies are correctly packaged and resolving all runtime `FileNotFound` errors.
-*   **Comprehensive Unit Testing:** A full suite of unit tests has been created for all core services (`HtmlService`, `DataPersistenceService`, `NewsletterDataService`). All tests are passing.
-*   **Error Handling Improved:** A custom exception hierarchy was implemented to provide more specific and traceable error handling.
-*   **Documentation Aligned:** All project design documents (HLD, LLD, Traceability Matrix, Changelog, Activity Log) and logs have been updated to be in full alignment with the current state of the codebase, per project standards.
-*   **Self-Hosted Image Proxy:** Implemented a new feature that allows the plugin to serve images directly from the Jellyfin server, removing the need for external image hosting services.
-*   **Configuration Simplified:** Removed the confusing "Scraper Config" section and the Imgur integration, resulting in a much simpler and more user-friendly configuration experience.
+*   **Two-Task Workflow:** The plugin operates on a two-task model:
+    1.  **`ScanLibraryTask`**: Scans for new media and populates a pending email queue.
+    2.  **`EmailNewsletterTask`**: Processes the queue, sends the email, and clears the queue.
+*   **Database:** A two-table SQLite database is used.
+    *   `ScannedHistory`: A permanent, efficient table tracking all scanned item IDs to prevent duplicates.
+    *   `PendingNewsletter`: A queue holding full details for items waiting to be emailed.
+*   **API:** A stable API under `/Paperboy/Configuration` provides data to the UI using a `LibraryDto`, and exposes utility functions (`CatchUp`, `Reset`, `Test`, `Random10`).
+*   **Error Handling:** The core logic is hardened with `Guid.TryParse` to prevent crashes from invalid configuration.
 
-## 2. Known Issues & Blockers
+## Functionality
 
-There are no known blockers. The project is stable, builds correctly, and all tests are passing.
+*   All critical bugs (full library emails, crashes, UI display errors, broken URLs) have been **resolved**.
+*   The codebase has been significantly simplified and cleaned up.
+*   The unit test suite has been refactored and all **12 tests are passing**.
+*   All project documentation (`README`, `CHANGELOG`, design docs, logs) has been updated to be consistent with the current implementation.
 
-A number of warnings related to missing XML comments and style conventions exist, but these do not affect functionality and can be addressed in a future "code cleanup" task.
+## Next Steps
 
-## 3. Pending Work: Next Immediate Steps
-
-The project is in a stable and significantly improved state. The next logical steps are:
-
-*   **Begin Phase 3:** Proceed with "Phase 3: Feature Enhancements" as defined in the **`project/EXECUTION_PLAN.md`**.
-*   **Address Code Style Warnings:** A low-priority task could be created to add XML comments and fix all style warnings to improve code quality further.
+*   The project is considered complete and ready for use or handover.
+*   A potential future enhancement would be to refactor the dependency injection to use Jellyfin's container more comprehensively, rather than manual instantiation in controllers and tasks.
