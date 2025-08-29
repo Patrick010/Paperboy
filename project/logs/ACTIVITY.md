@@ -2,6 +2,40 @@
 
 ---
 
+## ACT-019: Major Refactoring and Bug Fixes
+
+**Date:** 2025-08-29
+**Status:** ✅ Done
+**Assignee:** Jules
+
+### Objective
+To address critical bugs reported by the user, including incorrect email content, UI display errors, and application crashes. This required a complete overhaul of the plugin's core architecture.
+
+### Outcome
+- **Two-Task Workflow Restored:** The plugin now correctly uses two separate scheduled tasks: one for scanning for new media (`ScanLibraryTask`) and one for sending the email (`EmailNewsletterTask`). This separation of concerns fixes the critical bug that caused the entire library's content to be emailed on every run.
+- **Database Overhauled:** The database was redesigned for efficiency and clarity. The old, confusing three-table system was replaced with a two-table system:
+    - `ScannedHistory`: A permanent, lightweight table that only stores the ID of every item ever scanned.
+    - `PendingNewsletter`: A queue that holds the full details of new items waiting to be emailed.
+- **Robustness and Error Handling:**
+    - Implemented `Guid.TryParse` safety checks when processing library IDs from the configuration. The plugin no longer crashes on invalid data (e.g., library names); it now logs a warning and skips the invalid entry.
+    - Fixed a bug where items without posters would result in broken images; a fallback is now used.
+    - Fixed a bug that caused malformed `//` in deep-links in emails.
+- **API and UI Fixes:**
+    - Introduced a `LibraryDto` to create a stable API contract for the configuration page, fixing bugs related to displaying library names and saving incorrect IDs.
+    - Added a "Random 10" button and backend endpoint to allow for easy testing of the email generation workflow, as requested by the user.
+- **Code Cleanup:** Removed several obsolete files and classes (`NewsletterDataService`, the old `Smtp` controller).
+- **Test Suite Updated:** Refactored the entire unit test suite to align with the new, cleaner architecture. All 12 unit tests are now passing.
+
+### Related Documents
+- `Jellyfin.Plugin.Paperboy/ScheduledTasks/`
+- `Jellyfin.Plugin.Paperboy/Services/Persistence/DataPersistenceService.cs`
+- `Jellyfin.Plugin.Paperboy/Shared/Database/SQLiteDatabase.cs`
+- `Jellyfin.Plugin.Paperboy/Scanner/Scraper.cs`
+- `Jellyfin.Plugin.Paperboy/Controllers/ConfigController.cs`
+- `tests/`
+
+---
+
 ## ACT-018: Simplify Configuration and Remove Imgur
 
 **Date:** 2025-08-24

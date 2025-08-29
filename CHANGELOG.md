@@ -1,3 +1,17 @@
+# 0.8.0.0
+### Major Refactoring & Bug Fixes
+- **Complete Architectural Overhaul:** Refactored the entire plugin to address critical bugs and improve efficiency, stability, and maintainability.
+- **Two-Task Workflow:** Re-implemented and corrected the two-task system for scanning and emailing. The "Filesystem Scraper" task now correctly finds new items and adds them to a queue, and the "Email Paperboy" task processes this queue and sends the email. This fixes the long-standing bug that caused the entire library to be emailed.
+- **Efficient Database:** The database has been redesigned with a two-table system: a permanent, lightweight history of scanned item IDs (`ScannedHistory`) and a queue for new items waiting to be emailed (`PendingNewsletter`). This drastically improves performance and reduces storage requirements.
+- **Robust Configuration:** Implemented safety checks (`Guid.TryParse`) to prevent the plugin from crashing due to invalid library IDs in the configuration. The plugin will now log a warning and skip invalid entries.
+- **API and UI Fixes:**
+    - Created a stable API data contract (`LibraryDto`) to fix bugs with library names not displaying correctly on the configuration page.
+    - Fixed an issue where items without posters would have broken images in emails; a fallback is now used.
+    - Fixed a bug that caused malformed `//` in deep-links in emails.
+- **New "Random 10" Test Feature:** Added a button to the configuration page to add 10 random items to the newsletter queue, allowing for easy testing of the email generation and sending task.
+- **Code Cleanup:** Removed several obsolete classes and files to streamline the codebase.
+- **Test Suite Update:** Refactored the entire unit test suite to align with the new architecture. All tests are now passing.
+
 # 0.7.0.0
 - Major architectural refactoring to improve maintainability and testability.
 - Replaced monolithic classes (`Scraper`, `HTMLBuilder`) with smaller, single-responsibility services (`DataPersistenceService`, `NewsletterDataService`, `HtmlService`).

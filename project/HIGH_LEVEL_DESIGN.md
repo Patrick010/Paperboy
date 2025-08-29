@@ -13,47 +13,47 @@ The project aims to:
 
 ## 3. Architecture Overview
 **Key Components:**
-1. **Plugin Core (`Plugin.cs`)**: The main entry point, responsible for loading configuration and registering the plugin with Jellyfin.
-2. **Scheduled Tasks (`ScanLibraryTask`, `EmailNewsletterTask`)**: Trigger the core functionality of the plugin on a schedule.
-3. **Configuration (`PluginConfiguration.cs`)**: Manages all user-configurable settings.
-4. **Scanner (`Scraper.cs`)**: An orchestrator class that uses other services to scan the Jellyfin library for new media items.
-5. **Persistence Services (`DataPersistenceService.cs`, `NewsletterDataService.cs`)**: A set of services responsible for all database interactions. `DataPersistenceService` handles low-level saving and checking of items, while `NewsletterDataService` handles higher-level queries for generating the newsletter.
-6. **Email Generation (`HtmlService.cs`)**: A service responsible for constructing the HTML for the email using user-provided templates and data from the persistence services.
-7. **Email Sending (`Smtp.cs`)**: An API controller that orchestrates the email generation and sending process. It uses the modern `MailKit` library to handle SMTP communication, replacing the obsolete `System.Net.Mail`.
-8. **Image Proxy (`ImageProxyController.cs`)**: A custom API endpoint that serves Jellyfin images to unauthenticated clients (e.g., email clients). This removes the need for external image hosting services.
+1.  **Plugin Core (`Plugin.cs`)**: The main entry point, responsible for loading configuration and registering the plugin with Jellyfin.
+2.  **Scheduled Tasks (`ScanLibraryTask`, `EmailNewsletterTask`)**: Two distinct, independent tasks that form the core workflow.
+    *   `ScanLibraryTask`: Scans the filesystem for new media and populates a "pending newsletter" queue in the database.
+    *   `EmailNewsletterTask`: Reads the pending queue, generates the email, sends it, and clears the queue.
+3.  **Configuration (`PluginConfiguration.cs`)**: Manages all user-configurable settings.
+4.  **Services (`PaperboyService.cs`, `HtmlService.cs`, etc.)**: A layer of services that encapsulate the core business logic.
+5.  **Persistence Service (`DataPersistenceService.cs`)**: A dedicated service responsible for all database interactions. It manages a two-table SQLite database:
+    *   `ScannedHistory`: An efficient, permanent record of all item IDs that have ever been scanned.
+    *   `PendingNewsletter`: A queue that holds the full details of new items waiting to be emailed.
+6.  **Email Sending (`Smtp.cs`)**: A simple service class that handles SMTP communication using the modern `MailKit` library.
+7.  **API (`ConfigController.cs`)**: An API controller that exposes endpoints for the configuration page, including fetching libraries, running the "Catch Up" and "Random 10" features, and resetting the database.
+8.  **DTOs (`LibraryDto.cs`)**: Simple Data Transfer Objects used to create a stable contract between the API and the frontend.
+9.  **Image Proxy (`ImageProxyController.cs`)**: A custom API endpoint that serves Jellyfin images to unauthenticated clients (e.g., email clients).
 
-**Data Flow Example (Email Generation):**
-1. `EmailNewsletterTask` runs on its schedule.
-2. It calls the `Smtp.SendEmail()` API endpoint.
-3. The `Smtp` class instantiates the `HtmlService` and its dependencies (`NewsletterDataService`, `SQLiteDatabase`, `Logger`).
-4. The `HtmlService` calls the `NewsletterDataService` to get the newsletter items.
-5. The `NewsletterDataService` queries the SQLite database for the data.
-6. The `HtmlService` uses the data to construct the final HTML string.
-7. The `Smtp` class sends the email.
-
-**Data Flow Example (Image Proxy):**
-1. An email client requests an image from a URL like `http://<your-jellyfin>/Paperboy/Image?id=<item-id>`.
-2. The `ImageProxyController` receives the request.
-3. It uses the `item-id` to look up the image's real path on the server using the Jellyfin API.
-4. It reads the image file from disk and streams it back to the email client in the HTTP response.
+**Data Flow Example (Standard Workflow):**
+1.  `ScanLibraryTask` runs on its schedule.
+2.  It instantiates a `Scraper` and calls `ScanForNewItems()`.
+3.  The `Scraper` queries the libraries and, for each item, checks if it exists in the `ScannedHistory` table via `DataPersistenceService`.
+4.  If an item is new, the `Scraper` parses its details into a `JsonFileObj`, adds its ID to the `ScannedHistory` table, and adds the full `JsonFileObj` to the `PendingNewsletter` table.
+5.  Later, `EmailNewsletterTask` runs on its schedule.
+6.  It calls `DataPersistenceService.GetPendingNewsletterItems()` to get the queue.
+7.  If the queue is not empty, it passes the list of items to `HtmlService` to build the email body.
+8.  It then calls `Smtp.SendMail()` to send the email.
+9.  Finally, it calls `DataPersistenceService.ClearPendingNewsletter()` to empty the queue.
 
 ## 4. Non-Functional Requirements
 - **Test Coverage**: Increase unit test coverage to >80%.
-- **Performance**: Ensure library scanning does not significantly impact Jellyfin server performance.
+- **Performance**: Ensure library scanning does not significantly impact Jellyfin server performance. The new database design with a simple history table is critical to this.
 - **Security**: Securely handle user credentials (SMTP password).
-- **Extensibility**: The architecture should allow for adding new image hosting providers or email services in the future.
+- **Extensibility**: The architecture should allow for adding new features in a modular way.
 
 ## 5. Documentation Governance
 The project will adopt a "living documentation" approach, where documentation is updated in lock-step with code changes to ensure accuracy.
 
 ## 6. Deployment Model
-- The plugin is packaged using the `dotnet publish` command, which bundles the main DLL with all its dependencies (e.g., `MailKit.dll`, `MimeKit.dll`).
+- The plugin is packaged using the `dotnet publish` command, which bundles the main DLL with all its dependencies.
 - The `BuildScripts/package.sh` script automates this process, creating a zip file in the `RELEASES/` directory.
-- The entire contents of the `publish` directory (or the unzipped file) must be deployed to the Jellyfin plugins directory to ensure all dependencies are available at runtime.
 - It is configured through the Jellyfin web UI.
 
 ## 7. Risks & Mitigations
 - **Risk**: Unstable development environment makes testing difficult.
-  **Mitigation**: Focus on robust, self-contained unit tests. Request environment fixes when blocked.
-- **Risk**: Hardcoded strings and paths make rebranding or configuration changes difficult.
-  **Mitigation**: The current rebranding effort addresses this. Future development should avoid hardcoding.
+  **Mitigation**: Focus on robust, self-contained unit tests. The new "Random 10" feature also helps test the email pipeline independently.
+- **Risk**: Invalid user configuration (e.g., storing library names instead of IDs) causes crashes.
+  **Mitigation**: Implemented `Guid.TryParse` checks to gracefully handle and log invalid data without crashing the application.

@@ -3,82 +3,73 @@
 **Status:** Live Document
 
 ## 1. Purpose
-This LLD describes the specific implementation details of the Paperboy's subsystems, with a focus on its core service-oriented architecture, data persistence, and error handling.
+This LLD describes the specific implementation details of the Paperboy's subsystems, with a focus on its two-task architecture, data persistence, and API design.
 
 ---
 
-## 2. Core Services Architecture
+## 2. Core Architecture
 
-The plugin's core logic is decomposed into several single-responsibility services to improve modularity, testability, and maintainability. The main entry points (`ScanLibraryTask`, `Smtp`) are responsible for orchestrating these services.
+The plugin's logic is separated into two distinct scheduled tasks, orchestrated by services and a centralized persistence layer.
 
-### 2.1. Persistence Services
-These services handle all interactions with the SQLite database.
+### 2.1. Persistence Service (`DataPersistenceService`)
+This service handles all interactions with the two-table SQLite database.
 
-*   **`DataPersistenceService`**
-    *   **Purpose:** Provides low-level database operations. It wraps all SQLite calls to provide a clear persistence API and handles database-specific exceptions.
-    *   **Public Methods:**
-        *   `OpenConnection()` / `CloseConnection()`: Manages the database connection.
-        *   `IsInDatabase(string table, string filename)`: Checks if a record exists.
-        *   `SaveItem(JsonFileObj item)`: Saves a new media item record to the database.
-        *   `CopyCurrRunDataToPaperboyData()`: Archives processed items for the current newsletter run.
-        *   `FindImageURL(string title)`: Searches for a pre-existing image URL for a given title.
+*   **Database Schema:**
+    1.  `ScannedHistory`: A permanent, lightweight table (`ItemId`, `ItemPath`) that tracks every item ever scanned to prevent duplicates.
+    2.  `PendingNewsletter`: A queue table with a full schema that holds the details of new items waiting to be emailed.
 
-*   **`NewsletterDataService`**
-    *   **Purpose:** Provides higher-level data retrieval logic specifically for building the newsletter. It uses the `DataPersistenceService` for its database access.
-    *   **Public Methods:**
-        *   `GetNewsletterItems()`: Fetches all items for the current newsletter.
-        *   `GetSeriesSummary(JsonFileObj seriesItem)`: Calculates and formats the season/episode summary string for a given TV series.
-        *   `IsReadyToSend()`: Checks if there is any data to be sent in the current newsletter.
+*   **Public Methods:**
+    *   `OpenConnection()` / `CloseConnection()`: Manages the database connection.
+    *   `IsItemInHistory(string itemPath)`: Checks if an item exists in the `ScannedHistory` table.
+    *   `MarkItemInHistory(string itemId, string itemPath)`: Adds a new item's ID and path to the `ScannedHistory` table.
+    *   `SaveItemToPending(JsonFileObj item)`: Saves a new item's full details to the `PendingNewsletter` table.
+    *   `GetPendingNewsletterItems()`: Retrieves all items from the `PendingNewsletter` table.
+    *   `ClearPendingNewsletter()`: Deletes all records from the `PendingNewsletter` table after an email has been sent.
+    *   `ResetDatabase()`: Deletes the entire database file for a clean start.
 
-### 2.2. HTML Generation Service
+### 2.2. Core Logic Components
 
-*   **`HtmlService`**
-    *   **Purpose:** Responsible for generating the final HTML of the newsletter. It is a pure presentation-layer service that has no direct database access.
-    *   **Public Methods:**
-        *   `BuildNewsletterHtml()`: The main entry point. It orchestrates fetching data (via `NewsletterDataService`) and populating the HTML templates.
+*   **`ScanLibraryTask` & `Scraper.cs`**
+    *   **Purpose:** The `ScanLibraryTask` initiates the scanning process. It creates a `Scraper` instance which contains the core scanning logic.
+    *   **`Scraper.ScanForNewItems()`**:
+        1.  Queries all items from the user's monitored libraries.
+        2.  For each item, it calls `DataPersistenceService.IsItemInHistory()`.
+        3.  If an item is new, it calls its internal `ParseItem()` method to create a `JsonFileObj`.
+        4.  It then immediately calls `MarkItemInHistory()` and `SaveItemToPending()` to add the item to both database tables.
+    *   **Hardening:** The logic uses `Guid.TryParse` when processing the list of library IDs from the configuration, preventing crashes if the config contains invalid data.
 
-### 2.3. Other Core Components
+*   **`EmailNewsletterTask` & `HtmlService.cs` & `Smtp.cs`**
+    *   **Purpose:** The `EmailNewsletterTask` orchestrates the email generation and sending process.
+    *   **Logic:**
+        1.  Calls `DataPersistenceService.GetPendingNewsletterItems()` to get the list of new items.
+        2.  If the list is not empty, it passes it to `HtmlService.BuildNewsletterHtml(List<JsonFileObj> newItems)`.
+        3.  The `HtmlService` generates the final HTML string in memory, including grouping series episodes.
+        4.  The task then passes the HTML string to `Smtp.SendMail(string htmlBody)`.
+        5.  The `Smtp` service, using `MailKit`, sends the email.
+        6.  Finally, the task calls `DataPersistenceService.ClearPendingNewsletter()`.
 
-*   **`Scraper.cs`**: Orchestrates the library scanning process. It uses the `DataPersistenceService` and `PosterImageHandler` to find new items, get their metadata, and save them to the database.
-*   **`PosterImageHandler.cs`**: Handles the logic for creating the relative URL for the internal Image Proxy service.
+### 2.3. API and Configuration
 
-### 2.4. Image Proxy Service
+*   **`ConfigController.cs`**
+    *   **Purpose:** Provides all backend API endpoints for the plugin's configuration page.
+    *   **Endpoints:**
+        *   `GET /Libraries`: Fetches the list of available libraries using `LibraryDto` for a stable contract.
+        *   `POST /CatchUp`: Marks all items in selected libraries as "seen" by adding them to the `ScannedHistory` table. Hardened with `Guid.TryParse`.
+        *   `POST /Test`: Sends a test email to verify SMTP settings.
+        *   `POST /Reset`: Deletes the plugin's database.
+        *   `POST /Random10`: A test utility that adds 10 random items to the `PendingNewsletter` table.
+
+*   **`PaperboyService.cs`**
+    *   **Purpose:** Acts as a service layer for the `ConfigController`, containing the business logic for fetching libraries and running the Catch Up process.
+
+### 2.4. Image Proxy
 
 *   **`ImageProxyController.cs`**
-    *   **Purpose:** To provide a secure, self-hosted way to serve Jellyfin images to unauthenticated clients (e.g., email clients).
+    *   **Purpose:** Securely serves Jellyfin images to unauthenticated email clients.
     *   **Endpoint:** `GET /Paperboy/Image`
-    *   **Parameters:** `id` (string, required) - The `ItemID` of the image to be served.
-    *   **Logic:**
-        1.  Receives a request with an `ItemID`.
-        2.  Uses the `IItemImageResolver` service to get the path to the primary image for that item.
-        3.  Reads the image file from disk and streams it back to the client with the appropriate `Content-Type` header.
-    *   **Security:** This endpoint is public and does not require authentication. It only exposes images via their non-guessable `ItemID` (a GUID), which prevents casual browsing of the user's library.
-
-*   **`IItemImageResolver.cs` / `ItemImageResolver.cs`**
-    *   **Purpose:** To abstract the logic of retrieving an image path from a Jellyfin `BaseItem`. This decouples the `ImageProxyController` from the Jellyfin `ILibraryManager` and improves testability.
-    *   **`GetPrimaryImagePath(Guid itemId)`**: Returns the path to the primary image for a given `ItemID`, or `null` if not found.
+    *   **`PosterImageHandler.cs`**: A helper class used by the `Scraper` and `ConfigController` to generate the full, absolute URL for the image proxy (e.g., `https://mydomain.com/Paperboy/Image?id=...`). It also handles providing a fallback image URL for items without a poster.
 
 ---
 
-## 3. Dependency Injection
-
-To facilitate unit testing and improve modularity, the project has been refactored to use constructor-based dependency injection.
-- High-level classes (e.g., `ScanLibraryTask`, `Smtp`) are responsible for creating instances of the services and their dependencies (`Logger`, `SQLiteDatabase`).
-- These instances are then "threaded" down through the constructors of the classes that need them.
-- This approach removes the reliance on the static `Plugin.Instance` singleton, allowing services to be tested in isolation with mocked dependencies.
-
----
-
-## 4. Custom Exception Handling
-
-A set of custom exception classes has been introduced to provide more specific and meaningful error handling. All custom exceptions inherit from a base `PaperboyPluginException`.
-
-*   **`DatabaseException`**: Thrown by the persistence services when a database operation fails. It wraps the underlying `SQLiteException`.
-*   **`ScraperException`**: Thrown by the `Scraper` when it encounters an issue parsing a media item (e.g., a TV episode without a parent series).
-
-The orchestrator classes (`Scraper`, `Smtp`) now have specific `catch` blocks for these exceptions, allowing them to log errors more accurately and handle them appropriately.
-
----
-
-## 5. Ongoing Maintenance
+## 3. Ongoing Maintenance
 All development tasks must follow the [Task Execution Checklist](./TASK_CHECKLIST.md) to ensure consistency, quality, and security.
