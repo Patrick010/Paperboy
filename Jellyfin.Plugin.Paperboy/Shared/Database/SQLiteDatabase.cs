@@ -68,14 +68,31 @@ public class SQLiteDatabase
         {
             _logger.Debug("Initializing database schema...");
 
-            const string createTableSql = "CREATE TABLE IF NOT EXISTS ScannedItems (" +
-                                          "ItemId TEXT PRIMARY KEY, " +
-                                          "ItemPath TEXT NOT NULL);";
+            // Efficient table to track all items ever scanned to prevent re-scanning.
+            const string createHistorySql = "CREATE TABLE IF NOT EXISTS ScannedHistory (" +
+                                            "ItemId TEXT PRIMARY KEY, " +
+                                            "ItemPath TEXT NOT NULL);";
+            const string createHistoryIndexSql = "CREATE UNIQUE INDEX IF NOT EXISTS idx_history_itempath ON ScannedHistory (ItemPath);";
 
-            const string createIndexSql = "CREATE UNIQUE INDEX IF NOT EXISTS idx_itempath ON ScannedItems (ItemPath);";
+            // Table to hold full details of new items waiting for the next newsletter.
+            const string createPendingSql = "CREATE TABLE IF NOT EXISTS PendingNewsletter (" +
+                                            "Filename TEXT NOT NULL," +
+                                            "Title TEXT," +
+                                            "Season INT," +
+                                            "Episode INT," +
+                                            "SeriesOverview TEXT," +
+                                            "ImageURL TEXT," +
+                                            "ItemID TEXT PRIMARY KEY," +
+                                            "PosterPath TEXT," +
+                                            "Type TEXT," +
+                                            "PremiereYear TEXT," +
+                                            "RunTime INT," +
+                                            "OfficialRating TEXT," +
+                                            "CommunityRating REAL);";
 
-            ExecuteSQL(createTableSql);
-            ExecuteSQL(createIndexSql);
+            ExecuteSQL(createHistorySql);
+            ExecuteSQL(createHistoryIndexSql);
+            ExecuteSQL(createPendingSql);
 
             _logger.Debug("Database schema initialized.");
         }

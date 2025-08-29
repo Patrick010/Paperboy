@@ -1,18 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
-using Jellyfin.Plugin.Paperboy.Controllers;
-using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
+using Jellyfin.Plugin.Paperboy.Shared.DATA;
+using Jellyfin.Plugin.Paperboy.Shared.Dtos;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Querying;
-using MediaBrowser.Controller.Entities.Movies;
-using MediaBrowser.Controller.Entities.TV;
-using Jellyfin.Plugin.Paperboy.Shared.DATA;
 
 namespace Jellyfin.Plugin.Paperboy.Services
 {
@@ -25,10 +21,13 @@ namespace Jellyfin.Plugin.Paperboy.Services
             _libraryManager = libraryManager;
         }
 
-        public IEnumerable<object> GetLibraries()
+        public IEnumerable<LibraryDto> GetLibraries()
         {
-            var libraries = _libraryManager.GetVirtualFolders().Select(f => new { Name = f.Name, Id = f.ItemId });
-            return libraries;
+            return _libraryManager.GetVirtualFolders().Select(f => new LibraryDto
+            {
+                Name = f.Name,
+                Id = f.ItemId.ToString()
+            });
         }
 
         public Task<string> CatchUp()
@@ -45,11 +44,29 @@ namespace Jellyfin.Plugin.Paperboy.Services
                 return Task.FromResult("No libraries are configured for monitoring.");
             }
 
+            var validIds = selectedLibraries.Select(id =>
+            {
+                if (Guid.TryParse(id, out var guid))
+                    return (Guid?)guid;
+
+                logger.Warn($"Invalid library id (expected GUID, got '{id}'). Skipping.");
+                return null;
+            })
+            .Where(g => g.HasValue)
+            .Select(g => g.Value)
+            .ToArray();
+
+            if (!validIds.Any())
+            {
+                logger.Warn("CatchUp called but no valid library IDs found.");
+                return Task.FromResult("No valid libraries configured for monitoring.");
+            }
+
             var query = new InternalItemsQuery
             {
                 IncludeItemTypes = new[] { BaseItemKind.Movie, BaseItemKind.Episode },
                 Recursive = true,
-                AncestorIds = selectedLibraries.Select(id => Guid.Parse(id)).ToArray()
+                AncestorIds = validIds
             };
 
             var items = _libraryManager.GetItemList(query);
@@ -61,7 +78,7 @@ namespace Jellyfin.Plugin.Paperboy.Services
                 {
                     if (item.Path != null)
                     {
-                        persistenceService.MarkItemAsScanned(item.Id.ToString("N"), item.Path);
+                        persistenceService.MarkItemInHistory(item.Id.ToString("N"), item.Path);
                     }
                 }
             }

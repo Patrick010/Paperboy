@@ -28,16 +28,16 @@ namespace Jellyfin.Plugin.Paperboy.Tests
         }
 
         [Fact]
-        public void MarkItemAsScanned_And_IsItemScanned_SavesAndFindsItem()
+        public void MarkItemInHistory_And_IsItemInHistory_SavesAndFindsItem()
         {
             // Arrange
             var itemId = Guid.NewGuid().ToString("N");
             var itemPath = "/movies/Test Movie.mkv";
 
             // Act
-            _service.MarkItemAsScanned(itemId, itemPath);
-            var exists = _service.IsItemScanned(itemPath);
-            var notExists = _service.IsItemScanned("/movies/NotFound.mkv");
+            _service.MarkItemInHistory(itemId, itemPath);
+            var exists = _service.IsItemInHistory(itemPath);
+            var notExists = _service.IsItemInHistory("/movies/NotFound.mkv");
 
             // Assert
             Assert.True(exists);
@@ -45,28 +45,28 @@ namespace Jellyfin.Plugin.Paperboy.Tests
         }
 
         [Fact]
-        public void MarkItemAsScanned_Twice_DoesNotThrow()
+        public void MarkItemInHistory_Twice_DoesNotThrow()
         {
             // Arrange
             var itemId = Guid.NewGuid().ToString("N");
             var itemPath = "/movies/Test Movie.mkv";
 
             // Act
-            _service.MarkItemAsScanned(itemId, itemPath);
-            var exception = Record.Exception(() => _service.MarkItemAsScanned(itemId, itemPath));
+            _service.MarkItemInHistory(itemId, itemPath);
+            var exception = Record.Exception(() => _service.MarkItemInHistory(itemId, itemPath));
 
             // Assert
             Assert.Null(exception);
         }
 
         [Fact]
-        public void IsItemScanned_OnEmptyDb_ReturnsFalse()
+        public void IsItemInHistory_OnEmptyDb_ReturnsFalse()
         {
             // Arrange
             var itemPath = "/movies/NotFound.mkv";
 
             // Act
-            var exists = _service.IsItemScanned(itemPath);
+            var exists = _service.IsItemInHistory(itemPath);
 
             // Assert
             Assert.False(exists);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -9,6 +10,7 @@ using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 using Jellyfin.Plugin.Paperboy.Services;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Shared.DATA;
+using Jellyfin.Plugin.Paperboy.Shared.Dtos;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MediaBrowser.Controller.Entities;
@@ -37,7 +39,7 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
         }
 
         [HttpGet("Libraries")]
-        public ActionResult<IEnumerable<object>> GetLibraries()
+        public ActionResult<IEnumerable<LibraryDto>> GetLibraries()
         {
             return Ok(_paperboyService.GetLibraries());
         }
@@ -128,6 +130,66 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
             {
                 _logger.Error($"An unexpected error occurred while resetting the database: {e}");
                 return StatusCode(500, "Failed to reset database.");
+            }
+        }
+
+        [HttpPost("Random10")]
+        public IActionResult GenerateRandom10()
+        {
+            try
+            {
+                var db = new SQLiteDatabase(_config, _logger);
+                var persistenceService = new DataPersistenceService(db, _logger);
+                var scraper = new Jellyfin.Plugin.Paperboy.Scripts.SCRAPER.Scraper(_libraryManager, new System.Progress<double>(), System.Threading.CancellationToken.None, _config, persistenceService, _logger);
+
+                var validIds = _config.MonitoredLibraryIds
+                    .Select(id => Guid.TryParse(id, out var guid) ? (Guid?)guid : null)
+                    .Where(g => g.HasValue)
+                    .Select(g => g.Value)
+                    .ToArray();
+
+                if (!validIds.Any())
+                {
+                    return BadRequest("No valid monitored libraries configured.");
+                }
+
+                var query = new InternalItemsQuery
+                {
+                    IncludeItemTypes = new[] { BaseItemKind.Movie, BaseItemKind.Episode },
+                    Recursive = true,
+                    AncestorIds = validIds
+                };
+
+                var allItems = _libraryManager.GetItemList(query);
+
+                var random = new Random();
+                var randomItems = allItems.OrderBy(x => random.Next()).Take(10).ToList();
+
+                _logger.Info($"Adding {randomItems.Count} random items to pending newsletter.");
+
+                persistenceService.OpenConnection();
+                try
+                {
+                    foreach (var item in randomItems)
+                    {
+                        var fileObj = scraper.ParseItem(item);
+                        if(fileObj != null)
+                        {
+                            persistenceService.SaveItemToPending(fileObj);
+                        }
+                    }
+                }
+                finally
+                {
+                    persistenceService.CloseConnection();
+                }
+
+                return Ok($"{randomItems.Count} random items added to the pending newsletter.");
+            }
+            catch (System.Exception e)
+            {
+                _logger.Error($"An unexpected error occurred while generating random items: {e}");
+                return StatusCode(500, "Failed to generate random items.");
             }
         }
     }

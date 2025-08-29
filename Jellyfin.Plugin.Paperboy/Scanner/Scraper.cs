@@ -42,9 +42,9 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
             _imageHandler = new PosterImageHandler(config, logger);
         }
 
-        public Task<List<JsonFileObj>> ScanForNewItems()
+        public Task ScanForNewItems()
         {
-            var newItems = new List<JsonFileObj>();
+            var newItemsCount = 0;
             _logger.Info("Starting scan for new items...");
 
             try
@@ -54,14 +54,32 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
                 if (_config.MonitoredLibraryIds == null || !_config.MonitoredLibraryIds.Any())
                 {
                     _logger.Info("No libraries are configured for monitoring.");
-                    return Task.FromResult(newItems);
+                    return Task.CompletedTask;
+                }
+
+                var validIds = _config.MonitoredLibraryIds.Select(id =>
+                {
+                    if (Guid.TryParse(id, out var guid))
+                        return (Guid?)guid;
+
+                    _logger.Warn($"Invalid library id (expected GUID, got '{id}'). Skipping.");
+                    return null;
+                })
+                .Where(g => g.HasValue)
+                .Select(g => g.Value)
+                .ToArray();
+
+                if (!validIds.Any())
+                {
+                    _logger.Warn("No valid library IDs found. Nothing to scan.");
+                    return Task.CompletedTask;
                 }
 
                 var query = new InternalItemsQuery
                 {
                     IncludeItemTypes = new[] { BaseItemKind.Movie, BaseItemKind.Episode },
                     Recursive = true,
-                    AncestorIds = _config.MonitoredLibraryIds.Select(id => Guid.Parse(id)).ToArray()
+                    AncestorIds = validIds
                 };
 
                 var allItems = _libManager.GetItemList(query);
@@ -82,7 +100,7 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
                         continue;
                     }
 
-                    if (_persistenceService.IsItemScanned(item.Path))
+                    if (_persistenceService.IsItemInHistory(item.Path))
                     {
                         _logger.Debug($"'{item.Path}' has already been processed, skipping.");
                         continue;
@@ -95,8 +113,9 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
                         var fileObj = ParseItem(item);
                         if (fileObj != null)
                         {
-                            newItems.Add(fileObj);
-                            _persistenceService.MarkItemAsScanned(item.Id.ToString("N"), item.Path);
+                            _persistenceService.MarkItemInHistory(item.Id.ToString("N"), item.Path);
+                            _persistenceService.SaveItemToPending(fileObj);
+                            newItemsCount++;
                             _logger.Debug($"Successfully processed and marked '{item.Path}' as scanned.");
                         }
                     }
@@ -117,13 +136,13 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
             finally
             {
                 _persistenceService.CloseConnection();
-                _logger.Info($"Scan complete. Found {newItems.Count} new items.");
+                _logger.Info($"Scan complete. Found {newItemsCount} new items.");
             }
 
-            return Task.FromResult(newItems);
+            return Task.CompletedTask;
         }
 
-        private JsonFileObj ParseItem(BaseItem item)
+        public JsonFileObj ParseItem(BaseItem item)
         {
             BaseItem episode, season, series;
             string type;

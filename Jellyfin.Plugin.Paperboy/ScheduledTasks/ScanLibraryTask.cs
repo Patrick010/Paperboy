@@ -62,23 +62,9 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
 
             var scraper = new Scraper(_libraryManager, progress, cancellationToken, config, persistenceService, logger);
 
-            var newItems = await scraper.ScanForNewItems();
+            await scraper.ScanForNewItems();
 
-            if (newItems.Count > 0)
-            {
-                logger.Info("Found new items, proceeding to generate and send email.");
-                var htmlService = new HtmlService(config, logger);
-                var emailBody = htmlService.BuildNewsletterHtml(newItems);
-
-                var smtp = new Smtp(config, logger);
-                await smtp.SendMail(emailBody);
-                logger.Info("Email sent successfully.");
-            }
-            else
-            {
-                logger.Info("No new items found. No email will be sent.");
-            }
-
+            logger.Info("Filesystem scan complete.");
             progress.Report(100);
         }
     }
