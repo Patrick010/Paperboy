@@ -1,43 +1,83 @@
 #pragma warning disable 1591
 using System;
 using Jellyfin.Plugin.Paperboy.Configuration;
-using Jellyfin.Plugin.Paperboy.LOGGER;
 using MimeKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using System.Threading.Tasks;
+using MediaBrowser.Common.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Emails
 {
     public class Smtp
     {
-        private readonly PluginConfiguration _config;
-        private readonly Logger _logger;
+        private readonly IConfigurationManager _configManager;
+        private readonly ILogger<Smtp> _logger;
 
-        public Smtp(PluginConfiguration config, Logger logger)
+        public Smtp(IConfigurationManager configManager, ILogger<Smtp> logger)
         {
-            _config = config;
+            _configManager = configManager;
             _logger = logger;
+        }
+
+        public async Task SendTestMail(string imageUrl)
+        {
+            var config = _configManager.GetConfiguration<PluginConfiguration>("Jellyfin.Plugin.Paperboy");
+            _logger.LogDebug("Sending out test mail!");
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress("", config.FromAddr));
+
+            foreach (string email in config.ToAddr.Split(','))
+            {
+                message.Bcc.Add(new MailboxAddress("", email.Trim()));
+            }
+
+            message.Subject = "Jellyfin Paperboy - Test";
+
+            if (!string.IsNullOrEmpty(imageUrl))
+            {
+                message.Body = new TextPart("html")
+                {
+                    Text = $"<h1>Success!</h1><p>You have properly configured your email notification settings.</p><p>Here is an image from your library to test the Image Proxy:</p><img src=\"{imageUrl}\" />"
+                };
+            }
+            else
+            {
+                message.Body = new TextPart("plain")
+                {
+                    Text = "Success! You have properly configured your email notification settings. (No recent items found to test image proxy)."
+                };
+            }
+
+            using (var client = new SmtpClient())
+            {
+                await client.ConnectAsync(config.SMTPServer, config.SMTPPort, SecureSocketOptions.StartTls);
+                await client.AuthenticateAsync(config.SMTPUser, config.SMTPPass);
+                await client.SendAsync(message);
+                await client.DisconnectAsync(true);
+            }
         }
 
         public async Task SendMail(string htmlBody)
         {
             try
             {
-                _logger.Debug("Sending out mail!");
+                var config = _configManager.GetConfiguration<PluginConfiguration>("Jellyfin.Plugin.Paperboy");
+                _logger.LogDebug("Sending out mail!");
 
                 string currDate = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
                 var finalBody = htmlBody.Replace("{Date}", currDate, StringComparison.Ordinal);
 
                 var message = new MimeMessage();
-                message.From.Add(new MailboxAddress("", _config.FromAddr));
+                message.From.Add(new MailboxAddress("", config.FromAddr));
 
-                foreach (string email in _config.ToAddr.Split(','))
+                foreach (string email in config.ToAddr.Split(','))
                 {
                     message.Bcc.Add(new MailboxAddress("", email.Trim()));
                 }
 
-                message.Subject = _config.Subject;
+                message.Subject = config.Subject;
                 message.Body = new TextPart("html")
                 {
                     Text = finalBody
@@ -45,15 +85,15 @@ namespace Jellyfin.Plugin.Paperboy.Emails
 
                 using (var client = new SmtpClient())
                 {
-                    await client.ConnectAsync(_config.SMTPServer, _config.SMTPPort, SecureSocketOptions.StartTls);
-                    await client.AuthenticateAsync(_config.SMTPUser, _config.SMTPPass);
+                    await client.ConnectAsync(config.SMTPServer, config.SMTPPort, SecureSocketOptions.StartTls);
+                    await client.AuthenticateAsync(config.SMTPUser, config.SMTPPass);
                     await client.SendAsync(message);
                     await client.DisconnectAsync(true);
                 }
             }
             catch (Exception e)
             {
-                _logger.Error($"An unexpected error has occured while sending email: {e}");
+                _logger.LogError(e, "An unexpected error has occured while sending email");
                 throw; // Re-throw to allow the caller (ScanLibraryTask) to know it failed.
             }
         }

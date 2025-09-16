@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using Jellyfin.Plugin.Paperboy.Exceptions;
 using Jellyfin.Plugin.Paperboy.LOGGER;
 using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using System.Globalization;
 using Jellyfin.Plugin.Paperboy.Shared.DATA;
+using Microsoft.Data.Sqlite;
 
 namespace Jellyfin.Plugin.Paperboy.Services.Persistence
 {
@@ -58,11 +60,11 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
         {
             try
             {
-                var sanitizedPath = SanitizeDbItem(itemPath);
-                var query = $"SELECT COUNT(*) FROM ScannedHistory WHERE ItemPath = {sanitizedPath};";
-                foreach (var row in _db.Query(query))
+                var query = "SELECT COUNT(*) FROM ScannedHistory WHERE ItemPath = $itemPath;";
+                var parameters = new SqliteParameter[] { new SqliteParameter("$itemPath", itemPath) };
+                foreach (var row in _db.Query(query, parameters))
                 {
-                    if (row != null && row[0].ToInt() > 0)
+                    if (row != null && Convert.ToInt32(row[0], CultureInfo.InvariantCulture) > 0)
                     {
                         return true;
                     }
@@ -79,10 +81,13 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
         {
             try
             {
-                var sanitizedId = SanitizeDbItem(itemId);
-                var sanitizedPath = SanitizeDbItem(itemPath);
-                var sql = $"INSERT OR IGNORE INTO ScannedHistory (ItemId, ItemPath) VALUES ({sanitizedId}, {sanitizedPath});";
-                _db.ExecuteSQL(sql);
+                var sql = "INSERT OR IGNORE INTO ScannedHistory (ItemId, ItemPath) VALUES ($itemId, $itemPath);";
+                var parameters = new SqliteParameter[]
+                {
+                    new SqliteParameter("$itemId", itemId),
+                    new SqliteParameter("$itemPath", itemPath)
+                };
+                _db.ExecuteSQL(sql, parameters);
             }
             catch (Exception e)
             {
@@ -95,22 +100,24 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             try
             {
                 var sql = "INSERT OR IGNORE INTO PendingNewsletter (Filename, Title, Season, Episode, SeriesOverview, ImageURL, ItemID, PosterPath, Type, PremiereYear, RunTime, OfficialRating, CommunityRating) " +
-                          "VALUES (" +
-                              $"{SanitizeDbItem(item.Filename)}," +
-                              $"{SanitizeDbItem(item.Title)}," +
-                              $"{item.Season}," +
-                              $"{item.Episode}," +
-                              $"{SanitizeDbItem(item.SeriesOverview)}," +
-                              $"{SanitizeDbItem(item.ImageURL)}," +
-                              $"{SanitizeDbItem(item.ItemID)}," +
-                              $"{SanitizeDbItem(item.PosterPath)}," +
-                              $"{SanitizeDbItem(item.Type)}," +
-                              $"{SanitizeDbItem(item.PremiereYear)}," +
-                              $"{item.RunTime}," +
-                              $"{SanitizeDbItem(item.OfficialRating)}," +
-                              $"{item.CommunityRating ?? 0.0f}" +
-                          ");";
-                _db.ExecuteSQL(sql);
+                          "VALUES ($Filename, $Title, $Season, $Episode, $SeriesOverview, $ImageURL, $ItemID, $PosterPath, $Type, $PremiereYear, $RunTime, $OfficialRating, $CommunityRating);";
+                var parameters = new SqliteParameter[]
+                {
+                    new SqliteParameter("$Filename", item.Filename),
+                    new SqliteParameter("$Title", item.Title),
+                    new SqliteParameter("$Season", item.Season),
+                    new SqliteParameter("$Episode", item.Episode),
+                    new SqliteParameter("$SeriesOverview", item.SeriesOverview),
+                    new SqliteParameter("$ImageURL", item.ImageURL),
+                    new SqliteParameter("$ItemID", item.ItemID),
+                    new SqliteParameter("$PosterPath", item.PosterPath),
+                    new SqliteParameter("$Type", item.Type),
+                    new SqliteParameter("$PremiereYear", item.PremiereYear),
+                    new SqliteParameter("$RunTime", item.RunTime),
+                    new SqliteParameter("$OfficialRating", item.OfficialRating),
+                    new SqliteParameter("$CommunityRating", item.CommunityRating ?? (object)DBNull.Value)
+                };
+                _db.ExecuteSQL(sql, parameters);
             }
             catch (Exception e)
             {
@@ -124,7 +131,7 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             var jsonHelper = new JsonFileObj();
             try
             {
-                foreach (var row in _db.Query("SELECT * FROM PendingNewsletter;"))
+                foreach (var row in _db.Query("SELECT * FROM PendingNewsletter;", new SqliteParameter[0]))
                 {
                     if (row != null)
                     {
@@ -149,15 +156,6 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             {
                 throw new DatabaseException("Failed to clear pending newsletter.", e);
             }
-        }
-
-        private string SanitizeDbItem(string unsanitizedString)
-        {
-            if (string.IsNullOrEmpty(unsanitizedString))
-            {
-                return "''";
-            }
-            return "'" + unsanitizedString.Replace("'", "''", StringComparison.Ordinal) + "'";
         }
     }
 }

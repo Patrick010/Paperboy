@@ -9,6 +9,11 @@ using Jellyfin.Plugin.Paperboy.Scripts.SCRAPER;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Globalization;
 using MediaBrowser.Model.Tasks;
+using Microsoft.Extensions.Logging;
+using MediaBrowser.Common.Configuration;
+using Jellyfin.Plugin.Paperboy.Services.Persistence;
+using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
+using Jellyfin.Plugin.Paperboy.Scripts.SCRAPER;
 
 namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
 {
@@ -18,10 +23,20 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
     public class ScanLibraryTask : IScheduledTask
     {
         private readonly ILibraryManager _libraryManager;
+        private readonly DataPersistenceService _persistenceService;
+        private readonly PosterImageHandler _imageHandler;
+        private readonly ILogger<Scraper> _scraperLogger;
+        private readonly IConfigurationManager _configManager;
+        private readonly ILogger<ScanLibraryTask> _logger;
 
-        public ScanLibraryTask(ILibraryManager libraryManager)
+        public ScanLibraryTask(ILibraryManager libraryManager, DataPersistenceService persistenceService, PosterImageHandler imageHandler, ILogger<Scraper> scraperLogger, IConfigurationManager configManager, ILogger<ScanLibraryTask> logger)
         {
             _libraryManager = libraryManager;
+            _persistenceService = persistenceService;
+            _imageHandler = imageHandler;
+            _scraperLogger = scraperLogger;
+            _configManager = configManager;
+            _logger = logger;
         }
 
         /// <inheritdoc />
@@ -34,7 +49,7 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
         public string Category => "Paperboy";
 
         /// <inheritdoc />
-        public string Key => "EmailPaperboy";
+        public string Key => "ScanPaperboyLibrary";
 
         /// <summary>
         /// Creates the triggers that define when the task will run.
@@ -55,16 +70,11 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
             cancellationToken.ThrowIfCancellationRequested();
             progress.Report(0);
 
-            var config = Plugin.Instance.Configuration;
-            var logger = Plugin.Instance.Logger;
-            var db = new Jellyfin.Plugin.Paperboy.Shared.DATA.SQLiteDatabase(config, logger);
-            var persistenceService = new Jellyfin.Plugin.Paperboy.Services.Persistence.DataPersistenceService(db, logger);
+            var scraper = new Scraper(_libraryManager, _persistenceService, _imageHandler, _scraperLogger, _configManager);
 
-            var scraper = new Scraper(_libraryManager, progress, cancellationToken, config, persistenceService, logger);
+            await scraper.ScanForNewItems(progress, cancellationToken);
 
-            await scraper.ScanForNewItems();
-
-            logger.Info("Filesystem scan complete.");
+            _logger.LogInformation("Filesystem scan complete.");
             progress.Report(100);
         }
     }

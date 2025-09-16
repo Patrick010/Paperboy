@@ -4,6 +4,18 @@
 </p>
 This is my first end-to-end C# project, but I hope you enjoy!
 
+# Current State
+
+**WARNING:** This plugin is currently in an unstable state and is not recommended for production use. It is undergoing a major refactoring to address critical bugs and security vulnerabilities.
+
+# Build
+
+To build the plugin, you will need the .NET 8.0 SDK.
+
+```bash
+./build_and_test.sh
+```
+
 # Description
 This plugin automatically scans your Jellyfin libraries for new media, generates a beautiful HTML newsletter, and sends it to you via email. It's a great way to keep up with your ever-growing collection.
 

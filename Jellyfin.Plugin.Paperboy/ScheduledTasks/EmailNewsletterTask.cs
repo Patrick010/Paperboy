@@ -10,6 +10,7 @@ using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Globalization;
 using MediaBrowser.Model.Tasks;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
 {
@@ -18,11 +19,17 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
     /// </summary>
     public class EmailNewsletterTask : IScheduledTask
     {
-        private readonly ILibraryManager _libraryManager;
+        private readonly DataPersistenceService _persistenceService;
+        private readonly HtmlService _htmlService;
+        private readonly Smtp _smtp;
+        private readonly ILogger<EmailNewsletterTask> _logger;
 
-        public EmailNewsletterTask(ILibraryManager libraryManager)
+        public EmailNewsletterTask(DataPersistenceService persistenceService, HtmlService htmlService, Smtp smtp, ILogger<EmailNewsletterTask> logger)
         {
-            _libraryManager = libraryManager;
+            _persistenceService = persistenceService;
+            _htmlService = htmlService;
+            _smtp = smtp;
+            _logger = logger;
         }
 
         /// <inheritdoc />
@@ -56,36 +63,29 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
             cancellationToken.ThrowIfCancellationRequested();
             progress.Report(0);
 
-            var config = Plugin.Instance.Configuration;
-            var logger = Plugin.Instance.Logger;
-            var db = new Jellyfin.Plugin.Paperboy.Shared.DATA.SQLiteDatabase(config, logger);
-            var persistenceService = new DataPersistenceService(db, logger);
-
             try
             {
-                persistenceService.OpenConnection();
-                var newItems = persistenceService.GetPendingNewsletterItems();
+                _persistenceService.OpenConnection();
+                var newItems = _persistenceService.GetPendingNewsletterItems();
 
                 if (newItems.Any())
                 {
-                    logger.Info($"Found {newItems.Count} new items to email.");
-                    var htmlService = new HtmlService(config, logger);
-                    var emailBody = htmlService.BuildNewsletterHtml(newItems);
+                    _logger.LogInformation("Found {Count} new items to email.", newItems.Count);
+                    var emailBody = _htmlService.BuildNewsletterHtml(newItems);
 
-                    var smtp = new Smtp(config, logger);
-                    await smtp.SendMail(emailBody);
+                    await _smtp.SendMail(emailBody);
 
-                    logger.Info("Email sent successfully. Clearing pending items.");
-                    persistenceService.ClearPendingNewsletter();
+                    _logger.LogInformation("Email sent successfully. Clearing pending items.");
+                    _persistenceService.ClearPendingNewsletter();
                 }
                 else
                 {
-                    logger.Info("No new items found in pending newsletter. No email will be sent.");
+                    _logger.LogInformation("No new items found in pending newsletter. No email will be sent.");
                 }
             }
             finally
             {
-                persistenceService.CloseConnection();
+                _persistenceService.CloseConnection();
             }
 
             progress.Report(100);

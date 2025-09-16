@@ -1,7 +1,8 @@
 using Jellyfin.Plugin.Paperboy.Configuration;
-using Jellyfin.Plugin.Paperboy.LOGGER;
 using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
 using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using MediaBrowser.Common.Configuration;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
@@ -9,27 +10,24 @@ namespace Jellyfin.Plugin.Paperboy.Tests
 {
     public class PosterImageHandlerTests
     {
-        private readonly Logger _logger;
-        private readonly PluginConfiguration _config;
-
-        public PosterImageHandlerTests()
-        {
-            _config = new PluginConfiguration { LogDirectoryPath = Path.GetTempPath() };
-            _logger = new Logger(_config);
-        }
-
         [Fact]
         public void FetchImagePoster_ReturnsProxyUrl()
         {
             // Arrange
-            var handler = new PosterImageHandler(_config, _logger);
+            var config = new PluginConfiguration { Hostname = "http://localhost:8096" };
+            var mockConfigManager = new Mock<IConfigurationManager>();
+            mockConfigManager.Setup(x => x.GetConfiguration("Jellyfin.Plugin.Paperboy")).Returns(config);
+
+            var mockLogger = new Mock<ILogger<PosterImageHandler>>();
+
+            var handler = new PosterImageHandler(mockConfigManager.Object, mockLogger.Object);
             var item = new JsonFileObj { ItemID = "12345" };
 
             // Act
             var result = handler.FetchImagePoster(item);
 
             // Assert
-            Assert.Equal("/Paperboy/Image?id=12345", result);
+            Assert.Equal("http://localhost:8096/Paperboy/Image?id=12345", result);
         }
     }
 }

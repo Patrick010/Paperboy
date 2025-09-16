@@ -18,51 +18,50 @@ using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Tasks;
+using Microsoft.Extensions.Logging;
+using MediaBrowser.Common.Configuration;
 
 namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
 {
     public class Scraper
     {
-        private readonly PluginConfiguration _config;
         private readonly ILibraryManager _libManager;
         private readonly DataPersistenceService _persistenceService;
         private readonly PosterImageHandler _imageHandler;
-        private readonly Logger _logger;
-        private readonly IProgress<double> _progress;
-        private readonly CancellationToken _cancelToken;
+        private readonly ILogger<Scraper> _logger;
+        private readonly IConfigurationManager _configManager;
 
-        public Scraper(ILibraryManager libraryManager, IProgress<double> passedProgress, CancellationToken cancellationToken, PluginConfiguration config, DataPersistenceService persistenceService, Logger logger)
+        public Scraper(ILibraryManager libraryManager, DataPersistenceService persistenceService, PosterImageHandler imageHandler, ILogger<Scraper> logger, IConfigurationManager configManager)
         {
             _logger = logger;
-            _progress = passedProgress;
-            _cancelToken = cancellationToken;
-            _config = config;
             _libManager = libraryManager;
             _persistenceService = persistenceService;
-            _imageHandler = new PosterImageHandler(config, logger);
+            _imageHandler = imageHandler;
+            _configManager = configManager;
         }
 
-        public Task ScanForNewItems()
+        public Task ScanForNewItems(IProgress<double> progress, CancellationToken cancelToken)
         {
             var newItemsCount = 0;
-            _logger.Info("Starting scan for new items...");
+            _logger.LogInformation("Starting scan for new items...");
+            var config = _configManager.GetConfiguration<PluginConfiguration>("Jellyfin.Plugin.Paperboy");
 
             try
             {
                 _persistenceService.OpenConnection();
 
-                if (_config.MonitoredLibraryIds == null || !_config.MonitoredLibraryIds.Any())
+                if (config.MonitoredLibraryIds == null || !config.MonitoredLibraryIds.Any())
                 {
-                    _logger.Info("No libraries are configured for monitoring.");
+                    _logger.LogInformation("No libraries are configured for monitoring.");
                     return Task.CompletedTask;
                 }
 
-                var validIds = _config.MonitoredLibraryIds.Select(id =>
+                var validIds = config.MonitoredLibraryIds.Select(id =>
                 {
                     if (Guid.TryParse(id, out var guid))
                         return (Guid?)guid;
 
-                    _logger.Warn($"Invalid library id (expected GUID, got '{id}'). Skipping.");
+                    _logger.LogWarning("Invalid library id (expected GUID, got '{Id}'). Skipping.", id);
                     return null;
                 })
                 .Where(g => g.HasValue)
@@ -71,7 +70,7 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
 
                 if (!validIds.Any())
                 {
-                    _logger.Warn("No valid library IDs found. Nothing to scan.");
+                    _logger.LogWarning("No valid library IDs found. Nothing to scan.");
                     return Task.CompletedTask;
                 }
 
@@ -86,28 +85,28 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
                 var totalItems = allItems.Count;
                 var processedCount = 0;
 
-                _logger.Info($"Found {totalItems} total items to check.");
+                _logger.LogInformation("Found {TotalItems} total items to check.", totalItems);
 
                 foreach (var item in allItems)
                 {
-                    _cancelToken.ThrowIfCancellationRequested();
+                    cancelToken.ThrowIfCancellationRequested();
                     processedCount++;
-                    _progress.Report((double)processedCount / totalItems * 100);
+                    progress.Report((double)processedCount / totalItems * 100);
 
                     if (item?.Path == null || item.LocationType == LocationType.Virtual)
                     {
-                        _logger.Debug("Item has no physical path, skipping.");
+                        _logger.LogDebug("Item has no physical path, skipping.");
                         continue;
                     }
 
                     if (_persistenceService.IsItemInHistory(item.Path))
                     {
-                        _logger.Debug($"'{item.Path}' has already been processed, skipping.");
+                        _logger.LogDebug("'{Path}' has already been processed, skipping.", item.Path);
                         continue;
                     }
 
                     // This is a new item
-                    _logger.Info($"Found new item: '{item.Path}'");
+                    _logger.LogInformation("Found new item: '{Path}'", item.Path);
                     try
                     {
                         var fileObj = ParseItem(item);
@@ -116,27 +115,27 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
                             _persistenceService.MarkItemInHistory(item.Id.ToString("N"), item.Path);
                             _persistenceService.SaveItemToPending(fileObj);
                             newItemsCount++;
-                            _logger.Debug($"Successfully processed and marked '{item.Path}' as scanned.");
+                            _logger.LogDebug("Successfully processed and marked '{Path}' as scanned.", item.Path);
                         }
                     }
                     catch (ScraperException e)
                     {
-                        _logger.Warn($"Skipping item due to scraping error: {e.Message}");
+                        _logger.LogWarning("Skipping item due to scraping error: {Message}", e.Message);
                     }
                     catch (Exception e)
                     {
-                        _logger.Error($"An unexpected error occurred while processing new item '{item.Path}': {e}");
+                        _logger.LogError(e, "An unexpected error occurred while processing new item '{Path}'", item.Path);
                     }
                 }
             }
             catch (Exception e)
             {
-                _logger.Error($"A critical error occurred during the scan: {e}");
+                _logger.LogError(e, "A critical error occurred during the scan");
             }
             finally
             {
                 _persistenceService.CloseConnection();
-                _logger.Info($"Scan complete. Found {newItemsCount} new items.");
+                _logger.LogInformation("Scan complete. Found {NewItemsCount} new items.", newItemsCount);
             }
 
             return Task.CompletedTask;
@@ -161,7 +160,7 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
             }
             else
             {
-                _logger.Debug($"Item '{item.Name}' is not a Movie or Episode, skipping.");
+                _logger.LogDebug("Item '{Name}' is not a Movie or Episode, skipping.", item.Name);
                 return null;
             }
 
