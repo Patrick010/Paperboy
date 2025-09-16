@@ -12,13 +12,13 @@ namespace Jellyfin.Plugin.Paperboy.Emails
 {
     public class Smtp
     {
-        private readonly IConfigurationManager _configManager;
         private readonly ILogger<Smtp> _logger;
+        private readonly IConfigurationManager _configManager;
 
-        public Smtp(IConfigurationManager configManager, ILogger<Smtp> logger)
+        public Smtp(ILogger<Smtp> logger, IConfigurationManager configManager)
         {
-            _configManager = configManager;
             _logger = logger;
+            _configManager = configManager;
         }
 
         public async Task SendTestMail(string imageUrl)

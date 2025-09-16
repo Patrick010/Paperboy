@@ -8,5 +8,6 @@ namespace Jellyfin.Plugin.Paperboy.Services
     {
         IEnumerable<LibraryDto> GetLibraries();
         Task<string> CatchUp();
+        Task GenerateRandom10();
     }
 }

@@ -29,22 +29,20 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
         private readonly DataPersistenceService _persistenceService;
         private readonly PosterImageHandler _imageHandler;
         private readonly ILogger<Scraper> _logger;
-        private readonly IConfigurationManager _configManager;
 
-        public Scraper(ILibraryManager libraryManager, DataPersistenceService persistenceService, PosterImageHandler imageHandler, ILogger<Scraper> logger, IConfigurationManager configManager)
+        public Scraper(ILibraryManager libraryManager, DataPersistenceService persistenceService, PosterImageHandler imageHandler, ILogger<Scraper> logger)
         {
             _logger = logger;
             _libManager = libraryManager;
             _persistenceService = persistenceService;
             _imageHandler = imageHandler;
-            _configManager = configManager;
         }
 
         public Task ScanForNewItems(IProgress<double> progress, CancellationToken cancelToken)
         {
             var newItemsCount = 0;
             _logger.LogInformation("Starting scan for new items...");
-            var config = _configManager.GetConfiguration<PluginConfiguration>("Jellyfin.Plugin.Paperboy");
+            var config = Plugin.Instance.Configuration;
 
             try
             {

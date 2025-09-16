@@ -9,16 +9,27 @@ using Jellyfin.Plugin.Paperboy.Shared.Dtos;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Querying;
+using Microsoft.Extensions.Logging;
+using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
+using Jellyfin.Plugin.Paperboy.Scripts.SCRAPER;
 
 namespace Jellyfin.Plugin.Paperboy.Services
 {
     public class PaperboyService : IPaperboyService
     {
         private readonly ILibraryManager _libraryManager;
+        private readonly DataPersistenceService _persistenceService;
+        private readonly ILogger<PaperboyService> _logger;
+        private readonly PosterImageHandler _imageHandler;
+        private readonly ILogger<Scraper> _scraperLogger;
 
-        public PaperboyService(ILibraryManager libraryManager)
+        public PaperboyService(ILibraryManager libraryManager, DataPersistenceService persistenceService, ILogger<PaperboyService> logger, PosterImageHandler imageHandler, ILogger<Scraper> scraperLogger)
         {
             _libraryManager = libraryManager;
+            _persistenceService = persistenceService;
+            _logger = logger;
+            _imageHandler = imageHandler;
+            _scraperLogger = scraperLogger;
         }
 
         public IEnumerable<LibraryDto> GetLibraries()
@@ -88,6 +99,56 @@ namespace Jellyfin.Plugin.Paperboy.Services
             }
 
             return Task.FromResult($"{items.Count} items have been marked as 'seen'.");
+        }
+
+        public Task GenerateRandom10()
+        {
+            var config = Plugin.Instance.Configuration;
+            var scraper = new Scraper(_libraryManager, _persistenceService, _imageHandler, _scraperLogger);
+
+            var validIds = config.MonitoredLibraryIds
+                .Select(id => Guid.TryParse(id, out var guid) ? (Guid?)guid : null)
+                .Where(g => g.HasValue)
+                .Select(g => g.Value)
+                .ToArray();
+
+            if (!validIds.Any())
+            {
+                return Task.CompletedTask;
+            }
+
+            var query = new InternalItemsQuery
+            {
+                IncludeItemTypes = new[] { BaseItemKind.Movie, BaseItemKind.Episode },
+                Recursive = true,
+                AncestorIds = validIds
+            };
+
+            var allItems = _libraryManager.GetItemList(query);
+
+            var random = new Random();
+            var randomItems = allItems.OrderBy(x => random.Next()).Take(10).ToList();
+
+            _logger.LogInformation("Adding {Count} random items to pending newsletter.", randomItems.Count);
+
+            _persistenceService.OpenConnection();
+            try
+            {
+                foreach (var item in randomItems)
+                {
+                    var fileObj = scraper.ParseItem(item);
+                    if(fileObj != null)
+                    {
+                        _persistenceService.SaveItemToPending(fileObj);
+                    }
+                }
+            }
+            finally
+            {
+                _persistenceService.CloseConnection();
+            }
+
+            return Task.CompletedTask;
         }
     }
 }

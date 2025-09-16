@@ -20,7 +20,7 @@ namespace Jellyfin.Plugin.Paperboy.Tests
 
             var mockLogger = new Mock<ILogger<PosterImageHandler>>();
 
-            var handler = new PosterImageHandler(mockConfigManager.Object, mockLogger.Object);
+            var handler = new PosterImageHandler(mockLogger.Object, mockConfigManager.Object);
             var item = new JsonFileObj { ItemID = "12345" };
 
             // Act

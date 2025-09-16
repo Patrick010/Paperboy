@@ -85,12 +85,18 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
         }
 
         [HttpPost("Random10")]
-        public IActionResult GenerateRandom10()
+        public async Task<IActionResult> GenerateRandom10()
         {
-            // This endpoint is for testing and debugging, so it's okay to have some logic here.
-            // However, it should be simplified to use the paperboy service.
-            // This is out of scope for the current refactoring.
-            return Ok("Not implemented.");
+            try
+            {
+                await _paperboyService.GenerateRandom10();
+                return Ok("10 random items added to the pending newsletter.");
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "An unexpected error occurred while generating random items");
+                return StatusCode(500, "Failed to generate random items.");
+            }
         }
     }
 }

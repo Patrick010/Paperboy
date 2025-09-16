@@ -20,10 +20,10 @@ namespace Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler
 
     public class PosterImageHandler
     {
-        private readonly IConfigurationManager _configManager;
         private readonly ILogger<PosterImageHandler> _logger;
+        private readonly IConfigurationManager _configManager;
 
-        public PosterImageHandler(IConfigurationManager configManager, ILogger<PosterImageHandler> logger)
+        public PosterImageHandler(ILogger<PosterImageHandler> logger, IConfigurationManager configManager)
         {
             _logger = logger;
             _configManager = configManager;
@@ -31,7 +31,7 @@ namespace Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler
 
         public string FetchImagePoster(JsonFileObj item)
         {
-            var config = (PluginConfiguration)_configManager.GetConfiguration("Jellyfin.Plugin.Paperboy");
+            var config = _configManager.GetConfiguration<PluginConfiguration>("Jellyfin.Plugin.Paperboy");
             var host = config.Hostname.TrimEnd('/');
             return $"{host}/Paperboy/Image?id={item.ItemID}";
         }
