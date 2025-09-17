@@ -15,6 +15,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Services
 {
+    /// <inheritdoc />
     public class PaperboyService : IPaperboyService
     {
         private readonly ILibraryManager _libraryManager;
@@ -25,6 +26,15 @@ namespace Jellyfin.Plugin.Paperboy.Services
         private readonly IConfigurationManager _configManager;
         private PluginConfiguration? _config;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PaperboyService"/> class.
+        /// </summary>
+        /// <param name="libraryManager">The library manager.</param>
+        /// <param name="persistenceService">The persistence service.</param>
+        /// <param name="logger">The logger.</param>
+        /// <param name="imageHandler">The image handler.</param>
+        /// <param name="scraperLogger">The scraper logger.</param>
+        /// <param name="configManager">The configuration manager.</param>
         public PaperboyService(
             ILibraryManager libraryManager,
             DataPersistenceService persistenceService,
@@ -47,6 +57,7 @@ namespace Jellyfin.Plugin.Paperboy.Services
                              ?? new PluginConfiguration();
         }
 
+        /// <inheritdoc />
         public IEnumerable<LibraryDto> GetLibraries()
         {
             return _libraryManager.GetVirtualFolders().Select(f => new LibraryDto
@@ -56,6 +67,7 @@ namespace Jellyfin.Plugin.Paperboy.Services
             });
         }
 
+        /// <inheritdoc />
         public Task<string> CatchUp()
         {
             var config = GetConfig();
@@ -75,7 +87,7 @@ namespace Jellyfin.Plugin.Paperboy.Services
                 return null;
             })
             .Where(g => g.HasValue)
-            .Select(g => g.Value)
+            .Select(g => g!.Value)
             .ToArray();
 
             if (!validIds.Any())
@@ -112,6 +124,7 @@ namespace Jellyfin.Plugin.Paperboy.Services
             return Task.FromResult($"{items.Count} items have been marked as 'seen'.");
         }
 
+        /// <inheritdoc />
         public Task GenerateRandom10()
         {
             var config = GetConfig();
@@ -120,7 +133,7 @@ namespace Jellyfin.Plugin.Paperboy.Services
             var validIds = config.MonitoredLibraryIds
                 .Select(id => Guid.TryParse(id, out var guid) ? (Guid?)guid : null)
                 .Where(g => g.HasValue)
-                .Select(g => g.Value)
+                .Select(g => g!.Value)
                 .ToArray();
 
             if (!validIds.Any())

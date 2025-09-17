@@ -28,17 +28,29 @@ namespace Jellyfin.Plugin.Paperboy.Shared.Entities
         }
 
         public string Filename { get; set; }
+
         public string Title { get; set; }
+
         public int Season { get; set; }
+
         public int Episode { get; set; }
+
         public string SeriesOverview { get; set; }
+
         public string ImageURL { get; set; }
+
         public string ItemID { get; set; }
+
         public string PosterPath { get; set; }
+
         public string Type { get; set; }
+
         public string PremiereYear { get; set; }
+
         public int RunTime { get; set; }
+
         public string OfficialRating { get; set; }
+
         public float? CommunityRating { get; set; }
 
         public JsonFileObj ConvertToObj(object[] row)

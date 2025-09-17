@@ -9,17 +9,28 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Services.Persistence
 {
+    /// <summary>
+    /// A service that handles data persistence.
+    /// </summary>
     public class DataPersistenceService
     {
         private readonly SQLiteDatabase _db;
         private readonly ILogger<DataPersistenceService> _logger;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="DataPersistenceService"/> class.
+        /// </summary>
+        /// <param name="db">The database.</param>
+        /// <param name="logger">The logger.</param>
         public DataPersistenceService(SQLiteDatabase db, ILogger<DataPersistenceService> logger)
         {
             _db = db;
             _logger = logger;
         }
 
+        /// <summary>
+        /// Opens the database connection.
+        /// </summary>
         public void OpenConnection()
         {
             try
@@ -32,6 +43,9 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
+        /// <summary>
+        /// Closes the database connection.
+        /// </summary>
         public void CloseConnection()
         {
             try
@@ -44,6 +58,9 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
+        /// <summary>
+        /// Resets the database.
+        /// </summary>
         public void ResetDatabase()
         {
             try
@@ -56,6 +73,11 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
+        /// <summary>
+        /// Checks if an item is in the history.
+        /// </summary>
+        /// <param name="itemPath">The item path.</param>
+        /// <returns><c>true</c> if the item is in the history, <c>false</c> otherwise.</returns>
         public bool IsItemInHistory(string itemPath)
         {
             try
@@ -77,6 +99,11 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
+        /// <summary>
+        /// Marks an item as seen in the history.
+        /// </summary>
+        /// <param name="itemId">The item id.</param>
+        /// <param name="itemPath">The item path.</param>
         public void MarkItemInHistory(string itemId, string itemPath)
         {
             try
@@ -95,6 +122,10 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
+        /// <summary>
+        /// Saves an item to the pending newsletter.
+        /// </summary>
+        /// <param name="item">The item to save.</param>
         public void SaveItemToPending(JsonFileObj item)
         {
             try
@@ -125,6 +156,10 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             }
         }
 
+        /// <summary>
+        /// Gets the pending newsletter items.
+        /// </summary>
+        /// <returns>A list of pending newsletter items.</returns>
         public List<JsonFileObj> GetPendingNewsletterItems()
         {
             var items = new List<JsonFileObj>();
@@ -146,6 +181,9 @@ namespace Jellyfin.Plugin.Paperboy.Services.Persistence
             return items;
         }
 
+        /// <summary>
+        /// Clears the pending newsletter.
+        /// </summary>
         public void ClearPendingNewsletter()
         {
             try

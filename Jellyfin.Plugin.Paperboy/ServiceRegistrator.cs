@@ -12,8 +12,12 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy
 {
+    /// <summary>
+    /// Registers the services used by the plugin.
+    /// </summary>
     public class ServiceRegistrator : IPluginServiceRegistrator
     {
+        /// <inheritdoc />
         public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
         {
             serviceCollection.AddSingleton<IPaperboyService>(s => new PaperboyService(

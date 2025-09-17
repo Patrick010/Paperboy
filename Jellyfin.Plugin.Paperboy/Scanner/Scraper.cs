@@ -6,15 +6,14 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
-using MediaBrowser.Controller.Entities.Movies;
-using MediaBrowser.Controller.Entities.TV;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Exceptions;
-using Jellyfin.Plugin.Paperboy.Scanner;
-using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
+using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.Movies;
+using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
 using Microsoft.Extensions.Logging;
@@ -75,7 +74,7 @@ namespace Jellyfin.Plugin.Paperboy.Scanner
                     return null;
                 })
                 .Where(g => g.HasValue)
-                .Select(g => g.Value)
+                .Select(g => g!.Value)
                 .ToArray();
 
                 if (!validIds.Any())
@@ -151,9 +150,10 @@ namespace Jellyfin.Plugin.Paperboy.Scanner
             return Task.CompletedTask;
         }
 
-        public JsonFileObj ParseItem(BaseItem item)
+        public JsonFileObj? ParseItem(BaseItem item)
         {
-            BaseItem episode, season, series;
+            BaseItem episode;
+            BaseItem? season, series;
             string type;
 
             if (item is Episode)

@@ -10,6 +10,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Controllers
 {
+    /// <summary>
+    /// The Paperboy plugin controller.
+    /// </summary>
     [ApiController]
     [Route("Paperboy/Configuration")]
     public class ConfigController : ControllerBase
@@ -19,6 +22,13 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
         private readonly DataPersistenceService _persistenceService;
         private readonly Smtp _smtp;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ConfigController"/> class.
+        /// </summary>
+        /// <param name="paperboyService">Instance of the <see cref="IPaperboyService"/> interface.</param>
+        /// <param name="logger">Instance of the <see cref="ILogger"/> interface.</param>
+        /// <param name="persistenceService">Instance of the <see cref="DataPersistenceService"/> interface.</param>
+        /// <param name="smtp">Instance of the <see cref="Smtp"/> interface.</param>
         public ConfigController(IPaperboyService paperboyService, ILogger<ConfigController> logger, DataPersistenceService persistenceService, Smtp smtp)
         {
             _paperboyService = paperboyService;
@@ -27,12 +37,20 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
             _smtp = smtp;
         }
 
+        /// <summary>
+        /// Gets the libraries.
+        /// </summary>
+        /// <returns>An <see cref="ActionResult"/> containing the libraries.</returns>
         [HttpGet("Libraries")]
         public ActionResult<IEnumerable<LibraryDto>> GetLibraries()
         {
             return Ok(_paperboyService.GetLibraries());
         }
 
+        /// <summary>
+        /// Marks all items in the library as seen.
+        /// </summary>
+        /// <returns>A <see cref="Task{TResult}"/> representing the asynchronous operation.</returns>
         [HttpPost("CatchUp")]
         public async Task<ActionResult> CatchUp()
         {
@@ -40,6 +58,10 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Sends a test email.
+        /// </summary>
+        /// <returns>A <see cref="Task{TResult}"/> representing the asynchronous operation.</returns>
         [HttpPost("Test")]
         public async Task<IActionResult> SendTestMail()
         {
@@ -55,6 +77,10 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
             }
         }
 
+        /// <summary>
+        /// Resets the database.
+        /// </summary>
+        /// <returns>A <see cref="OkResult"/>.</returns>
         [HttpPost("Reset")]
         public IActionResult ResetDatabase()
         {
@@ -71,6 +97,10 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
             }
         }
 
+        /// <summary>
+        /// Generates 10 random items and adds them to the pending newsletter.
+        /// </summary>
+        /// <returns>A <see cref="Task{TResult}"/> representing the asynchronous operation.</returns>
         [HttpPost("Random10")]
         public async Task<IActionResult> GenerateRandom10()
         {

@@ -1,12 +1,12 @@
 #pragma warning disable 1591
 using System;
+using System.Threading.Tasks;
 using Jellyfin.Plugin.Paperboy.Configuration;
-using MimeKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
-using System.Threading.Tasks;
 using MediaBrowser.Common.Configuration;
 using Microsoft.Extensions.Logging;
+using MimeKit;
 
 namespace Jellyfin.Plugin.Paperboy.Emails
 {
@@ -28,16 +28,16 @@ namespace Jellyfin.Plugin.Paperboy.Emails
                              ?? new PluginConfiguration();
         }
 
-        public async Task SendTestMail(string imageUrl)
+        public async Task SendTestMail(string? imageUrl)
         {
             var config = GetConfig();
             _logger.LogDebug("Sending out test mail!");
             var message = new MimeMessage();
-            message.From.Add(new MailboxAddress("", config.FromAddr));
+            message.From.Add(new MailboxAddress(string.Empty, config.FromAddr));
 
             foreach (string email in config.ToAddr.Split(','))
             {
-                message.Bcc.Add(new MailboxAddress("", email.Trim()));
+                message.Bcc.Add(new MailboxAddress(string.Empty, email.Trim()));
             }
 
             message.Subject = "Jellyfin Paperboy - Test";
@@ -77,11 +77,11 @@ namespace Jellyfin.Plugin.Paperboy.Emails
                 var finalBody = htmlBody.Replace("{Date}", currDate, StringComparison.Ordinal);
 
                 var message = new MimeMessage();
-                message.From.Add(new MailboxAddress("", config.FromAddr));
+                message.From.Add(new MailboxAddress(string.Empty, config.FromAddr));
 
                 foreach (string email in config.ToAddr.Split(','))
                 {
-                    message.Bcc.Add(new MailboxAddress("", email.Trim()));
+                    message.Bcc.Add(new MailboxAddress(string.Empty, email.Trim()));
                 }
 
                 message.Subject = config.Subject;

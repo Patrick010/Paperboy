@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Scanner
 {
-
+    /// <inheritdoc />
     public class PosterImageHandler
     {
         private readonly ILogger<PosterImageHandler> _logger;

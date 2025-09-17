@@ -16,6 +16,14 @@ namespace Jellyfin.Plugin.Paperboy;
 /// </summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
+    /// <summary>
+    /// Gets the current plugin instance.
+    /// </summary>
+    public static Plugin? Instance { get; private set; }
+
+    /// <summary>
+    /// Gets the logger.
+    /// </summary>
     public Logger Logger { get; private set; }
 
     /// <summary>
@@ -54,11 +62,6 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     /// <inheritdoc />
     public override Guid Id => Guid.Parse("60f478ab-2dd6-4ea0-af10-04d033f75979");
-
-    /// <summary>
-    /// Gets the current plugin instance.
-    /// </summary>
-    public static Plugin? Instance { get; set; }
 
     /// <inheritdoc />
     public IEnumerable<PluginPageInfo> GetPages()

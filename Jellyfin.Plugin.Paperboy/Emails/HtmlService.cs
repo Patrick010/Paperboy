@@ -83,7 +83,10 @@ namespace Jellyfin.Plugin.Paperboy.Emails
             foreach (var seasonGroup in groupedSeasons)
             {
                 var episodes = seasonGroup.Select(e => e.Episode).OrderBy(e => e).Distinct().ToList();
-                if (episodes.Count == 0) continue;
+                if (episodes.Count == 0)
+                {
+                    continue;
+                }
 
                 var episodeRanges = new List<string>();
                 int startRange = episodes[0];
@@ -96,19 +99,29 @@ namespace Jellyfin.Plugin.Paperboy.Emails
                         episodeRanges.Add(startRange == prevEp ? $"{startRange}" : $"{startRange}-{prevEp}");
                         startRange = episodes[i];
                     }
+
                     prevEp = episodes[i];
                 }
+
                 episodeRanges.Add(startRange == prevEp ? $"{startRange}" : $"{startRange}-{prevEp}");
 
                 seasonSummaries.Add($"Season {seasonGroup.Key} - Eps. {string.Join(", ", episodeRanges)}");
             }
+
             return string.Join("<br>", seasonSummaries);
         }
 
         private string TemplateReplace(string htmlObj, string replaceKey, object replaceValue)
         {
-            if (replaceValue is null) return htmlObj;
-            if (replaceKey == "{RunTime}" && (int)replaceValue == 0) return htmlObj;
+            if (replaceValue is null)
+            {
+                return htmlObj;
+            }
+
+            if (replaceKey == "{RunTime}" && (int)replaceValue == 0)
+            {
+                return htmlObj;
+            }
 
             return htmlObj.Replace(replaceKey, replaceValue.ToString(), StringComparison.Ordinal);
         }

@@ -1,13 +1,10 @@
 using System;
 using System.IO;
-using System.Threading.Tasks;
-using MediaBrowser.Controller.Library;
-using MediaBrowser.Model.IO;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using MediaBrowser.Model.Entities;
-using Microsoft.AspNetCore.StaticFiles;
 using Jellyfin.Plugin.Paperboy.Services;
+using MediaBrowser.Model.Entities;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Controllers
 {
