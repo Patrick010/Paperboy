@@ -8,6 +8,7 @@ using Jellyfin.Plugin.Paperboy.Scanner;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Shared.Dtos;
 using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Querying;
@@ -53,7 +54,20 @@ namespace Jellyfin.Plugin.Paperboy.Services
 
         private PluginConfiguration GetConfig()
         {
-            return _config ??= _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey) ?? new PluginConfiguration();
+            if (_config != null)
+                return _config;
+
+            try
+            {
+                _config = _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey);
+            }
+            catch (ResourceNotFoundException)
+            {
+                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
+                _config = new PluginConfiguration();
+            }
+
+            return _config ?? new PluginConfiguration();
         }
 
         /// <inheritdoc />

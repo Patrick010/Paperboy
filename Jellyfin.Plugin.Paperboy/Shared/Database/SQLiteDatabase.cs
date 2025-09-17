@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Extensions;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
 
@@ -24,7 +25,20 @@ public class SQLiteDatabase : IDisposable
 
     private PluginConfiguration GetConfig()
     {
-        return _config ??= _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey) ?? new PluginConfiguration();
+        if (_config != null)
+            return _config;
+
+        try
+        {
+            _config = _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey);
+        }
+        catch (ResourceNotFoundException)
+        {
+            _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
+            _config = new PluginConfiguration();
+        }
+
+        return _config ?? new PluginConfiguration();
     }
 
     private string GetDbFilePath()

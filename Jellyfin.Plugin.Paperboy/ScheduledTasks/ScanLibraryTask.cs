@@ -18,27 +18,15 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
     /// </summary>
     public class ScanLibraryTask : IScheduledTask
     {
-        private readonly ILibraryManager _libraryManager;
-        private readonly DataPersistenceService _persistenceService;
-        private readonly PosterImageHandler _imageHandler;
-        private readonly ILogger<Scraper> _scraperLogger;
         private readonly ILogger<ScanLibraryTask> _logger;
-        private readonly IConfigurationManager _configManager;
+        private readonly Scraper _scraper;
 
         public ScanLibraryTask(
-            ILibraryManager libraryManager,
-            DataPersistenceService persistenceService,
-            PosterImageHandler imageHandler,
-            ILogger<Scraper> scraperLogger,
             ILogger<ScanLibraryTask> logger,
-            IConfigurationManager configManager)
+            Scraper scraper)
         {
-            _libraryManager = libraryManager;
-            _persistenceService = persistenceService;
-            _imageHandler = imageHandler;
-            _scraperLogger = scraperLogger;
             _logger = logger;
-            _configManager = configManager;
+            _scraper = scraper;
         }
 
         /// <inheritdoc />
@@ -72,9 +60,7 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
             cancellationToken.ThrowIfCancellationRequested();
             progress.Report(0);
 
-            var scraper = new Scraper(_libraryManager, _persistenceService, _imageHandler, _scraperLogger, _configManager);
-
-            await scraper.ScanForNewItems(progress, cancellationToken);
+            await _scraper.ScanForNewItems(progress, cancellationToken);
 
             _logger.LogInformation("Filesystem scan complete.");
             progress.Report(100);
