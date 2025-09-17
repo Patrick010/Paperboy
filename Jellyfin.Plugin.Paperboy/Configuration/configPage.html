@@ -190,7 +190,6 @@
                 var libraryCheckboxes = document.querySelector('#libraryCheckboxes');
                 libraryCheckboxes.innerHTML = ''; // Clear existing
                 ApiClient.getJSON(ApiClient.getUrl('Paperboy/Configuration/Libraries')).then(function (libraries) {
-                    console.log(JSON.stringify(libraries));
                     libraries.forEach(function (library) {
                         var checkboxId = 'lib_' + library.Id;
                         var isChecked = config.MonitoredLibraryIds && config.MonitoredLibraryIds.indexOf(library.Id) > -1;
