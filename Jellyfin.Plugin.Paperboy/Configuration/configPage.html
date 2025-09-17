@@ -193,16 +193,30 @@
                     libraries.forEach(function (library) {
                         var checkboxId = 'lib_' + library.Id;
                         var isChecked = config.MonitoredLibraryIds && config.MonitoredLibraryIds.indexOf(library.Id) > -1;
-                        var checkedAttribute = isChecked ? 'checked="checked"' : '';
 
-                        var checkboxHtml = `
-                            <div class="checkboxContainer">
-                                <label class="emby-checkbox-label">
-                                    <input id="${checkboxId}" name="${checkboxId}" type="checkbox" is="emby-checkbox" data-libraryid="${library.Id}" ${checkedAttribute} />
-                                    <span>${library.Name}</span>
-                                </label>
-                            </div>`;
-                        libraryCheckboxes.innerHTML += checkboxHtml;
+                        var div = document.createElement('div');
+                        div.className = 'checkboxContainer';
+
+                        var label = document.createElement('label');
+                        label.className = 'emby-checkbox-label';
+
+                        var input = document.createElement('input');
+                        input.id = checkboxId;
+                        input.name = checkboxId;
+                        input.type = 'checkbox';
+                        input.setAttribute('is', 'emby-checkbox');
+                        input.dataset.libraryid = library.Id;
+                        if (isChecked) {
+                            input.checked = true;
+                        }
+
+                        var span = document.createElement('span');
+                        span.textContent = library.Name;
+
+                        label.appendChild(input);
+                        label.appendChild(span);
+                        div.appendChild(label);
+                        libraryCheckboxes.appendChild(div);
                     });
                 });
             }
