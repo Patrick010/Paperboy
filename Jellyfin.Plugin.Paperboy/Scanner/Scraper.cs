@@ -46,20 +46,9 @@ namespace Jellyfin.Plugin.Paperboy.Scanner
 
         private PluginConfiguration GetConfig()
         {
-            if (_config != null)
-                return _config;
-
-            try
-            {
-                _config = _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey);
-            }
-            catch (ResourceNotFoundException)
-            {
-                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
-                _config = new PluginConfiguration();
-            }
-
-            return _config ?? new PluginConfiguration();
+            var config = _configManager.GetConfiguration<PluginConfiguration>(Plugin.Instance.Id.ToString("N"));
+            _logger.LogInformation("Paperboy loaded configuration: {@Config}", config);
+            return config ?? new PluginConfiguration();
         }
 
         public Task ScanForNewItems(IProgress<double> progress, CancellationToken cancelToken)

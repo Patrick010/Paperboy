@@ -50,7 +50,7 @@ public class PluginConfiguration : BasePluginConfiguration
         DbFileName = "paperboy.db";
 
         // default libraries
-        MonitoredLibraryIds = new System.Collections.ObjectModel.Collection<string>();
+        MonitoredLibraryIds = new List<string>();
 
         // poster hosting
         Hostname = string.Empty;
@@ -180,9 +180,9 @@ public class PluginConfiguration : BasePluginConfiguration
     public string DbFileName { get; set; }
 
     /// <summary>
-    /// Gets the list of library IDs to monitor.
+    /// Gets or sets the list of library IDs to monitor.
     /// </summary>
-    public System.Collections.ObjectModel.Collection<string> MonitoredLibraryIds { get; }
+    public List<string> MonitoredLibraryIds { get; set; }
 
     private static string LoadEmbeddedResource(string resourcePath)
     {

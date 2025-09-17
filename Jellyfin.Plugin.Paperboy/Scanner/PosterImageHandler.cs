@@ -21,8 +21,9 @@ namespace Jellyfin.Plugin.Paperboy.Scanner
 
         private PluginConfiguration GetConfig()
         {
-            return _config ??= (PluginConfiguration)_configManager.GetConfiguration(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey)
-                             ?? new PluginConfiguration();
+            var config = _configManager.GetConfiguration<PluginConfiguration>(Plugin.Instance.Id.ToString("N"));
+            _logger.LogInformation("Paperboy loaded configuration: {@Config}", config);
+            return config ?? new PluginConfiguration();
         }
 
         public string FetchImagePoster(JsonFileObj item)

@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Emails;
 using Jellyfin.Plugin.Paperboy.Services;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Shared.Dtos;
+using MediaBrowser.Common.Configuration;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -21,6 +23,7 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
         private readonly ILogger<ConfigController> _logger;
         private readonly DataPersistenceService _persistenceService;
         private readonly Smtp _smtp;
+        private readonly IConfigurationManager _configManager;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ConfigController"/> class.
@@ -29,12 +32,27 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
         /// <param name="logger">Instance of the <see cref="ILogger"/> interface.</param>
         /// <param name="persistenceService">Instance of the <see cref="DataPersistenceService"/> interface.</param>
         /// <param name="smtp">Instance of the <see cref="Smtp"/> interface.</param>
-        public ConfigController(IPaperboyService paperboyService, ILogger<ConfigController> logger, DataPersistenceService persistenceService, Smtp smtp)
+        /// <param name="configManager">Instance of the <see cref="IConfigurationManager"/> interface.</param>
+        public ConfigController(IPaperboyService paperboyService, ILogger<ConfigController> logger, DataPersistenceService persistenceService, Smtp smtp, IConfigurationManager configManager)
         {
             _paperboyService = paperboyService;
             _logger = logger;
             _persistenceService = persistenceService;
             _smtp = smtp;
+            _configManager = configManager;
+        }
+
+        /// <summary>
+        /// Saves the configuration.
+        /// </summary>
+        /// <param name="config">The configuration.</param>
+        /// <returns>An <see cref="ActionResult"/>.</returns>
+        [HttpPost("Save")]
+        public ActionResult SaveConfig([FromBody] PluginConfiguration config)
+        {
+            _configManager.SaveConfiguration(Plugin.Instance.Id.ToString("N"), config);
+            _logger.LogInformation("Paperboy saved configuration: {@Config}", config);
+            return Ok();
         }
 
         /// <summary>

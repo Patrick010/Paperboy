@@ -178,10 +178,14 @@
                     for (var i = 0; i < checkboxes.length; i++) {
                         selectedLibraries.push(checkboxes[i].dataset.libraryid);
                     }
-                    console.log('Saving monitored library IDs: ' + JSON.stringify(selectedLibraries));
                     config.MonitoredLibraryIds = selectedLibraries;
 
-                    ApiClient.updatePluginConfiguration(PaperboyConfig.pluginUniqueId, config).then(function (result) {
+                    ApiClient.ajax({
+                        type: 'POST',
+                        url: ApiClient.getUrl('Paperboy/Configuration/Save'),
+                        data: JSON.stringify(config),
+                        contentType: 'application/json'
+                    }).then(function (result) {
                         Dashboard.processPluginConfigurationUpdateResult(result);
                     });
                 });
