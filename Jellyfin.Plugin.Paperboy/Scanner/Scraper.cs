@@ -10,18 +10,16 @@ using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Exceptions;
-using Jellyfin.Plugin.Paperboy.LOGGER;
-using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
-using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using Jellyfin.Plugin.Paperboy.Scanner;
+using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
+using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
-using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.Logging;
-using MediaBrowser.Common.Configuration;
 
-namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
+namespace Jellyfin.Plugin.Paperboy.Scanner
 {
     public class Scraper
     {
@@ -29,20 +27,34 @@ namespace Jellyfin.Plugin.Paperboy.Scripts.SCRAPER
         private readonly DataPersistenceService _persistenceService;
         private readonly PosterImageHandler _imageHandler;
         private readonly ILogger<Scraper> _logger;
+        private readonly IConfigurationManager _configManager;
+        private PluginConfiguration? _config;
 
-        public Scraper(ILibraryManager libraryManager, DataPersistenceService persistenceService, PosterImageHandler imageHandler, ILogger<Scraper> logger)
+        public Scraper(
+            ILibraryManager libraryManager,
+            DataPersistenceService persistenceService,
+            PosterImageHandler imageHandler,
+            ILogger<Scraper> logger,
+            IConfigurationManager configManager)
         {
             _logger = logger;
             _libManager = libraryManager;
             _persistenceService = persistenceService;
             _imageHandler = imageHandler;
+            _configManager = configManager;
+        }
+
+        private PluginConfiguration GetConfig()
+        {
+            return _config ??= (PluginConfiguration)_configManager.GetConfiguration(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey)
+                             ?? new PluginConfiguration();
         }
 
         public Task ScanForNewItems(IProgress<double> progress, CancellationToken cancelToken)
         {
             var newItemsCount = 0;
             _logger.LogInformation("Starting scan for new items...");
-            var config = Plugin.Instance.Configuration;
+            var config = GetConfig();
 
             try
             {

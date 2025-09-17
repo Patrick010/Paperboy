@@ -14,6 +14,7 @@ namespace Jellyfin.Plugin.Paperboy.Emails
     {
         private readonly ILogger<Smtp> _logger;
         private readonly IConfigurationManager _configManager;
+        private PluginConfiguration? _config;
 
         public Smtp(ILogger<Smtp> logger, IConfigurationManager configManager)
         {
@@ -21,9 +22,15 @@ namespace Jellyfin.Plugin.Paperboy.Emails
             _configManager = configManager;
         }
 
+        private PluginConfiguration GetConfig()
+        {
+            return _config ??= (PluginConfiguration)_configManager.GetConfiguration(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey)
+                             ?? new PluginConfiguration();
+        }
+
         public async Task SendTestMail(string imageUrl)
         {
-            var config = _configManager.GetConfiguration<PluginConfiguration>("Jellyfin.Plugin.Paperboy");
+            var config = GetConfig();
             _logger.LogDebug("Sending out test mail!");
             var message = new MimeMessage();
             message.From.Add(new MailboxAddress("", config.FromAddr));
@@ -63,7 +70,7 @@ namespace Jellyfin.Plugin.Paperboy.Emails
         {
             try
             {
-                var config = _configManager.GetConfiguration<PluginConfiguration>("Jellyfin.Plugin.Paperboy");
+                var config = GetConfig();
                 _logger.LogDebug("Sending out mail!");
 
                 string currDate = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);

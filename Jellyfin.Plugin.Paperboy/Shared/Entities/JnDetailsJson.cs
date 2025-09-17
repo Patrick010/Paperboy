@@ -1,5 +1,5 @@
 #pragma warning disable 1591
-namespace Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+namespace Jellyfin.Plugin.Paperboy.Shared.Entities;
 
 public class JnDetailsJson
 {

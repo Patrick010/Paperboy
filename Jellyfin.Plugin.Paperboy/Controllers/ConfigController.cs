@@ -1,25 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
-using Jellyfin.Data.Enums;
-using Jellyfin.Plugin.Paperboy.Configuration;
-using Jellyfin.Plugin.Paperboy.LOGGER;
-using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
-using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using Jellyfin.Plugin.Paperboy.Emails;
 using Jellyfin.Plugin.Paperboy.Services;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
-using Jellyfin.Plugin.Paperboy.Shared.DATA;
 using Jellyfin.Plugin.Paperboy.Shared.Dtos;
-using MailKit.Net.Smtp;
-using MailKit.Security;
-using MediaBrowser.Controller.Entities;
-using MediaBrowser.Controller.Library;
-using MediaBrowser.Model.Querying;
 using Microsoft.AspNetCore.Mvc;
-using MimeKit;
 using Microsoft.Extensions.Logging;
-using Jellyfin.Plugin.Paperboy.Emails;
 
 namespace Jellyfin.Plugin.Paperboy.Controllers
 {

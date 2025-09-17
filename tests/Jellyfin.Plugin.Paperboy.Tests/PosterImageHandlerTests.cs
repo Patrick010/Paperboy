@@ -1,6 +1,6 @@
 using Jellyfin.Plugin.Paperboy.Configuration;
-using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
-using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using Jellyfin.Plugin.Paperboy.Scanner;
+using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using MediaBrowser.Common.Configuration;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -16,7 +16,8 @@ namespace Jellyfin.Plugin.Paperboy.Tests
             // Arrange
             var config = new PluginConfiguration { Hostname = "http://localhost:8096" };
             var mockConfigManager = new Mock<IConfigurationManager>();
-            mockConfigManager.Setup(x => x.GetConfiguration("Jellyfin.Plugin.Paperboy")).Returns(config);
+            mockConfigManager.Setup(c => c.GetConfiguration(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey))
+                          .Returns(config);
 
             var mockLogger = new Mock<ILogger<PosterImageHandler>>();
 

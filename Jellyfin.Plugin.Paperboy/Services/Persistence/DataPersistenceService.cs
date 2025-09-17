@@ -1,20 +1,20 @@
 using System;
 using System.Collections.Generic;
-using Jellyfin.Plugin.Paperboy.Exceptions;
-using Jellyfin.Plugin.Paperboy.LOGGER;
-using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
 using System.Globalization;
-using Jellyfin.Plugin.Paperboy.Shared.DATA;
+using Jellyfin.Plugin.Paperboy.Exceptions;
+using Jellyfin.Plugin.Paperboy.Shared.Database;
+using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Services.Persistence
 {
     public class DataPersistenceService
     {
         private readonly SQLiteDatabase _db;
-        private readonly Logger _logger;
+        private readonly ILogger<DataPersistenceService> _logger;
 
-        public DataPersistenceService(SQLiteDatabase db, Logger logger)
+        public DataPersistenceService(SQLiteDatabase db, ILogger<DataPersistenceService> logger)
         {
             _db = db;
             _logger = logger;

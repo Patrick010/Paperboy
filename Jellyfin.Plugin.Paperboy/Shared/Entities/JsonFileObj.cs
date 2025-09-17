@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace Jellyfin.Plugin.Paperboy.Scripts.ENTITIES
+namespace Jellyfin.Plugin.Paperboy.Shared.Entities
 {
     public class JsonFileObj
     {

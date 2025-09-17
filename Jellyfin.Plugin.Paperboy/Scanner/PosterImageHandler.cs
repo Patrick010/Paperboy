@@ -1,27 +1,17 @@
 #pragma warning disable 1591, SYSLIB0014, CA1002, CS0162
-using System;
-using System.Collections;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.Globalization;
-using System.IO;
-using System.Net;
-using System.Net.Http;
-using System.Threading;
-using System.Threading.Tasks;
 using Jellyfin.Plugin.Paperboy.Configuration;
-using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using MediaBrowser.Common.Configuration;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler
+namespace Jellyfin.Plugin.Paperboy.Scanner
 {
 
     public class PosterImageHandler
     {
         private readonly ILogger<PosterImageHandler> _logger;
         private readonly IConfigurationManager _configManager;
+        private PluginConfiguration? _config;
 
         public PosterImageHandler(ILogger<PosterImageHandler> logger, IConfigurationManager configManager)
         {
@@ -29,9 +19,15 @@ namespace Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler
             _configManager = configManager;
         }
 
+        private PluginConfiguration GetConfig()
+        {
+            return _config ??= (PluginConfiguration)_configManager.GetConfiguration(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey)
+                             ?? new PluginConfiguration();
+        }
+
         public string FetchImagePoster(JsonFileObj item)
         {
-            var config = _configManager.GetConfiguration<PluginConfiguration>("Jellyfin.Plugin.Paperboy");
+            var config = GetConfig();
             var host = config.Hostname.TrimEnd('/');
             return $"{host}/Paperboy/Image?id={item.ItemID}";
         }

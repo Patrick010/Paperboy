@@ -4,24 +4,33 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Jellyfin.Plugin.Paperboy.Configuration;
-using Jellyfin.Plugin.Paperboy.LOGGER;
-using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using Jellyfin.Plugin.Paperboy.Shared.Entities;
+using MediaBrowser.Common.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Emails
 {
     public class HtmlService
     {
-        private readonly PluginConfiguration _config;
-        private readonly Logger _logger;
+        private readonly IConfigurationManager _configManager;
+        private readonly ILogger<HtmlService> _logger;
+        private PluginConfiguration? _config;
 
-        public HtmlService(PluginConfiguration config, Logger logger)
+        public HtmlService(IConfigurationManager configManager, ILogger<HtmlService> logger)
         {
+            _configManager = configManager;
             _logger = logger;
-            _config = config;
+        }
+
+        private PluginConfiguration GetConfig()
+        {
+            return _config ??= (PluginConfiguration)_configManager.GetConfiguration(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey)
+                             ?? new PluginConfiguration();
         }
 
         public string BuildNewsletterHtml(List<JsonFileObj> newItems)
         {
+            var config = GetConfig();
             var builtHTMLString = string.Empty;
 
             var groupedByTitle = newItems.GroupBy(item => item.Title);
@@ -36,7 +45,7 @@ namespace Jellyfin.Plugin.Paperboy.Emails
                     seaEpsHtml = GetSeriesSummary(group.ToList());
                 }
 
-                var tmp_entry = _config.Entry;
+                var tmp_entry = config.Entry;
 
                 // Use the first item for replacements common to the series/movie
                 foreach (KeyValuePair<string, object?> ele in firstItem.GetReplaceDict())
@@ -48,20 +57,20 @@ namespace Jellyfin.Plugin.Paperboy.Emails
                 }
 
                 // Add the specific episode summary
-                var host = _config.Hostname.TrimEnd('/');
+                var host = config.Hostname.TrimEnd('/');
                 builtHTMLString += tmp_entry.Replace("{SeasonEpsInfo}", seaEpsHtml, StringComparison.Ordinal)
                                             .Replace("{ServerURL}", host, StringComparison.Ordinal);
             }
 
-            var finalHtml = _config.Body.Replace("{EntryData}", builtHTMLString, StringComparison.Ordinal);
+            var finalHtml = config.Body.Replace("{EntryData}", builtHTMLString, StringComparison.Ordinal);
 
             // Save the final HTML to a file for debugging/archiving
-            var paperboyDir = _config.PaperboyDir;
+            var paperboyDir = config.PaperboyDir;
             Directory.CreateDirectory(paperboyDir);
             string currDate = DateTime.Today.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture);
             var paperboyHTMLFile = Path.Combine(paperboyDir, $"{currDate}_Paperboy.html");
             File.WriteAllText(paperboyHTMLFile, finalHtml);
-            _logger.Info($"Newsletter HTML saved to: {paperboyHTMLFile}");
+            _logger.LogInformation("Newsletter HTML saved to: {File}", paperboyHTMLFile);
 
             return finalHtml;
         }

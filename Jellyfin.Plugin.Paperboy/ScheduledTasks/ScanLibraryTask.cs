@@ -4,16 +4,12 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Jellyfin.Plugin.Paperboy.Emails;
-using Jellyfin.Plugin.Paperboy.Scripts.SCRAPER;
+using Jellyfin.Plugin.Paperboy.Scanner;
+using Jellyfin.Plugin.Paperboy.Services.Persistence;
+using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller.Library;
-using MediaBrowser.Model.Globalization;
 using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.Logging;
-using MediaBrowser.Common.Configuration;
-using Jellyfin.Plugin.Paperboy.Services.Persistence;
-using Jellyfin.Plugin.Paperboy.Scanner.JNImageHandler;
-using Jellyfin.Plugin.Paperboy.Scripts.SCRAPER;
 
 namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
 {
@@ -27,14 +23,22 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
         private readonly PosterImageHandler _imageHandler;
         private readonly ILogger<Scraper> _scraperLogger;
         private readonly ILogger<ScanLibraryTask> _logger;
+        private readonly IConfigurationManager _configManager;
 
-        public ScanLibraryTask(ILibraryManager libraryManager, DataPersistenceService persistenceService, PosterImageHandler imageHandler, ILogger<Scraper> scraperLogger, ILogger<ScanLibraryTask> logger)
+        public ScanLibraryTask(
+            ILibraryManager libraryManager,
+            DataPersistenceService persistenceService,
+            PosterImageHandler imageHandler,
+            ILogger<Scraper> scraperLogger,
+            ILogger<ScanLibraryTask> logger,
+            IConfigurationManager configManager)
         {
             _libraryManager = libraryManager;
             _persistenceService = persistenceService;
             _imageHandler = imageHandler;
             _scraperLogger = scraperLogger;
             _logger = logger;
+            _configManager = configManager;
         }
 
         /// <inheritdoc />
@@ -68,7 +72,7 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
             cancellationToken.ThrowIfCancellationRequested();
             progress.Report(0);
 
-            var scraper = new Scraper(_libraryManager, _persistenceService, _imageHandler, _scraperLogger);
+            var scraper = new Scraper(_libraryManager, _persistenceService, _imageHandler, _scraperLogger, _configManager);
 
             await scraper.ScanForNewItems(progress, cancellationToken);
 

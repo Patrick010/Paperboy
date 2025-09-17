@@ -2,27 +2,35 @@ using Xunit;
 using Moq;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Emails;
-using Jellyfin.Plugin.Paperboy.Scripts.ENTITIES;
+using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using System.Collections.Generic;
+using System.IO;
+using MediaBrowser.Common.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Tests
 {
     public class HtmlServiceTests
     {
-        private readonly Mock<Jellyfin.Plugin.Paperboy.LOGGER.Logger> _mockLogger;
+        private readonly Mock<ILogger<HtmlService>> _mockLogger;
+        private readonly Mock<IConfigurationManager> _mockConfigManager;
         private readonly PluginConfiguration _config;
 
         public HtmlServiceTests()
         {
+            _mockLogger = new Mock<ILogger<HtmlService>>();
+            _mockConfigManager = new Mock<IConfigurationManager>();
+
             _config = new PluginConfiguration
             {
                 Entry = "<div>{Title}</div>",
                 Body = "<body>{EntryData}</body>",
                 Hostname = "http://test.com",
-                LogDirectoryPath = Path.GetTempPath(),
                 PaperboyDir = Path.Combine(Path.GetTempPath(), "paperboy")
             };
-            _mockLogger = new Mock<Jellyfin.Plugin.Paperboy.LOGGER.Logger>(_config);
+
+            _mockConfigManager.Setup(c => c.GetConfiguration(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey))
+                              .Returns(_config);
         }
 
         [Fact]
@@ -34,7 +42,7 @@ namespace Jellyfin.Plugin.Paperboy.Tests
                 new JsonFileObj { Title = "Test Movie", Type = "Movie" }
             };
 
-            var htmlService = new HtmlService(_config, _mockLogger.Object);
+            var htmlService = new HtmlService(_mockConfigManager.Object, _mockLogger.Object);
 
             // Act
             var result = htmlService.BuildNewsletterHtml(testItems);
@@ -58,7 +66,7 @@ namespace Jellyfin.Plugin.Paperboy.Tests
 
             _config.Entry = "<div>{Title} - {SeasonEpsInfo}</div>";
 
-            var htmlService = new HtmlService(_config, _mockLogger.Object);
+            var htmlService = new HtmlService(_mockConfigManager.Object, _mockLogger.Object);
 
             // Act
             var result = htmlService.BuildNewsletterHtml(testItems);
@@ -79,7 +87,7 @@ namespace Jellyfin.Plugin.Paperboy.Tests
 
             _config.Entry = "<div>{Title}</div>";
 
-            var htmlService = new HtmlService(_config, _mockLogger.Object);
+            var htmlService = new HtmlService(_mockConfigManager.Object, _mockLogger.Object);
 
             // Act
             var result = htmlService.BuildNewsletterHtml(testItems);

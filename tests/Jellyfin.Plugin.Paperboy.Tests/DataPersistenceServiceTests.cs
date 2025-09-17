@@ -1,10 +1,12 @@
 using Xunit;
+using Moq;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
-using Jellyfin.Plugin.Paperboy.Shared.DATA;
-using Jellyfin.Plugin.Paperboy.LOGGER;
+using Jellyfin.Plugin.Paperboy.Shared.Database;
+using Microsoft.Extensions.Logging;
 using System.IO;
 using System;
+using MediaBrowser.Common.Configuration;
 
 namespace Jellyfin.Plugin.Paperboy.Tests
 {
@@ -19,11 +21,19 @@ namespace Jellyfin.Plugin.Paperboy.Tests
             var dbFileName = $"{Path.GetRandomFileName()}.db";
             _dbPath = Path.Combine(Path.GetTempPath(), dbFileName);
 
-            var config = new PluginConfiguration { DataPath = Path.GetTempPath(), DbFileName = dbFileName, LogDirectoryPath = Path.GetTempPath() };
-            var logger = new Logger(config);
-            var db = new SQLiteDatabase(config, logger);
+            // Mocks
+            var mockConfigManager = new Mock<IConfigurationManager>();
+            var mockDbLogger = new Mock<ILogger<SQLiteDatabase>>();
+            var mockServiceLogger = new Mock<ILogger<DataPersistenceService>>();
 
-            _service = new DataPersistenceService(db, logger);
+            // Setup
+            var config = new PluginConfiguration { DataPath = Path.GetTempPath(), DbFileName = dbFileName };
+            mockConfigManager.Setup(c => c.GetConfiguration(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey))
+                             .Returns(config);
+
+            // Instantiation
+            var db = new SQLiteDatabase(mockConfigManager.Object, mockDbLogger.Object);
+            _service = new DataPersistenceService(db, mockServiceLogger.Object);
             _service.OpenConnection();
         }
 
@@ -78,10 +88,6 @@ namespace Jellyfin.Plugin.Paperboy.Tests
             if (File.Exists(_dbPath))
             {
                 File.Delete(_dbPath);
-            }
-             if (File.Exists(_dbPath + ".lock"))
-            {
-                File.Delete(_dbPath + ".lock");
             }
         }
     }
