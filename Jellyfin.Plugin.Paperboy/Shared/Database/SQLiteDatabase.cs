@@ -24,8 +24,7 @@ public class SQLiteDatabase : IDisposable
 
     private PluginConfiguration GetConfig()
     {
-        return _config ??= (PluginConfiguration)_configManager.GetConfiguration(Shared.Constants.ConfigurationKey)
-                         ?? new PluginConfiguration();
+        return _config ??= _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey) ?? new PluginConfiguration();
     }
 
     private string GetDbFilePath()

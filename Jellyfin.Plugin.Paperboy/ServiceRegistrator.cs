@@ -25,8 +25,8 @@ namespace Jellyfin.Plugin.Paperboy
                 s.GetRequiredService<DataPersistenceService>(),
                 s.GetRequiredService<ILogger<PaperboyService>>(),
                 s.GetRequiredService<PosterImageHandler>(),
-                s.GetRequiredService<ILogger<Scraper>>(),
-                s.GetRequiredService<IConfigurationManager>()));
+                s.GetRequiredService<IConfigurationManager>(),
+                s.GetRequiredService<Scraper>()));
 
             serviceCollection.AddSingleton<IItemImageResolver, ItemImageResolver>();
 
@@ -46,6 +46,13 @@ namespace Jellyfin.Plugin.Paperboy
 
             serviceCollection.AddSingleton(s => new PosterImageHandler(
                 s.GetRequiredService<ILogger<PosterImageHandler>>(),
+                s.GetRequiredService<IConfigurationManager>()));
+
+            serviceCollection.AddSingleton(s => new Scraper(
+                s.GetRequiredService<ILibraryManager>(),
+                s.GetRequiredService<DataPersistenceService>(),
+                s.GetRequiredService<PosterImageHandler>(),
+                s.GetRequiredService<ILogger<Scraper>>(),
                 s.GetRequiredService<IConfigurationManager>()));
         }
     }

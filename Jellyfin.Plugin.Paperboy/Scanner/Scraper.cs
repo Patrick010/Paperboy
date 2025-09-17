@@ -45,8 +45,7 @@ namespace Jellyfin.Plugin.Paperboy.Scanner
 
         private PluginConfiguration GetConfig()
         {
-            return _config ??= (PluginConfiguration)_configManager.GetConfiguration(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey)
-                             ?? new PluginConfiguration();
+            return _config ??= _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey) ?? new PluginConfiguration();
         }
 
         public Task ScanForNewItems(IProgress<double> progress, CancellationToken cancelToken)

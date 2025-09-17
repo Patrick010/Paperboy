@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using Jellyfin.Plugin.Paperboy.Configuration;
-using Jellyfin.Plugin.Paperboy.LOGGER;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Model.Plugins;
@@ -20,11 +19,6 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     /// Gets the current plugin instance.
     /// </summary>
     public static Plugin? Instance { get; private set; }
-
-    /// <summary>
-    /// Gets the logger.
-    /// </summary>
-    public Logger Logger { get; private set; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Plugin"/> class.
@@ -54,7 +48,6 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         }
 
         SetConfigPaths(applicationPaths);
-        Logger = new Logger(this.Configuration);
     }
 
     /// <inheritdoc />
