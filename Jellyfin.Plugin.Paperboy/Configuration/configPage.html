@@ -178,6 +178,7 @@
                     for (var i = 0; i < checkboxes.length; i++) {
                         selectedLibraries.push(checkboxes[i].dataset.libraryid);
                     }
+                    console.log('Saving monitored library IDs: ' + JSON.stringify(selectedLibraries));
                     config.MonitoredLibraryIds = selectedLibraries;
 
                     ApiClient.updatePluginConfiguration(PaperboyConfig.pluginUniqueId, config).then(function (result) {
