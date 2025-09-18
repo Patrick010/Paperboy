@@ -1,9 +1,11 @@
+using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Emails;
 using Jellyfin.Plugin.Paperboy.Scanner;
 using Jellyfin.Plugin.Paperboy.Services;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Shared.Database;
 using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Plugins;
@@ -20,33 +22,18 @@ namespace Jellyfin.Plugin.Paperboy
         /// <inheritdoc />
         public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
         {
-            serviceCollection.AddSingleton<IPaperboyService>(s => new PaperboyService(
-                s.GetRequiredService<ILibraryManager>(),
-                s.GetRequiredService<DataPersistenceService>(),
-                s.GetRequiredService<ILogger<PaperboyService>>(),
-                s.GetRequiredService<PosterImageHandler>(),
-                s.GetRequiredService<ILogger<Scraper>>(),
-                s.GetRequiredService<IConfigurationManager>()));
+            serviceCollection.AddSingleton(s =>
+                s.GetRequiredService<IConfigurationManager>().GetConfiguration<PluginConfiguration>("Paperboy")
+                ?? new PluginConfiguration());
 
+            serviceCollection.AddSingleton<IPaperboyService, PaperboyService>();
             serviceCollection.AddSingleton<IItemImageResolver, ItemImageResolver>();
-
-            serviceCollection.AddSingleton(s => new SQLiteDatabase(
-                s.GetRequiredService<IConfigurationManager>(),
-                s.GetRequiredService<ILogger<SQLiteDatabase>>()));
-
+            serviceCollection.AddSingleton<SQLiteDatabase>();
             serviceCollection.AddSingleton<DataPersistenceService>();
-
-            serviceCollection.AddSingleton(s => new HtmlService(
-                s.GetRequiredService<IConfigurationManager>(),
-                s.GetRequiredService<ILogger<HtmlService>>()));
-
-            serviceCollection.AddSingleton(s => new Smtp(
-                s.GetRequiredService<ILogger<Smtp>>(),
-                s.GetRequiredService<IConfigurationManager>()));
-
-            serviceCollection.AddSingleton(s => new PosterImageHandler(
-                s.GetRequiredService<ILogger<PosterImageHandler>>(),
-                s.GetRequiredService<IConfigurationManager>()));
+            serviceCollection.AddSingleton<HtmlService>();
+            serviceCollection.AddSingleton<Smtp>();
+            serviceCollection.AddSingleton<PosterImageHandler>();
+            serviceCollection.AddSingleton<Scraper>();
         }
     }
 }

@@ -6,46 +6,23 @@ using System.Linq;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using MediaBrowser.Common.Configuration;
-using MediaBrowser.Common.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Emails
 {
     public class HtmlService
     {
-        private readonly IConfigurationManager _configManager;
         private readonly ILogger<HtmlService> _logger;
-        private PluginConfiguration? _config;
+        private readonly PluginConfiguration _config;
 
-        public HtmlService(IConfigurationManager configManager, ILogger<HtmlService> logger)
+        public HtmlService(ILogger<HtmlService> logger, PluginConfiguration config)
         {
-            _configManager = configManager;
             _logger = logger;
-        }
-
-        private PluginConfiguration GetConfig()
-        {
-            if (_config != null)
-            {
-                return _config;
-            }
-
-            try
-            {
-                _config = _configManager.GetConfiguration<PluginConfiguration>("Paperboy");
-            }
-            catch (ResourceNotFoundException)
-            {
-                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
-                _config = new PluginConfiguration();
-            }
-
-            return _config ??= new PluginConfiguration();
+            _config = config;
         }
 
         public string BuildNewsletterHtml(List<JsonFileObj> newItems)
         {
-            var config = GetConfig();
             var builtHTMLString = string.Empty;
 
             var groupedByTitle = newItems.GroupBy(item => item.Title);
@@ -60,7 +37,7 @@ namespace Jellyfin.Plugin.Paperboy.Emails
                     seaEpsHtml = GetSeriesSummary(group.ToList());
                 }
 
-                var tmp_entry = config.Entry;
+                var tmp_entry = _config.Entry;
 
                 // Use the first item for replacements common to the series/movie
                 foreach (KeyValuePair<string, object?> ele in firstItem.GetReplaceDict())
@@ -72,15 +49,15 @@ namespace Jellyfin.Plugin.Paperboy.Emails
                 }
 
                 // Add the specific episode summary
-                var host = config.Hostname.TrimEnd('/');
+                var host = _config.Hostname.TrimEnd('/');
                 builtHTMLString += tmp_entry.Replace("{SeasonEpsInfo}", seaEpsHtml, StringComparison.Ordinal)
                                             .Replace("{ServerURL}", host, StringComparison.Ordinal);
             }
 
-            var finalHtml = config.Body.Replace("{EntryData}", builtHTMLString, StringComparison.Ordinal);
+            var finalHtml = _config.Body.Replace("{EntryData}", builtHTMLString, StringComparison.Ordinal);
 
             // Save the final HTML to a file for debugging/archiving
-            var paperboyDir = config.PaperboyDir;
+            var paperboyDir = _config.PaperboyDir;
             Directory.CreateDirectory(paperboyDir);
             string currDate = DateTime.Today.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture);
             var paperboyHTMLFile = Path.Combine(paperboyDir, $"{currDate}_Paperboy.html");

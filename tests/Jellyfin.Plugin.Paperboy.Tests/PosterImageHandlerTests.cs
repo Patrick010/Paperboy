@@ -15,13 +15,9 @@ namespace Jellyfin.Plugin.Paperboy.Tests
         {
             // Arrange
             var config = new PluginConfiguration { Hostname = "http://localhost:8096" };
-            var mockConfigManager = new Mock<IConfigurationManager>();
-            mockConfigManager.Setup(c => c.GetConfiguration("Paperboy"))
-                          .Returns(config);
-
             var mockLogger = new Mock<ILogger<PosterImageHandler>>();
 
-            var handler = new PosterImageHandler(mockLogger.Object, mockConfigManager.Object);
+            var handler = new PosterImageHandler(mockLogger.Object, config);
             var item = new JsonFileObj { ItemID = "12345" };
 
             // Act

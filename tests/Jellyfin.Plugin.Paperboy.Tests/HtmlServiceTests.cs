@@ -13,13 +13,11 @@ namespace Jellyfin.Plugin.Paperboy.Tests
     public class HtmlServiceTests
     {
         private readonly Mock<ILogger<HtmlService>> _mockLogger;
-        private readonly Mock<IConfigurationManager> _mockConfigManager;
         private readonly PluginConfiguration _config;
 
         public HtmlServiceTests()
         {
             _mockLogger = new Mock<ILogger<HtmlService>>();
-            _mockConfigManager = new Mock<IConfigurationManager>();
 
             _config = new PluginConfiguration
             {
@@ -28,9 +26,6 @@ namespace Jellyfin.Plugin.Paperboy.Tests
                 Hostname = "http://test.com",
                 PaperboyDir = Path.Combine(Path.GetTempPath(), "paperboy")
             };
-
-            _mockConfigManager.Setup(c => c.GetConfiguration("Paperboy"))
-                              .Returns(_config);
         }
 
         [Fact]
@@ -42,7 +37,7 @@ namespace Jellyfin.Plugin.Paperboy.Tests
                 new JsonFileObj { Title = "Test Movie", Type = "Movie" }
             };
 
-            var htmlService = new HtmlService(_mockConfigManager.Object, _mockLogger.Object);
+            var htmlService = new HtmlService(_mockLogger.Object, _config);
 
             // Act
             var result = htmlService.BuildNewsletterHtml(testItems);
@@ -66,7 +61,7 @@ namespace Jellyfin.Plugin.Paperboy.Tests
 
             _config.Entry = "<div>{Title} - {SeasonEpsInfo}</div>";
 
-            var htmlService = new HtmlService(_mockConfigManager.Object, _mockLogger.Object);
+            var htmlService = new HtmlService(_mockLogger.Object, _config);
 
             // Act
             var result = htmlService.BuildNewsletterHtml(testItems);
@@ -87,7 +82,7 @@ namespace Jellyfin.Plugin.Paperboy.Tests
 
             _config.Entry = "<div>{Title}</div>";
 
-            var htmlService = new HtmlService(_mockConfigManager.Object, _mockLogger.Object);
+            var htmlService = new HtmlService(_mockLogger.Object, _config);
 
             // Act
             var result = htmlService.BuildNewsletterHtml(testItems);

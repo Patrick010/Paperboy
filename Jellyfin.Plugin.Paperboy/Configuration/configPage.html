@@ -187,37 +187,22 @@
             }
 
             function loadLibraries(config) {
-                const libraryCheckboxes = document.querySelector('#libraryCheckboxes');
+                var libraryCheckboxes = document.querySelector('#libraryCheckboxes');
                 libraryCheckboxes.innerHTML = ''; // Clear existing
-
                 ApiClient.getJSON(ApiClient.getUrl('Paperboy/Configuration/Libraries')).then(function (libraries) {
                     libraries.forEach(function (library) {
-                        const checkboxId = 'lib_' + library.Id;
-                        const isChecked = config.MonitoredLibraryIds && config.MonitoredLibraryIds.indexOf(library.Id) > -1;
+                        var checkboxId = 'lib_' + library.id;
+                        var isChecked = config.MonitoredLibraryIds && config.MonitoredLibraryIds.indexOf(library.id) > -1;
+                        var checkedAttribute = isChecked ? 'checked="checked"' : '';
 
-                        const container = document.createElement('div');
-                        container.className = 'checkboxContainer';
-
-                        const label = document.createElement('label');
-                        label.className = 'emby-checkbox-label';
-
-                        const checkbox = document.createElement('input');
-                        checkbox.id = checkboxId;
-                        checkbox.name = checkboxId;
-                        checkbox.type = 'checkbox';
-                        checkbox.setAttribute('is', 'emby-checkbox');
-                        checkbox.dataset.libraryid = library.Id;
-                        if (isChecked) {
-                            checkbox.checked = true;
-                        }
-
-                        const span = document.createElement('span');
-                        span.textContent = library.Name;
-
-                        label.appendChild(checkbox);
-                        label.appendChild(span);
-                        container.appendChild(label);
-                        libraryCheckboxes.appendChild(container);
+                        var checkboxHtml = `
+                            <div class="checkboxContainer">
+                                <label class="emby-checkbox-label">
+                                    <input id="${checkboxId}" name="${checkboxId}" type="checkbox" is="emby-checkbox" data-libraryid="${library.id}" ${checkedAttribute} />
+                                    <span>${library.name}</span>
+                                </label>
+                            </div>`;
+                        libraryCheckboxes.innerHTML += checkboxHtml;
                     });
                 });
             }

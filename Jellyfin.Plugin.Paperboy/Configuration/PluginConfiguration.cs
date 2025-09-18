@@ -15,6 +15,8 @@ public class PluginConfiguration : BasePluginConfiguration
     /// </summary>
     public PluginConfiguration()
     {
+        Console.WriteLine("[JNP] :: Paperboy Plugin Starting..");
+
         // set default options here
         DebugMode = false;
 
@@ -48,7 +50,7 @@ public class PluginConfiguration : BasePluginConfiguration
         DbFileName = "paperboy.db";
 
         // default libraries
-        MonitoredLibraryIds = new List<string>();
+        MonitoredLibraryIds = new System.Collections.ObjectModel.Collection<string>();
 
         // poster hosting
         Hostname = string.Empty;
@@ -178,9 +180,9 @@ public class PluginConfiguration : BasePluginConfiguration
     public string DbFileName { get; set; }
 
     /// <summary>
-    /// Gets or sets the list of library IDs to monitor.
+    /// Gets the list of library IDs to monitor.
     /// </summary>
-    public List<string> MonitoredLibraryIds { get; set; }
+    public System.Collections.ObjectModel.Collection<string> MonitoredLibraryIds { get; }
 
     private static string LoadEmbeddedResource(string resourcePath)
     {

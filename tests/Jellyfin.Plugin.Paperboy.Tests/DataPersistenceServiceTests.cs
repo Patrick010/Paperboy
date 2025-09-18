@@ -22,17 +22,14 @@ namespace Jellyfin.Plugin.Paperboy.Tests
             _dbPath = Path.Combine(Path.GetTempPath(), dbFileName);
 
             // Mocks
-            var mockConfigManager = new Mock<IConfigurationManager>();
             var mockDbLogger = new Mock<ILogger<SQLiteDatabase>>();
             var mockServiceLogger = new Mock<ILogger<DataPersistenceService>>();
 
             // Setup
             var config = new PluginConfiguration { DataPath = Path.GetTempPath(), DbFileName = dbFileName };
-            mockConfigManager.Setup(c => c.GetConfiguration("Paperboy"))
-                             .Returns(config);
 
             // Instantiation
-            var db = new SQLiteDatabase(mockConfigManager.Object, mockDbLogger.Object);
+            var db = new SQLiteDatabase(mockDbLogger.Object, config);
             _service = new DataPersistenceService(db, mockServiceLogger.Object);
             _service.OpenConnection();
         }

@@ -2,7 +2,6 @@
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using MediaBrowser.Common.Configuration;
-using MediaBrowser.Common.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Scanner
@@ -11,39 +10,17 @@ namespace Jellyfin.Plugin.Paperboy.Scanner
     public class PosterImageHandler
     {
         private readonly ILogger<PosterImageHandler> _logger;
-        private readonly IConfigurationManager _configManager;
-        private PluginConfiguration? _config;
+        private readonly PluginConfiguration _config;
 
-        public PosterImageHandler(ILogger<PosterImageHandler> logger, IConfigurationManager configManager)
+        public PosterImageHandler(ILogger<PosterImageHandler> logger, PluginConfiguration config)
         {
             _logger = logger;
-            _configManager = configManager;
-        }
-
-        private PluginConfiguration GetConfig()
-        {
-            if (_config != null)
-            {
-                return _config;
-            }
-
-            try
-            {
-                _config = _configManager.GetConfiguration<PluginConfiguration>("Paperboy");
-            }
-            catch (ResourceNotFoundException)
-            {
-                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
-                _config = new PluginConfiguration();
-            }
-
-            return _config ??= new PluginConfiguration();
+            _config = config;
         }
 
         public string FetchImagePoster(JsonFileObj item)
         {
-            var config = GetConfig();
-            var host = config.Hostname.TrimEnd('/');
+            var host = _config.Hostname.TrimEnd('/');
             return $"{host}/Paperboy/Image?id={item.ItemID}";
         }
     }

@@ -11,7 +11,6 @@ using Jellyfin.Plugin.Paperboy.Exceptions;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using MediaBrowser.Common.Configuration;
-using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
@@ -27,60 +26,38 @@ namespace Jellyfin.Plugin.Paperboy.Scanner
         private readonly DataPersistenceService _persistenceService;
         private readonly PosterImageHandler _imageHandler;
         private readonly ILogger<Scraper> _logger;
-        private readonly IConfigurationManager _configManager;
-        private PluginConfiguration? _config;
+        private readonly PluginConfiguration _config;
 
         public Scraper(
             ILibraryManager libraryManager,
             DataPersistenceService persistenceService,
             PosterImageHandler imageHandler,
             ILogger<Scraper> logger,
-            IConfigurationManager configManager)
+            PluginConfiguration config)
         {
             _logger = logger;
             _libManager = libraryManager;
             _persistenceService = persistenceService;
             _imageHandler = imageHandler;
-            _configManager = configManager;
-        }
-
-        private PluginConfiguration GetConfig()
-        {
-            if (_config != null)
-            {
-                return _config;
-            }
-
-            try
-            {
-                _config = _configManager.GetConfiguration<PluginConfiguration>("Paperboy");
-            }
-            catch (ResourceNotFoundException)
-            {
-                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
-                _config = new PluginConfiguration();
-            }
-
-            return _config ??= new PluginConfiguration();
+            _config = config;
         }
 
         public Task ScanForNewItems(IProgress<double> progress, CancellationToken cancelToken)
         {
             var newItemsCount = 0;
             _logger.LogInformation("Starting scan for new items...");
-            var config = GetConfig();
 
             try
             {
                 _persistenceService.OpenConnection();
 
-                if (config.MonitoredLibraryIds == null || !config.MonitoredLibraryIds.Any())
+                if (_config.MonitoredLibraryIds == null || !_config.MonitoredLibraryIds.Any())
                 {
                     _logger.LogInformation("No libraries are configured for monitoring.");
                     return Task.CompletedTask;
                 }
 
-                var validIds = config.MonitoredLibraryIds.Select(id =>
+                var validIds = _config.MonitoredLibraryIds.Select(id =>
                 {
                     if (Guid.TryParse(id, out var guid))
                         return (Guid?)guid;

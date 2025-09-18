@@ -5,7 +5,6 @@ using Jellyfin.Plugin.Paperboy.Configuration;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MediaBrowser.Common.Configuration;
-using MediaBrowser.Common.Extensions;
 using Microsoft.Extensions.Logging;
 using MimeKit;
 
@@ -14,43 +13,21 @@ namespace Jellyfin.Plugin.Paperboy.Emails
     public class Smtp
     {
         private readonly ILogger<Smtp> _logger;
-        private readonly IConfigurationManager _configManager;
-        private PluginConfiguration? _config;
+        private readonly PluginConfiguration _config;
 
-        public Smtp(ILogger<Smtp> logger, IConfigurationManager configManager)
+        public Smtp(ILogger<Smtp> logger, PluginConfiguration config)
         {
             _logger = logger;
-            _configManager = configManager;
-        }
-
-        private PluginConfiguration GetConfig()
-        {
-            if (_config != null)
-            {
-                return _config;
-            }
-
-            try
-            {
-                _config = _configManager.GetConfiguration<PluginConfiguration>("Paperboy");
-            }
-            catch (ResourceNotFoundException)
-            {
-                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
-                _config = new PluginConfiguration();
-            }
-
-            return _config ??= new PluginConfiguration();
+            _config = config;
         }
 
         public async Task SendTestMail(string? imageUrl)
         {
-            var config = GetConfig();
             _logger.LogDebug("Sending out test mail!");
             var message = new MimeMessage();
-            message.From.Add(new MailboxAddress(string.Empty, config.FromAddr));
+            message.From.Add(new MailboxAddress(string.Empty, _config.FromAddr));
 
-            foreach (string email in config.ToAddr.Split(','))
+            foreach (string email in _config.ToAddr.Split(','))
             {
                 message.Bcc.Add(new MailboxAddress(string.Empty, email.Trim()));
             }
@@ -74,8 +51,8 @@ namespace Jellyfin.Plugin.Paperboy.Emails
 
             using (var client = new SmtpClient())
             {
-                await client.ConnectAsync(config.SMTPServer, config.SMTPPort, SecureSocketOptions.StartTls);
-                await client.AuthenticateAsync(config.SMTPUser, config.SMTPPass);
+                await client.ConnectAsync(_config.SMTPServer, _config.SMTPPort, SecureSocketOptions.StartTls);
+                await client.AuthenticateAsync(_config.SMTPUser, _config.SMTPPass);
                 await client.SendAsync(message);
                 await client.DisconnectAsync(true);
             }
@@ -85,21 +62,20 @@ namespace Jellyfin.Plugin.Paperboy.Emails
         {
             try
             {
-                var config = GetConfig();
                 _logger.LogDebug("Sending out mail!");
 
                 string currDate = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
                 var finalBody = htmlBody.Replace("{Date}", currDate, StringComparison.Ordinal);
 
                 var message = new MimeMessage();
-                message.From.Add(new MailboxAddress(string.Empty, config.FromAddr));
+                message.From.Add(new MailboxAddress(string.Empty, _config.FromAddr));
 
-                foreach (string email in config.ToAddr.Split(','))
+                foreach (string email in _config.ToAddr.Split(','))
                 {
                     message.Bcc.Add(new MailboxAddress(string.Empty, email.Trim()));
                 }
 
-                message.Subject = config.Subject;
+                message.Subject = _config.Subject;
                 message.Body = new TextPart("html")
                 {
                     Text = finalBody
@@ -107,8 +83,8 @@ namespace Jellyfin.Plugin.Paperboy.Emails
 
                 using (var client = new SmtpClient())
                 {
-                    await client.ConnectAsync(config.SMTPServer, config.SMTPPort, SecureSocketOptions.StartTls);
-                    await client.AuthenticateAsync(config.SMTPUser, config.SMTPPass);
+                    await client.ConnectAsync(_config.SMTPServer, _config.SMTPPort, SecureSocketOptions.StartTls);
+                    await client.AuthenticateAsync(_config.SMTPUser, _config.SMTPPass);
                     await client.SendAsync(message);
                     await client.DisconnectAsync(true);
                 }
