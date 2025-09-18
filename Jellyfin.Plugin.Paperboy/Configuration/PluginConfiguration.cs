@@ -15,8 +15,6 @@ public class PluginConfiguration : BasePluginConfiguration
     /// </summary>
     public PluginConfiguration()
     {
-        Console.WriteLine("[JNP] :: Paperboy Plugin Starting..");
-
         // set default options here
         DebugMode = false;
 

@@ -11,7 +11,6 @@ using Jellyfin.Plugin.Paperboy.Exceptions;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using MediaBrowser.Common.Configuration;
-using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
@@ -27,33 +26,25 @@ namespace Jellyfin.Plugin.Paperboy.Scanner
         private readonly DataPersistenceService _persistenceService;
         private readonly PosterImageHandler _imageHandler;
         private readonly ILogger<Scraper> _logger;
-        private readonly IConfigurationManager _configManager;
+        private readonly Plugin _plugin;
 
         public Scraper(
             ILibraryManager libraryManager,
             DataPersistenceService persistenceService,
             PosterImageHandler imageHandler,
             ILogger<Scraper> logger,
-            IConfigurationManager configManager)
+            Plugin plugin)
         {
             _logger = logger;
             _libManager = libraryManager;
             _persistenceService = persistenceService;
             _imageHandler = imageHandler;
-            _configManager = configManager;
+            _plugin = plugin;
         }
 
         private PluginConfiguration GetConfig()
         {
-            try
-            {
-                return _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey) ?? new PluginConfiguration();
-            }
-            catch (ResourceNotFoundException)
-            {
-                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
-                return new PluginConfiguration();
-            }
+            return _plugin.Configuration;
         }
 
         public Task ScanForNewItems(IProgress<double> progress, CancellationToken cancelToken)

@@ -8,44 +8,69 @@ using MediaBrowser.Common.Plugins;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
 
-namespace Jellyfin.Plugin.Paperboy
+namespace Jellyfin.Plugin.Paperboy;
+
+/// <summary>
+/// The main plugin.
+/// </summary>
+public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
     /// <summary>
-    /// The main plugin.
+    /// Gets the current plugin instance.
     /// </summary>
-    public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
+    public static Plugin? Instance { get; private set; }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Plugin"/> class.
+    /// </summary>
+    /// <param name="applicationPaths">Instance of the <see cref="IApplicationPaths"/> interface.</param>
+    /// <param name="xmlSerializer">Instance of the <see cref="IXmlSerializer"/> interface.</param>
+    public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer)
+        : base(applicationPaths, xmlSerializer)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Plugin"/> class.
-        /// </summary>
-        /// <param name="applicationPaths">Instance of the <see cref="IApplicationPaths"/> interface.</param>
-        /// <param name="xmlSerializer">Instance of the <see cref="IXmlSerializer"/> interface.</param>
-        public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer)
-            : base(applicationPaths, xmlSerializer)
+        Instance = this;
+
+        void SetConfigPaths(IApplicationPaths dataPaths)
         {
-            if (string.IsNullOrEmpty(Configuration.PaperboyDir))
+            // custom code
+            // IApplication Paths
+            PluginConfiguration config = Plugin.Instance!.Configuration;
+            config.DataPath = dataPaths.DataPath;
+            config.TempDirectory = dataPaths.TempDirectory;
+            config.PluginsPath = dataPaths.PluginsPath;
+            config.ProgramDataPath = dataPaths.ProgramDataPath;
+            config.ProgramSystemPath = dataPaths.ProgramSystemPath;
+            config.SystemConfigurationFilePath = dataPaths.SystemConfigurationFilePath;
+            config.LogDirectoryPath = dataPaths.LogDirectoryPath;
+
+            // Custom Paths
+            config.PaperboyDir = Path.Combine(dataPaths.ProgramDataPath, "Paperboy");
+        }
+
+        SetConfigPaths(applicationPaths);
+    }
+
+    /// <inheritdoc />
+    public override string Name => "Paperboy";
+
+    /// <summary>
+    /// Gets the plugin configuration.
+    /// </summary>
+    public new virtual PluginConfiguration Configuration => base.Configuration;
+
+    /// <inheritdoc />
+    public override Guid Id => Guid.Parse("60f478ab-2dd6-4ea0-af10-04d033f75979");
+
+    /// <inheritdoc />
+    public IEnumerable<PluginPageInfo> GetPages()
+    {
+        return new[]
+        {
+            new PluginPageInfo
             {
-                Configuration.PaperboyDir = Path.Combine(applicationPaths.ProgramDataPath, "Paperboy");
+                Name = this.Name,
+                EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.configPage.html", GetType().Namespace)
             }
-        }
-
-        /// <inheritdoc />
-        public override string Name => "Paperboy";
-
-        /// <inheritdoc />
-        public override Guid Id => Guid.Parse("60f478ab-2dd6-4ea0-af10-04d033f75979");
-
-        /// <inheritdoc />
-        public IEnumerable<PluginPageInfo> GetPages()
-        {
-            return new[]
-            {
-                new PluginPageInfo
-                {
-                    Name = Name,
-                    EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.configPage.html", GetType().Namespace)
-                }
-            };
-        }
+        };
     }
 }

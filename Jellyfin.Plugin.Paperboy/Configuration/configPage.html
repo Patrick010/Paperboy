@@ -187,36 +187,37 @@
             }
 
             function loadLibraries(config) {
-                var libraryCheckboxes = document.querySelector('#libraryCheckboxes');
+                const libraryCheckboxes = document.querySelector('#libraryCheckboxes');
                 libraryCheckboxes.innerHTML = ''; // Clear existing
+
                 ApiClient.getJSON(ApiClient.getUrl('Paperboy/Configuration/Libraries')).then(function (libraries) {
                     libraries.forEach(function (library) {
-                        var checkboxId = 'lib_' + library.Id;
-                        var isChecked = config.MonitoredLibraryIds && config.MonitoredLibraryIds.indexOf(library.Id) > -1;
+                        const checkboxId = 'lib_' + library.Id;
+                        const isChecked = config.MonitoredLibraryIds && config.MonitoredLibraryIds.indexOf(library.Id) > -1;
 
-                        var div = document.createElement('div');
-                        div.className = 'checkboxContainer';
+                        const container = document.createElement('div');
+                        container.className = 'checkboxContainer';
 
-                        var label = document.createElement('label');
+                        const label = document.createElement('label');
                         label.className = 'emby-checkbox-label';
 
-                        var input = document.createElement('input');
-                        input.id = checkboxId;
-                        input.name = checkboxId;
-                        input.type = 'checkbox';
-                        input.setAttribute('is', 'emby-checkbox');
-                        input.dataset.libraryid = library.Id;
+                        const checkbox = document.createElement('input');
+                        checkbox.id = checkboxId;
+                        checkbox.name = checkboxId;
+                        checkbox.type = 'checkbox';
+                        checkbox.setAttribute('is', 'emby-checkbox');
+                        checkbox.dataset.libraryid = library.Id;
                         if (isChecked) {
-                            input.checked = true;
+                            checkbox.checked = true;
                         }
 
-                        var span = document.createElement('span');
+                        const span = document.createElement('span');
                         span.textContent = library.Name;
 
-                        label.appendChild(input);
+                        label.appendChild(checkbox);
                         label.appendChild(span);
-                        div.appendChild(label);
-                        libraryCheckboxes.appendChild(div);
+                        container.appendChild(label);
+                        libraryCheckboxes.appendChild(container);
                     });
                 });
             }
@@ -270,6 +271,7 @@
 
             document.querySelector('#resetDatabaseButton').addEventListener('click', function (e) {
                 if (confirm("Are you sure you want to reset the database? This will delete all scan history.")) {
+                    Dashboard.showLoadingMsg();
                     let url = ApiClient.getUrl('Paperboy/Configuration/Reset');
                     ApiClient.ajax({ type: 'POST', url }).then(function () {
                         Dashboard.hideLoadingMsg();

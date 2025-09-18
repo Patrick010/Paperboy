@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using System.IO;
 using System;
 using MediaBrowser.Common.Configuration;
+using MediaBrowser.Model.Serialization;
 
 namespace Jellyfin.Plugin.Paperboy.Tests
 {
@@ -22,17 +23,25 @@ namespace Jellyfin.Plugin.Paperboy.Tests
             _dbPath = Path.Combine(Path.GetTempPath(), dbFileName);
 
             // Mocks
-            var mockConfigManager = new Mock<IConfigurationManager>();
+            var mockApplicationPaths = new Mock<IApplicationPaths>();
+            mockApplicationPaths.Setup(p => p.ProgramDataPath).Returns(Path.GetTempPath());
+            mockApplicationPaths.Setup(p => p.DataPath).Returns(Path.GetTempPath());
+            mockApplicationPaths.Setup(p => p.TempDirectory).Returns(Path.GetTempPath());
+            mockApplicationPaths.Setup(p => p.PluginsPath).Returns(Path.GetTempPath());
+            mockApplicationPaths.Setup(p => p.ProgramSystemPath).Returns(Path.GetTempPath());
+            mockApplicationPaths.Setup(p => p.SystemConfigurationFilePath).Returns(Path.GetTempPath());
+            mockApplicationPaths.Setup(p => p.LogDirectoryPath).Returns(Path.GetTempPath());
+            var mockXmlSerializer = new Mock<IXmlSerializer>();
+            var mockPlugin = new Mock<Plugin>(MockBehavior.Strict, mockApplicationPaths.Object, mockXmlSerializer.Object);
             var mockDbLogger = new Mock<ILogger<SQLiteDatabase>>();
             var mockServiceLogger = new Mock<ILogger<DataPersistenceService>>();
 
             // Setup
             var config = new PluginConfiguration { DataPath = Path.GetTempPath(), DbFileName = dbFileName };
-            mockConfigManager.Setup(c => c.GetConfiguration(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey))
-                             .Returns(config);
+            mockPlugin.Setup(p => p.Configuration).Returns(config);
 
             // Instantiation
-            var db = new SQLiteDatabase(mockConfigManager.Object, mockDbLogger.Object);
+            var db = new SQLiteDatabase(mockDbLogger.Object, mockPlugin.Object);
             _service = new DataPersistenceService(db, mockServiceLogger.Object);
             _service.OpenConnection();
         }

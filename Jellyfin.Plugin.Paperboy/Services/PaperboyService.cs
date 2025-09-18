@@ -8,7 +8,6 @@ using Jellyfin.Plugin.Paperboy.Scanner;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Shared.Dtos;
 using MediaBrowser.Common.Configuration;
-using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Querying;
@@ -22,9 +21,8 @@ namespace Jellyfin.Plugin.Paperboy.Services
         private readonly ILibraryManager _libraryManager;
         private readonly DataPersistenceService _persistenceService;
         private readonly ILogger<PaperboyService> _logger;
-        private readonly PosterImageHandler _imageHandler;
-        private readonly IConfigurationManager _configManager;
         private readonly Scraper _scraper;
+        private readonly Plugin _plugin;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PaperboyService"/> class.
@@ -32,36 +30,25 @@ namespace Jellyfin.Plugin.Paperboy.Services
         /// <param name="libraryManager">The library manager.</param>
         /// <param name="persistenceService">The persistence service.</param>
         /// <param name="logger">The logger.</param>
-        /// <param name="imageHandler">The image handler.</param>
-        /// <param name="configManager">The configuration manager.</param>
         /// <param name="scraper">The scraper.</param>
+        /// <param name="plugin">The plugin instance.</param>
         public PaperboyService(
             ILibraryManager libraryManager,
             DataPersistenceService persistenceService,
             ILogger<PaperboyService> logger,
-            PosterImageHandler imageHandler,
-            IConfigurationManager configManager,
-            Scraper scraper)
+            Scraper scraper,
+            Plugin plugin)
         {
             _libraryManager = libraryManager;
             _persistenceService = persistenceService;
             _logger = logger;
-            _imageHandler = imageHandler;
-            _configManager = configManager;
             _scraper = scraper;
+            _plugin = plugin;
         }
 
         private PluginConfiguration GetConfig()
         {
-            try
-            {
-                return _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey) ?? new PluginConfiguration();
-            }
-            catch (ResourceNotFoundException)
-            {
-                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
-                return new PluginConfiguration();
-            }
+            return _plugin.Configuration;
         }
 
         /// <inheritdoc />

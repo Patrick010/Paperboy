@@ -13,19 +13,17 @@ namespace Jellyfin.Plugin.Paperboy.Emails
     public class Smtp
     {
         private readonly ILogger<Smtp> _logger;
-        private readonly IConfigurationManager _configManager;
-        private PluginConfiguration? _config;
+        private readonly Plugin _plugin;
 
-        public Smtp(ILogger<Smtp> logger, IConfigurationManager configManager)
+        public Smtp(ILogger<Smtp> logger, Plugin plugin)
         {
             _logger = logger;
-            _configManager = configManager;
+            _plugin = plugin;
         }
 
         private PluginConfiguration GetConfig()
         {
-            return _config ??= (PluginConfiguration)_configManager.GetConfiguration(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey)
-                             ?? new PluginConfiguration();
+            return _plugin.Configuration;
         }
 
         public async Task SendTestMail(string? imageUrl)
