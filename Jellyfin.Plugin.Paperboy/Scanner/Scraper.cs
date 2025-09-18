@@ -28,7 +28,6 @@ namespace Jellyfin.Plugin.Paperboy.Scanner
         private readonly PosterImageHandler _imageHandler;
         private readonly ILogger<Scraper> _logger;
         private readonly IConfigurationManager _configManager;
-        private PluginConfiguration? _config;
 
         public Scraper(
             ILibraryManager libraryManager,
@@ -46,9 +45,15 @@ namespace Jellyfin.Plugin.Paperboy.Scanner
 
         private PluginConfiguration GetConfig()
         {
-            var config = _configManager.GetConfiguration<PluginConfiguration>(Plugin.Instance.Id.ToString("N"));
-            _logger.LogInformation("Paperboy loaded configuration: {@Config}", config);
-            return config ?? new PluginConfiguration();
+            try
+            {
+                return _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey) ?? new PluginConfiguration();
+            }
+            catch (ResourceNotFoundException)
+            {
+                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
+                return new PluginConfiguration();
+            }
         }
 
         public Task ScanForNewItems(IProgress<double> progress, CancellationToken cancelToken)

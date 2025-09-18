@@ -14,7 +14,6 @@ public class SQLiteDatabase : IDisposable
 {
     private readonly IConfigurationManager _configManager;
     private readonly ILogger<SQLiteDatabase> _logger;
-    private PluginConfiguration? _config;
     private SqliteConnection? _db;
 
     public SQLiteDatabase(IConfigurationManager configManager, ILogger<SQLiteDatabase> logger)
@@ -25,9 +24,15 @@ public class SQLiteDatabase : IDisposable
 
     private PluginConfiguration GetConfig()
     {
-        var config = _configManager.GetConfiguration<PluginConfiguration>(Plugin.Instance.Id.ToString("N"));
-        _logger.LogInformation("Paperboy loaded configuration: {@Config}", config);
-        return config ?? new PluginConfiguration();
+        try
+        {
+            return _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey) ?? new PluginConfiguration();
+        }
+        catch (ResourceNotFoundException)
+        {
+            _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
+            return new PluginConfiguration();
+        }
     }
 
     private string GetDbFilePath()

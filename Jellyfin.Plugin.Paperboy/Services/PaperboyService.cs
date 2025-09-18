@@ -25,7 +25,6 @@ namespace Jellyfin.Plugin.Paperboy.Services
         private readonly PosterImageHandler _imageHandler;
         private readonly IConfigurationManager _configManager;
         private readonly Scraper _scraper;
-        private PluginConfiguration? _config;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PaperboyService"/> class.
@@ -54,9 +53,15 @@ namespace Jellyfin.Plugin.Paperboy.Services
 
         private PluginConfiguration GetConfig()
         {
-            var config = _configManager.GetConfiguration<PluginConfiguration>(Plugin.Instance.Id.ToString("N"));
-            _logger.LogInformation("Paperboy loaded configuration: {@Config}", config);
-            return config ?? new PluginConfiguration();
+            try
+            {
+                return _configManager.GetConfiguration<PluginConfiguration>(Jellyfin.Plugin.Paperboy.Shared.Constants.ConfigurationKey) ?? new PluginConfiguration();
+            }
+            catch (ResourceNotFoundException)
+            {
+                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
+                return new PluginConfiguration();
+            }
         }
 
         /// <inheritdoc />
