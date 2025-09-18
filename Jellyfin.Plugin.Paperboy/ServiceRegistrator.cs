@@ -20,16 +20,33 @@ namespace Jellyfin.Plugin.Paperboy
         /// <inheritdoc />
         public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
         {
-            serviceCollection.AddSingleton(Plugin.Instance!);
+            serviceCollection.AddSingleton<IPaperboyService>(s => new PaperboyService(
+                s.GetRequiredService<ILibraryManager>(),
+                s.GetRequiredService<DataPersistenceService>(),
+                s.GetRequiredService<ILogger<PaperboyService>>(),
+                s.GetRequiredService<PosterImageHandler>(),
+                s.GetRequiredService<ILogger<Scraper>>(),
+                s.GetRequiredService<IConfigurationManager>()));
 
-            serviceCollection.AddSingleton<IPaperboyService, PaperboyService>();
             serviceCollection.AddSingleton<IItemImageResolver, ItemImageResolver>();
-            serviceCollection.AddSingleton<SQLiteDatabase>();
+
+            serviceCollection.AddSingleton(s => new SQLiteDatabase(
+                s.GetRequiredService<IConfigurationManager>(),
+                s.GetRequiredService<ILogger<SQLiteDatabase>>()));
+
             serviceCollection.AddSingleton<DataPersistenceService>();
-            serviceCollection.AddSingleton<HtmlService>();
-            serviceCollection.AddSingleton<Smtp>();
-            serviceCollection.AddSingleton<PosterImageHandler>();
-            serviceCollection.AddSingleton<Scraper>();
+
+            serviceCollection.AddSingleton(s => new HtmlService(
+                s.GetRequiredService<IConfigurationManager>(),
+                s.GetRequiredService<ILogger<HtmlService>>()));
+
+            serviceCollection.AddSingleton(s => new Smtp(
+                s.GetRequiredService<ILogger<Smtp>>(),
+                s.GetRequiredService<IConfigurationManager>()));
+
+            serviceCollection.AddSingleton(s => new PosterImageHandler(
+                s.GetRequiredService<ILogger<PosterImageHandler>>(),
+                s.GetRequiredService<IConfigurationManager>()));
         }
     }
 }

@@ -11,6 +11,7 @@ using Jellyfin.Plugin.Paperboy.Exceptions;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
@@ -26,25 +27,41 @@ namespace Jellyfin.Plugin.Paperboy.Scanner
         private readonly DataPersistenceService _persistenceService;
         private readonly PosterImageHandler _imageHandler;
         private readonly ILogger<Scraper> _logger;
-        private readonly Plugin _plugin;
+        private readonly IConfigurationManager _configManager;
+        private PluginConfiguration? _config;
 
         public Scraper(
             ILibraryManager libraryManager,
             DataPersistenceService persistenceService,
             PosterImageHandler imageHandler,
             ILogger<Scraper> logger,
-            Plugin plugin)
+            IConfigurationManager configManager)
         {
             _logger = logger;
             _libManager = libraryManager;
             _persistenceService = persistenceService;
             _imageHandler = imageHandler;
-            _plugin = plugin;
+            _configManager = configManager;
         }
 
         private PluginConfiguration GetConfig()
         {
-            return _plugin.Configuration;
+            if (_config != null)
+            {
+                return _config;
+            }
+
+            try
+            {
+                _config = _configManager.GetConfiguration<PluginConfiguration>("Paperboy");
+            }
+            catch (ResourceNotFoundException)
+            {
+                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
+                _config = new PluginConfiguration();
+            }
+
+            return _config ??= new PluginConfiguration();
         }
 
         public Task ScanForNewItems(IProgress<double> progress, CancellationToken cancelToken)

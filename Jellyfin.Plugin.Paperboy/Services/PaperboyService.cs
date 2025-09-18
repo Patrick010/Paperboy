@@ -8,6 +8,7 @@ using Jellyfin.Plugin.Paperboy.Scanner;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Shared.Dtos;
 using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Querying;
@@ -21,8 +22,10 @@ namespace Jellyfin.Plugin.Paperboy.Services
         private readonly ILibraryManager _libraryManager;
         private readonly DataPersistenceService _persistenceService;
         private readonly ILogger<PaperboyService> _logger;
-        private readonly Scraper _scraper;
-        private readonly Plugin _plugin;
+        private readonly PosterImageHandler _imageHandler;
+        private readonly ILogger<Scraper> _scraperLogger;
+        private readonly IConfigurationManager _configManager;
+        private PluginConfiguration? _config;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PaperboyService"/> class.
@@ -30,25 +33,43 @@ namespace Jellyfin.Plugin.Paperboy.Services
         /// <param name="libraryManager">The library manager.</param>
         /// <param name="persistenceService">The persistence service.</param>
         /// <param name="logger">The logger.</param>
-        /// <param name="scraper">The scraper.</param>
-        /// <param name="plugin">The plugin instance.</param>
+        /// <param name="imageHandler">The image handler.</param>
+        /// <param name="scraperLogger">The scraper logger.</param>
+        /// <param name="configManager">The configuration manager.</param>
         public PaperboyService(
             ILibraryManager libraryManager,
             DataPersistenceService persistenceService,
             ILogger<PaperboyService> logger,
-            Scraper scraper,
-            Plugin plugin)
+            PosterImageHandler imageHandler,
+            ILogger<Scraper> scraperLogger,
+            IConfigurationManager configManager)
         {
             _libraryManager = libraryManager;
             _persistenceService = persistenceService;
             _logger = logger;
-            _scraper = scraper;
-            _plugin = plugin;
+            _imageHandler = imageHandler;
+            _scraperLogger = scraperLogger;
+            _configManager = configManager;
         }
 
         private PluginConfiguration GetConfig()
         {
-            return _plugin.Configuration;
+            if (_config != null)
+            {
+                return _config;
+            }
+
+            try
+            {
+                _config = _configManager.GetConfiguration<PluginConfiguration>("Paperboy");
+            }
+            catch (ResourceNotFoundException)
+            {
+                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
+                _config = new PluginConfiguration();
+            }
+
+            return _config ??= new PluginConfiguration();
         }
 
         /// <inheritdoc />
@@ -122,6 +143,7 @@ namespace Jellyfin.Plugin.Paperboy.Services
         public Task GenerateRandom10()
         {
             var config = GetConfig();
+            var scraper = new Scraper(_libraryManager, _persistenceService, _imageHandler, _scraperLogger, _configManager);
 
             var validIds = config.MonitoredLibraryIds
                 .Select(id => Guid.TryParse(id, out var guid) ? (Guid?)guid : null)
@@ -153,7 +175,7 @@ namespace Jellyfin.Plugin.Paperboy.Services
             {
                 foreach (var item in randomItems)
                 {
-                    var fileObj = _scraper.ParseItem(item);
+                    var fileObj = scraper.ParseItem(item);
                     if(fileObj != null)
                     {
                         _persistenceService.SaveItemToPending(fileObj);

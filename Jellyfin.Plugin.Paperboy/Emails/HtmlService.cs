@@ -6,24 +6,41 @@ using System.Linq;
 using Jellyfin.Plugin.Paperboy.Configuration;
 using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Emails
 {
     public class HtmlService
     {
+        private readonly IConfigurationManager _configManager;
         private readonly ILogger<HtmlService> _logger;
-        private readonly Plugin _plugin;
+        private PluginConfiguration? _config;
 
-        public HtmlService(ILogger<HtmlService> logger, Plugin plugin)
+        public HtmlService(IConfigurationManager configManager, ILogger<HtmlService> logger)
         {
+            _configManager = configManager;
             _logger = logger;
-            _plugin = plugin;
         }
 
         private PluginConfiguration GetConfig()
         {
-            return _plugin.Configuration;
+            if (_config != null)
+            {
+                return _config;
+            }
+
+            try
+            {
+                _config = _configManager.GetConfiguration<PluginConfiguration>("Paperboy");
+            }
+            catch (ResourceNotFoundException)
+            {
+                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
+                _config = new PluginConfiguration();
+            }
+
+            return _config ??= new PluginConfiguration();
         }
 
         public string BuildNewsletterHtml(List<JsonFileObj> newItems)

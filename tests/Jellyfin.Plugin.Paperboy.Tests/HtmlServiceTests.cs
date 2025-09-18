@@ -6,7 +6,6 @@ using Jellyfin.Plugin.Paperboy.Shared.Entities;
 using System.Collections.Generic;
 using System.IO;
 using MediaBrowser.Common.Configuration;
-using MediaBrowser.Model.Serialization;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Tests
@@ -14,22 +13,13 @@ namespace Jellyfin.Plugin.Paperboy.Tests
     public class HtmlServiceTests
     {
         private readonly Mock<ILogger<HtmlService>> _mockLogger;
-        private readonly Mock<Plugin> _mockPlugin;
+        private readonly Mock<IConfigurationManager> _mockConfigManager;
         private readonly PluginConfiguration _config;
 
         public HtmlServiceTests()
         {
             _mockLogger = new Mock<ILogger<HtmlService>>();
-            var mockApplicationPaths = new Mock<IApplicationPaths>();
-            mockApplicationPaths.Setup(p => p.ProgramDataPath).Returns(Path.GetTempPath());
-            mockApplicationPaths.Setup(p => p.DataPath).Returns(Path.GetTempPath());
-            mockApplicationPaths.Setup(p => p.TempDirectory).Returns(Path.GetTempPath());
-            mockApplicationPaths.Setup(p => p.PluginsPath).Returns(Path.GetTempPath());
-            mockApplicationPaths.Setup(p => p.ProgramSystemPath).Returns(Path.GetTempPath());
-            mockApplicationPaths.Setup(p => p.SystemConfigurationFilePath).Returns(Path.GetTempPath());
-            mockApplicationPaths.Setup(p => p.LogDirectoryPath).Returns(Path.GetTempPath());
-            var mockXmlSerializer = new Mock<IXmlSerializer>();
-            _mockPlugin = new Mock<Plugin>(MockBehavior.Strict, mockApplicationPaths.Object, mockXmlSerializer.Object);
+            _mockConfigManager = new Mock<IConfigurationManager>();
 
             _config = new PluginConfiguration
             {
@@ -39,7 +29,8 @@ namespace Jellyfin.Plugin.Paperboy.Tests
                 PaperboyDir = Path.Combine(Path.GetTempPath(), "paperboy")
             };
 
-            _mockPlugin.Setup(p => p.Configuration).Returns(_config);
+            _mockConfigManager.Setup(c => c.GetConfiguration("Paperboy"))
+                              .Returns(_config);
         }
 
         [Fact]
@@ -51,7 +42,7 @@ namespace Jellyfin.Plugin.Paperboy.Tests
                 new JsonFileObj { Title = "Test Movie", Type = "Movie" }
             };
 
-            var htmlService = new HtmlService(_mockLogger.Object, _mockPlugin.Object);
+            var htmlService = new HtmlService(_mockConfigManager.Object, _mockLogger.Object);
 
             // Act
             var result = htmlService.BuildNewsletterHtml(testItems);
@@ -75,7 +66,7 @@ namespace Jellyfin.Plugin.Paperboy.Tests
 
             _config.Entry = "<div>{Title} - {SeasonEpsInfo}</div>";
 
-            var htmlService = new HtmlService(_mockLogger.Object, _mockPlugin.Object);
+            var htmlService = new HtmlService(_mockConfigManager.Object, _mockLogger.Object);
 
             // Act
             var result = htmlService.BuildNewsletterHtml(testItems);
@@ -96,7 +87,7 @@ namespace Jellyfin.Plugin.Paperboy.Tests
 
             _config.Entry = "<div>{Title}</div>";
 
-            var htmlService = new HtmlService(_mockLogger.Object, _mockPlugin.Object);
+            var htmlService = new HtmlService(_mockConfigManager.Object, _mockLogger.Object);
 
             // Act
             var result = htmlService.BuildNewsletterHtml(testItems);

@@ -5,6 +5,7 @@ using Jellyfin.Plugin.Paperboy.Configuration;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Extensions;
 using Microsoft.Extensions.Logging;
 using MimeKit;
 
@@ -13,17 +14,33 @@ namespace Jellyfin.Plugin.Paperboy.Emails
     public class Smtp
     {
         private readonly ILogger<Smtp> _logger;
-        private readonly Plugin _plugin;
+        private readonly IConfigurationManager _configManager;
+        private PluginConfiguration? _config;
 
-        public Smtp(ILogger<Smtp> logger, Plugin plugin)
+        public Smtp(ILogger<Smtp> logger, IConfigurationManager configManager)
         {
             _logger = logger;
-            _plugin = plugin;
+            _configManager = configManager;
         }
 
         private PluginConfiguration GetConfig()
         {
-            return _plugin.Configuration;
+            if (_config != null)
+            {
+                return _config;
+            }
+
+            try
+            {
+                _config = _configManager.GetConfiguration<PluginConfiguration>("Paperboy");
+            }
+            catch (ResourceNotFoundException)
+            {
+                _logger.LogWarning("Paperboy configuration not found. Using default configuration.");
+                _config = new PluginConfiguration();
+            }
+
+            return _config ??= new PluginConfiguration();
         }
 
         public async Task SendTestMail(string? imageUrl)

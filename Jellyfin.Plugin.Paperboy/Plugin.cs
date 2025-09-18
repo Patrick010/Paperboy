@@ -53,11 +53,6 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     /// <inheritdoc />
     public override string Name => "Paperboy";
 
-    /// <summary>
-    /// Gets the plugin configuration.
-    /// </summary>
-    public new virtual PluginConfiguration Configuration => base.Configuration;
-
     /// <inheritdoc />
     public override Guid Id => Guid.Parse("60f478ab-2dd6-4ea0-af10-04d033f75979");
 
