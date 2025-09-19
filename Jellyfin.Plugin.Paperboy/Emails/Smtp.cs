@@ -10,7 +10,7 @@ using MimeKit;
 
 namespace Jellyfin.Plugin.Paperboy.Emails
 {
-    public class Smtp
+    public class Smtp : ISmtp
     {
         private readonly ILogger<Smtp> _logger;
         private readonly PluginConfiguration _config;

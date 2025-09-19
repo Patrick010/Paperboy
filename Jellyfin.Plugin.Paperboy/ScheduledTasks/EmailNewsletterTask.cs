@@ -20,11 +20,11 @@ namespace Jellyfin.Plugin.Paperboy.ScheduledTasks
     public class EmailNewsletterTask : IScheduledTask
     {
         private readonly DataPersistenceService _persistenceService;
-        private readonly HtmlService _htmlService;
-        private readonly Smtp _smtp;
+        private readonly IHtmlService _htmlService;
+        private readonly ISmtp _smtp;
         private readonly ILogger<EmailNewsletterTask> _logger;
 
-        public EmailNewsletterTask(DataPersistenceService persistenceService, HtmlService htmlService, Smtp smtp, ILogger<EmailNewsletterTask> logger)
+        public EmailNewsletterTask(DataPersistenceService persistenceService, IHtmlService htmlService, ISmtp smtp, ILogger<EmailNewsletterTask> logger)
         {
             _persistenceService = persistenceService;
             _htmlService = htmlService;

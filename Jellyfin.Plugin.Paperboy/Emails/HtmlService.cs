@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy.Emails
 {
-    public class HtmlService
+    public class HtmlService : IHtmlService
     {
         private readonly ILogger<HtmlService> _logger;
         private readonly PluginConfiguration _config;

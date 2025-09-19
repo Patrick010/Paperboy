@@ -4,13 +4,9 @@ using Jellyfin.Plugin.Paperboy.Scanner;
 using Jellyfin.Plugin.Paperboy.Services;
 using Jellyfin.Plugin.Paperboy.Services.Persistence;
 using Jellyfin.Plugin.Paperboy.Shared.Database;
-using MediaBrowser.Common.Configuration;
-using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller;
-using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Plugins;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Paperboy
 {
@@ -22,18 +18,16 @@ namespace Jellyfin.Plugin.Paperboy
         /// <inheritdoc />
         public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
         {
-            serviceCollection.AddSingleton(s =>
-                s.GetRequiredService<IConfigurationManager>().GetConfiguration<PluginConfiguration>("Paperboy")
-                ?? new PluginConfiguration());
+            serviceCollection.AddScoped<PluginConfiguration>(s => Plugin.Instance.Configuration);
 
-            serviceCollection.AddSingleton<IPaperboyService, PaperboyService>();
-            serviceCollection.AddSingleton<IItemImageResolver, ItemImageResolver>();
-            serviceCollection.AddSingleton<SQLiteDatabase>();
-            serviceCollection.AddSingleton<DataPersistenceService>();
-            serviceCollection.AddSingleton<HtmlService>();
-            serviceCollection.AddSingleton<Smtp>();
-            serviceCollection.AddSingleton<PosterImageHandler>();
-            serviceCollection.AddSingleton<Scraper>();
+            serviceCollection.AddScoped<IPaperboyService, PaperboyService>();
+            serviceCollection.AddScoped<IItemImageResolver, ItemImageResolver>();
+            serviceCollection.AddScoped<SQLiteDatabase>();
+            serviceCollection.AddScoped<DataPersistenceService>();
+            serviceCollection.AddScoped<IHtmlService, HtmlService>();
+            serviceCollection.AddScoped<ISmtp, Smtp>();
+            serviceCollection.AddScoped<PosterImageHandler>();
+            serviceCollection.AddScoped<Scraper>();
         }
     }
 }
