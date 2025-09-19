@@ -20,7 +20,7 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
         private readonly IPaperboyService _paperboyService;
         private readonly ILogger<ConfigController> _logger;
         private readonly DataPersistenceService _persistenceService;
-        private readonly Smtp _smtp;
+        private readonly ISmtp _smtp;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ConfigController"/> class.
@@ -29,7 +29,7 @@ namespace Jellyfin.Plugin.Paperboy.Controllers
         /// <param name="logger">Instance of the <see cref="ILogger"/> interface.</param>
         /// <param name="persistenceService">Instance of the <see cref="DataPersistenceService"/> interface.</param>
         /// <param name="smtp">Instance of the <see cref="Smtp"/> interface.</param>
-        public ConfigController(IPaperboyService paperboyService, ILogger<ConfigController> logger, DataPersistenceService persistenceService, Smtp smtp)
+        public ConfigController(IPaperboyService paperboyService, ILogger<ConfigController> logger, DataPersistenceService persistenceService, ISmtp smtp)
         {
             _paperboyService = paperboyService;
             _logger = logger;
